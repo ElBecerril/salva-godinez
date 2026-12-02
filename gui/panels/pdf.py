@@ -48,7 +48,7 @@ from tools.pdf_tools import (
 from tools.office_to_pdf import (
     ERROR_MENSAJES,
     get_app_for_extension,
-    office_to_pdf_do,
+    office_to_pdf_batch_do,
 )
 
 _FILTRO_PDF = [("Archivos PDF", "*.pdf")]
@@ -1169,72 +1169,145 @@ class PanelPdf(ToolPanel):
     def _form_office_a_pdf(self, frame) -> None:
         self._seccion(
             frame, "Word/Excel/PowerPoint a PDF",
-            "Convierte un documento de Office a PDF usando el Office instalado "
-            "en esta computadora, asi que el PDF queda con el formato exacto. "
-            "Necesita tener Office instalado.",
+            "Convierte uno o varios documentos de Office a PDF usando el Office "
+            "instalado en esta computadora, asi que el PDF queda con el formato "
+            "exacto. Necesita tener Office instalado.",
         )
 
-        estado_local = {"path": None}
+        estado_local = {"paths": []}
         btn = self._boton_accion(frame, "Convertir a PDF")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun archivo elegido.", style="Panel.TLabel")
-        archivo_lbl.pack(anchor="w", pady=(0, 10))
+        botones = ttk.Frame(frame, style="Panel.TFrame")
+        botones.pack(fill="x", pady=(0, 8))
 
-        def _elegir() -> None:
-            path = filedialog.askopenfilename(
-                parent=self, title="Elige el documento", filetypes=_FILTRO_OFFICE,
+        destino_var = tk.StringVar(value="junto")
+        destino = ttk.Frame(frame, style="Panel.TFrame")
+        # Se ancla abajo antes que la lista para que esta no lo saque de la
+        # ventana en el tamano minimo.
+        destino.pack(side="bottom", fill="x", pady=(8, 0))
+        ttk.Radiobutton(
+            destino, text="Guardar cada PDF junto a su original",
+            variable=destino_var, value="junto",
+        ).pack(anchor="w")
+        ttk.Radiobutton(
+            destino, text="Guardar todos en una carpeta que yo elija",
+            variable=destino_var, value="carpeta",
+        ).pack(anchor="w")
+
+        lista_frame = ttk.Frame(frame, style="Panel.TFrame")
+        lista_frame.pack(fill="both", expand=True)
+
+        lb = tk.Listbox(
+            lista_frame, height=4, exportselection=False, selectmode="extended",
+            bg="#ffffff", fg=theme.FG, borderwidth=1, relief="solid",
+        )
+        lb.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(lista_frame, orient="vertical", command=lb.yview)
+        lb.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="left", fill="y")
+
+        def _agregar() -> None:
+            nuevos = filedialog.askopenfilenames(
+                parent=self, title="Elige los documentos", filetypes=_FILTRO_OFFICE,
             )
-            if not path:
-                return
-            if not get_app_for_extension(os.path.splitext(path)[1]):
+            hubo_invalido = False
+            for p in nuevos:
+                if not get_app_for_extension(os.path.splitext(p)[1]):
+                    hubo_invalido = True
+                    continue
+                if p in estado_local["paths"]:
+                    continue
+                estado_local["paths"].append(p)
+                lb.insert("end", os.path.basename(p))
+            if hubo_invalido:
                 self._estado.alerta(
-                    "Ese tipo de archivo no se puede convertir. Sirve para Word, "
-                    "Excel y PowerPoint."
+                    "Se omitieron archivos que no son de Word, Excel o PowerPoint."
                 )
-                return
-            estado_local["path"] = path
-            archivo_lbl.configure(text=os.path.basename(path))
-            self._estado.limpiar()
+            else:
+                self._estado.limpiar()
 
-        ttk.Button(frame, text="Elegir documento...", command=_elegir).pack(anchor="w")
+        def _quitar() -> None:
+            for i in reversed(lb.curselection()):
+                lb.delete(i)
+                del estado_local["paths"][i]
+
+        ttk.Button(botones, text="Agregar documentos...", command=_agregar).pack(side="left")
+        ttk.Button(
+            botones, text="Quitar", command=_quitar,
+        ).pack(side="left", padx=(8, 0))
 
         def _convertir() -> None:
-            path = estado_local["path"]
-            if not path:
-                self._estado.alerta("Primero elige un documento de Office.")
+            paths = list(estado_local["paths"])
+            if not paths:
+                self._estado.alerta("Primero agrega al menos un documento.")
                 return
-
-            sugerido = os.path.splitext(os.path.basename(path))[0] + ".pdf"
-            salida = filedialog.asksaveasfilename(
-                parent=self, title="Guardar PDF como", defaultextension=".pdf",
-                initialfile=sugerido, filetypes=_FILTRO_PDF,
-            )
-            if not salida:
-                return
-
-            def trabajo():
-                # overwrite=True: el dialogo nativo ya confirmo reemplazar.
-                return office_to_pdf_do(path, salida, overwrite=True)
-
-            def al_terminar(resultado) -> None:
-                if not resultado.get("ok"):
-                    razon = resultado.get("error", "convert_error")
-                    self.error(
-                        "No se pudo convertir",
-                        ERROR_MENSAJES.get(razon, ERROR_MENSAJES["convert_error"]),
-                    )
-                    self._estado.alerta("No se pudo convertir el documento a PDF.")
+            carpeta = None
+            if destino_var.get() == "carpeta":
+                carpeta = filedialog.askdirectory(
+                    parent=self, title="Carpeta para los PDF", mustexist=True,
+                )
+                if not carpeta:
                     return
-                self._estado.exito(f"PDF creado: {resultado['output']}")
-                self.aviso(
-                    "Conversion lista", f"Se guardo en:\n\n{resultado['output']}",
+
+            def trabajo(progreso):
+                return office_to_pdf_batch_do(paths, carpeta, progress=progreso)
+
+            def avance(indice, total, ruta) -> None:
+                self._estado.info(
+                    f"Convirtiendo {indice} de {total}: {os.path.basename(ruta)}"
                 )
 
-            # La primera conversion arranca Office en frio y puede tardar; por
-            # eso va en segundo plano (_ejecutar) y no en el hilo de la UI.
-            self._ejecutar(btn, trabajo, al_terminar)
+            def al_terminar(ok: bool, resultado) -> None:
+                if btn.winfo_exists():
+                    btn.configure(state="normal")
+                if not ok:
+                    self._estado.alerta("Ocurrio un error inesperado.")
+                    self.error(
+                        "Error inesperado",
+                        "Algo salio mal durante la operacion. Intenta de nuevo.",
+                    )
+                    return
+                self._resumen_office(resultado, len(paths))
+
+            self._estado.info("Procesando...")
+            btn.configure(state="disabled")
+            self.run_async(trabajo, al_terminar, on_progress=avance)
 
         btn.configure(command=_convertir)
+
+    def _resumen_office(self, resultado: dict, total: int) -> None:
+        """Presenta el resultado de una conversion por lote."""
+        hechos, fallidos = resultado["done"], resultado["failed"]
+
+        def _motivo(fallo: dict) -> str:
+            return ERROR_MENSAJES.get(fallo.get("error"), ERROR_MENSAJES["convert_error"])
+
+        if resultado["fatal"]:
+            self.error("No se pudo convertir", _motivo(fallidos[-1][1]))
+            self._estado.alerta(f"PDF creados: {len(hechos)} de {total}.")
+            return
+
+        # El dialogo no tiene scroll: con muchos archivos se saldria de la
+        # pantalla, asi que se listan solo los primeros.
+        maximo = 8
+        lineas = [f"PDF creados: {len(hechos)} de {total}."]
+        if hechos:
+            lineas.append("")
+            lineas.extend(hechos[:maximo])
+            if len(hechos) > maximo:
+                lineas.append(f"... y {len(hechos) - maximo} mas.")
+        if fallidos:
+            lineas.append("\nNo se pudieron convertir:")
+            for ruta, fallo in fallidos[:maximo]:
+                lineas.append(f"- {os.path.basename(ruta)}: {_motivo(fallo)}")
+            if len(fallidos) > maximo:
+                lineas.append(f"... y {len(fallidos) - maximo} mas.")
+            self._estado.alerta(
+                f"PDF creados: {len(hechos)} de {total}. Fallaron {len(fallidos)}."
+            )
+        else:
+            self._estado.exito(f"PDF creados: {len(hechos)} de {total}.")
+        self.aviso("Conversion terminada", "\n".join(lineas))
 
     # ------------------------------------------------------------------
     # 11. Proteger / desproteger PDF
