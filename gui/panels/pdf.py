@@ -21,7 +21,9 @@ from tkinter import filedialog, ttk
 from gui import theme
 from gui.base import EstadoLabel, ToolPanel, ajustar_wraplength
 from tools.pdf_tools import (
+    EXTENSIONES_IMAGEN,
     MENSAJE_NO_CRYPTO,
+    MENSAJES_FUENTE,
     _import_docx,
     _import_pillow,
     _import_pymupdf,
@@ -30,9 +32,11 @@ from tools.pdf_tools import (
     extract_text_do,
     get_pdf_metadata_fields,
     images_to_pdf_do,
+    insert_pages_do,
     merge_pdfs_do,
     open_pdf,
     parse_dpi,
+    parse_insert_position,
     parse_page_selection,
     parse_reorder,
     pdf_to_images_do,
@@ -60,7 +64,11 @@ _FILTRO_OFFICE = [
     ("Excel", "*.xls *.xlsx *.xlsm *.xlsb *.csv"),
     ("PowerPoint", "*.ppt *.pptx *.pptm"),
 ]
-_EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+_FILTRO_PARA_AGREGAR = [
+    ("PDF e imagenes", "*.pdf *.jpg *.jpeg *.png *.bmp *.webp"),
+    ("PDF", "*.pdf"),
+    ("Imagenes", "*.jpg *.jpeg *.png *.bmp *.webp"),
+]
 
 
 def _imagenes(n: int) -> str:
@@ -100,6 +108,7 @@ class PanelPdf(ToolPanel):
     # (id interno, texto de la lista) — mismo orden que pdf_menu() en consola.
     OPERACIONES = [
         ("unir", "Unir PDFs"),
+        ("agregar", "Agregar paginas"),
         ("dividir", "Dividir PDF"),
         ("rotar", "Rotar paginas"),
         ("eliminar", "Eliminar paginas"),
@@ -166,6 +175,7 @@ class PanelPdf(ToolPanel):
 
         self._constructores = {
             "unir": self._form_unir,
+            "agregar": self._form_agregar,
             "dividir": self._form_dividir,
             "rotar": self._form_rotar,
             "eliminar": self._form_eliminar,
@@ -273,8 +283,10 @@ class PanelPdf(ToolPanel):
             frame, text=descripcion, style="Subtitle.TLabel",
             wraplength=520, justify="left",
         )
-        desc.pack(anchor="w", pady=(2, 12))
-        ajustar_wraplength(desc, frame)
+        desc.pack(fill="x", pady=(2, 12))
+        # Se ajusta contra la propia etiqueta: `frame` no cambia de tamano al
+        # cambiar de operacion, asi que atado a el la descripcion salia cortada.
+        ajustar_wraplength(desc, desc)
 
     def _boton_accion(self, frame, texto: str) -> ttk.Button:
         acciones = ttk.Frame(frame, style="Panel.TFrame")
@@ -387,6 +399,154 @@ class PanelPdf(ToolPanel):
             self._ejecutar(btn, trabajo, al_terminar)
 
         btn.configure(command=_unir)
+
+    # ------------------------------------------------------------------
+    # Agregar paginas
+    # ------------------------------------------------------------------
+
+    def _form_agregar(self, frame) -> None:
+        self._seccion(
+            frame, "Agregar paginas",
+            "Mete hojas de otros PDF o fotos dentro de un PDF.",
+        )
+        estado_local = {"path": None, "total": None, "sources": []}
+
+        btn = self._boton_accion(frame, "Agregar y guardar copia")
+
+        base = ttk.Frame(frame, style="Panel.TFrame")
+        base.pack(fill="x", pady=(0, 8))
+        elegir_btn = ttk.Button(base, text="Elegir PDF...")
+        elegir_btn.pack(side="left")
+        archivo_lbl = ttk.Label(base, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl.pack(side="left", padx=(10, 0))
+
+        def _elegir() -> None:
+            path = filedialog.askopenfilename(
+                parent=self, title="PDF al que le vas a agregar paginas",
+                filetypes=_FILTRO_PDF,
+            )
+            if not path:
+                return
+
+            def al_abrir(resultado) -> None:
+                estado_local["path"] = path
+                estado_local["total"] = resultado["total"]
+                archivo_lbl.configure(
+                    text=f"{os.path.basename(path)} ({resultado['total']} paginas)"
+                )
+
+            self._abrir_pdf(elegir_btn, lambda: read_pdf_total(path), al_abrir)
+
+        elegir_btn.configure(command=_elegir)
+
+        botones = ttk.Frame(frame, style="Panel.TFrame")
+        botones.pack(fill="x", pady=(0, 6))
+
+        # La posicion se ancla abajo antes que la lista para que esta no la
+        # saque de la ventana en el tamano minimo.
+        donde = ttk.Frame(frame, style="Panel.TFrame")
+        donde.pack(side="bottom", fill="x", pady=(8, 0))
+        modo_var = tk.StringVar(value="final")
+        pagina_var = tk.StringVar()
+        ttk.Label(donde, text="Donde van:", style="Panel.TLabel").pack(anchor="w")
+        # En dos renglones: los tres juntos no caben en la ventana minima.
+        fila = ttk.Frame(donde, style="Panel.TFrame")
+        fila.pack(anchor="w")
+        for valor, texto in (("inicio", "Al principio"), ("final", "Al final")):
+            ttk.Radiobutton(fila, text=texto, variable=modo_var, value=valor).pack(
+                side="left", padx=(0, 10)
+            )
+        fila_pagina = ttk.Frame(donde, style="Panel.TFrame")
+        fila_pagina.pack(anchor="w")
+        ttk.Radiobutton(
+            fila_pagina, text="Despues de la pagina:", variable=modo_var, value="despues",
+        ).pack(side="left", padx=(0, 8))
+        entrada = ttk.Entry(fila_pagina, textvariable=pagina_var, width=6)
+        entrada.pack(side="left")
+        # Escribir un numero ya implica esa opcion.
+        entrada.bind("<KeyRelease>", lambda _e: modo_var.set("despues"))
+
+        lista_frame = ttk.Frame(frame, style="Panel.TFrame")
+        lista_frame.pack(fill="both", expand=True)
+        lb = tk.Listbox(
+            lista_frame, height=3, exportselection=False, selectmode="extended",
+            bg="#ffffff", fg=theme.FG, borderwidth=1, relief="solid",
+        )
+        lb.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(lista_frame, orient="vertical", command=lb.yview)
+        lb.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="left", fill="y")
+
+        def _agregar() -> None:
+            nuevos = filedialog.askopenfilenames(
+                parent=self, title="Que quieres agregar", filetypes=_FILTRO_PARA_AGREGAR,
+            )
+            hubo_invalido = False
+            for p in nuevos:
+                ext = os.path.splitext(p)[1].lower()
+                if ext != ".pdf" and ext not in EXTENSIONES_IMAGEN:
+                    hubo_invalido = True
+                    continue
+                estado_local["sources"].append(p)
+                lb.insert("end", os.path.basename(p))
+            if hubo_invalido:
+                self._estado.alerta("Se omitieron archivos que no son PDF ni imagen.")
+            else:
+                self._estado.limpiar()
+
+        def _quitar() -> None:
+            for i in reversed(lb.curselection()):
+                lb.delete(i)
+                del estado_local["sources"][i]
+
+        ttk.Button(botones, text="Agregar PDF o fotos...", command=_agregar).pack(side="left")
+        ttk.Button(botones, text="Quitar", command=_quitar).pack(side="left", padx=(8, 0))
+
+        def _insertar() -> None:
+            path, total = estado_local["path"], estado_local["total"]
+            sources = list(estado_local["sources"])
+            if not path:
+                self._estado.alerta("Primero elige el PDF.")
+                return
+            if not sources:
+                self._estado.alerta("Agrega al menos un PDF o una foto.")
+                return
+            posicion, error = parse_insert_position(modo_var.get(), pagina_var.get(), total)
+            if error:
+                self._estado.alerta(error)
+                return
+
+            def trabajo():
+                apertura = open_pdf(path)
+                if not apertura["ok"]:
+                    return apertura
+                return insert_pages_do(
+                    apertura["pypdf"], apertura["reader"], path, sources, posicion
+                )
+
+            def al_terminar(resultado) -> None:
+                if not resultado.get("ok"):
+                    if resultado.get("error") == "source_error":
+                        texto = (
+                            f"{os.path.basename(resultado['source'])}: "
+                            f"{MENSAJES_FUENTE[resultado['reason']]}"
+                        )
+                    else:
+                        texto = self._texto_error(resultado)
+                    self.error("No se pudieron agregar las paginas", texto)
+                    self._estado.alerta("No se creo ningun PDF.")
+                    return
+                self._estado.exito(f"PDF creado: {resultado['output']}")
+                self.aviso(
+                    "Paginas agregadas",
+                    f"Se creo:\n\n{resultado['output']}\n\n"
+                    f"Paginas agregadas: {resultado['added']}. "
+                    f"Total: {resultado['total_pages']}.",
+                )
+
+            self._ejecutar(btn, trabajo, al_terminar)
+
+        btn.configure(command=_insertar)
 
     # ------------------------------------------------------------------
     # 2. Dividir PDF
@@ -872,7 +1032,7 @@ class PanelPdf(ToolPanel):
             hubo_invalida = False
             for p in nuevos:
                 ext = os.path.splitext(p)[1].lower()
-                if ext not in _EXTENSIONES_IMAGEN:
+                if ext not in EXTENSIONES_IMAGEN:
                     hubo_invalida = True
                     continue
                 estado_local["paths"].append(p)

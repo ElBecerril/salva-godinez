@@ -54,7 +54,7 @@ Herramientas para resolver los problemas mas comunes del godinez: archivos perdi
 
 ### Calculadoras y herramientas
 
-- **Editar PDF (unir, dividir, proteger)** - Unir, dividir, rotar, eliminar, reordenar paginas, extraer texto, convertir imagenes, proteger/desproteger y limpiar metadatos
+- **Editar PDF (unir, dividir, proteger)** - Unir, dividir, agregar, rotar, eliminar, reordenar paginas, extraer texto, convertir imagenes, proteger/desproteger y limpiar metadatos
 - **Generar contrasenas seguras** - Crear contrasenas seguras y copiarlas al portapapeles
 - **Calcular finiquito y prestaciones** - Estimacion de aguinaldo, vacaciones, finiquito y liquidacion segun la LFT
 - **Convertir imagenes (JPG, PNG, etc.)** - Convertir imagenes entre PNG, JPG, BMP, WEBP e ICO con barra de progreso

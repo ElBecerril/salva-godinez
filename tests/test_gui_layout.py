@@ -124,6 +124,30 @@ for tam, geometria in (("normal", None), ("minimo", "900x560+20+20")):
             problemas.append("excepcion tk: " + errores_tk[-1].strip().splitlines()[-1])
         check(f"{etiqueta}: abre sin errores ni recortes", not problemas, "; ".join(problemas[:4]))
 
+# "Agregar paginas" es un subformulario de Editar PDF: el recorrido de arriba solo
+# ve la operacion por defecto, asi que se abre a mano en el tamano minimo.
+from gui.panels.pdf import PanelPdf  # noqa: E402
+
+app._mostrar(PanelPdf)
+app.update()
+pdf = app._panel_actual
+indice = [op for op, _ in pdf.OPERACIONES].index("agregar")
+pdf._lista.selection_clear(0, "end")
+pdf._lista.selection_set(indice)
+pdf._on_operacion()
+app.update()
+problemas = []
+for w in hijos(pdf._form_frame):
+    if not isinstance(w, CONTROLES + CON_TEXTO):
+        continue
+    if not w.winfo_ismapped():
+        problemas.append(f"{type(w).__name__} '{texto_de(w)}' no se ve")
+    elif isinstance(w, CON_TEXTO) and w.winfo_reqwidth() > w.winfo_width() + 1:
+        problemas.append(f"{type(w).__name__} '{texto_de(w)}' cortado")
+    elif w.winfo_rooty() + w.winfo_height() > app.winfo_rooty() + app.winfo_height() + 1:
+        problemas.append(f"{type(w).__name__} '{texto_de(w)}' fuera de la ventana")
+check("Editar PDF > Agregar paginas (minimo)", not problemas, "; ".join(problemas[:4]))
+
 # Navegar dos veces al mismo panel (cache) y volver no debe fallar ni perder estado.
 try:
     app._mostrar(paneles[3]); app._mostrar(paneles[3]); app._mostrar(paneles[0]); app.update()

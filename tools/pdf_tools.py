@@ -1,6 +1,7 @@
 """Herramientas PDF: unir, dividir, rotar, eliminar, reordenar, extraer texto, convertir y mas."""
 
 import getpass
+import io
 import os
 
 from rich.markup import escape
@@ -476,25 +477,173 @@ def extract_text_do(pypdf, reader, path):
         return {"ok": False, "error": "extract_error", "detail": str(e)}
 
 
+def _a_rgb(Image, img):
+    """Devuelve la imagen en RGB (lo que admite un PDF), cerrando la anterior."""
+    if img.mode == "RGB":
+        return img
+    # Escaneos en gris de 16 bits: convert() recorta a 255 y salen casi blancos.
+    if img.mode.startswith("I;16"):
+        gris = img.convert("I").point(lambda v: v * (1 / 256)).convert("L")
+        img.close()
+        img = gris
+    # RGBA/P/LA → RGB sobre fondo blanco para no dejar transparencias en negro.
+    if img.mode in ("RGBA", "P", "LA"):
+        background = Image.new("RGB", img.size, (255, 255, 255))
+        if img.mode == "P":
+            img = img.convert("RGBA")
+        background.paste(img, mask=img.split()[-1] if "A" in img.mode else None)
+        img.close()
+        return background
+    converted = img.convert("RGB")
+    img.close()
+    return converted
+
+
+# ============================================================
+# --- Agregar paginas ---
+# ============================================================
+
+EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+_CARTA = (612.0, 792.0)  # puntos
+
+
+def parse_insert_position(modo: str, pagina_str: str, total: int):
+    """Traduce donde insertar a "cuantas paginas del original van antes".
+
+    modo: "inicio" | "final" | "despues" (usa pagina_str).
+    Retorna (posicion, error): posicion entre 0 y total.
+    """
+    if modo == "inicio":
+        return 0, None
+    if modo == "final":
+        return total, None
+    try:
+        num = int(pagina_str.strip())
+    except ValueError:
+        return None, "Escribe el numero de pagina despues de la cual van las nuevas."
+    if num < 1 or num > total:
+        return None, f"Pagina {num} fuera de rango. El PDF tiene paginas 1-{total}."
+    return num, None
+
+
+def _imagen_a_pagina(pypdf, Image, path, ancho, alto):
+    """Convierte una imagen en una pagina PDF que cabe en (ancho, alto) puntos.
+
+    Sin escalar, una foto de celular de 4000 px saldria como una pagina de
+    metro y medio junto a las hojas carta del original.
+    """
+    from PIL import ImageOps
+
+    with Image.open(path) as original:
+        # Las fotos de celular guardan el giro en EXIF en vez de rotar los pixeles.
+        img = _a_rgb(Image, ImageOps.exif_transpose(original))
+        buf = io.BytesIO()
+        try:
+            img.save(buf, "PDF")
+        finally:
+            img.close()
+    buf.seek(0)
+    page = pypdf.PdfReader(buf).pages[0]
+    w, h = float(page.mediabox.width), float(page.mediabox.height)
+    # Una imagen apaisada usa la hoja acostada.
+    if (w > h) != (ancho > alto):
+        ancho, alto = alto, ancho
+    page.scale_by(min(ancho / w, alto / h))
+    return page
+
+
+def _tamano_visible(page):
+    """(ancho, alto) de la pagina tal como se ve, contando su rotacion."""
+    w, h = float(page.mediabox.width), float(page.mediabox.height)
+    return (h, w) if page.rotation % 180 else (w, h)
+
+
+def insert_pages_do(pypdf, reader, path, sources, position):
+    """Inserta PDFs y/o imagenes (`sources`, en orden) dentro de un PDF abierto.
+
+    `position` es cuantas paginas del original quedan antes de lo nuevo (0 = al
+    principio). Guarda una copia. Si un archivo a agregar falla no se escribe
+    nada: un PDF al que le faltan hojas sin que se note es peor que un error.
+
+    Retorna {"ok": True, "output", "added", "total_pages"} o
+    {"ok": False, "error": "source_error", "source", "reason"} o
+    {"ok": False, "error": <detalle>}.
+    """
+    try:
+        writer = pypdf.PdfWriter(clone_from=reader)
+        total = len(writer.pages)
+        if total:
+            vecina = writer.pages[min(max(position - 1, 0), total - 1)]
+            ancho, alto = _tamano_visible(vecina)
+        else:
+            ancho, alto = _CARTA
+
+        index = position
+        for source in sources:
+            def fallo(reason):
+                return {"ok": False, "error": "source_error",
+                        "source": source, "reason": reason}
+
+            if not os.path.isfile(source):
+                return fallo("not_found")
+            ext = os.path.splitext(source)[1].lower()
+            try:
+                if ext == ".pdf":
+                    extra, error = _abrir_reader(pypdf, source)
+                    if error:
+                        return fallo(error["error"])
+                    # merge (y no pagina por pagina) para que los campos de
+                    # formulario de lo agregado sigan funcionando.
+                    antes = len(writer.pages)
+                    writer.merge(position=index, fileobj=extra, import_outline=False)
+                    index += len(writer.pages) - antes
+                elif ext in EXTENSIONES_IMAGEN:
+                    Image = _import_pillow()
+                    if not Image:
+                        return fallo("no_pillow")
+                    page = _imagen_a_pagina(pypdf, Image, source, ancho, alto)
+                    writer.insert_page(page, index)
+                    index += 1
+                else:
+                    return fallo("unsupported")
+            except Exception:  # noqa: BLE001 - pypdf/Pillow lanzan de todo
+                return fallo("corrupt")
+
+        base_name = os.path.splitext(path)[0]
+        output = _safe_output_path(f"{base_name}_con_paginas.pdf")
+        # Se escribe aparte y se renombra: con el disco lleno o la red caida no
+        # debe quedar un PDF a medias con cara de terminado.
+        temporal = output + ".tmp"
+        try:
+            with open(temporal, "wb") as f:
+                writer.write(f)
+            os.replace(temporal, output)
+        finally:
+            if os.path.exists(temporal):
+                os.remove(temporal)
+
+        return {"ok": True, "output": output, "added": index - position,
+                "total_pages": len(writer.pages)}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "error": str(e)}
+
+
+MENSAJES_FUENTE = {
+    "not_found": "no se encontro el archivo.",
+    "corrupt": "esta danado o no es un archivo valido.",
+    "encrypted": "esta protegido con contrasena; quitasela primero.",
+    "no_crypto": "usa un cifrado que esta version no puede abrir.",
+    "no_pillow": "falta la libreria Pillow para leer imagenes.",
+    "unsupported": "no es un PDF ni una imagen JPG, PNG, BMP o WEBP.",
+}
+
+
 def images_to_pdf_do(Image, paths, output):
     """Convierte una lista de imagenes a un solo PDF."""
     images = []
     try:
         for p in paths:
-            img = Image.open(p)
-            # RGBA/P/LA → RGB para compatibilidad con PDF
-            if img.mode in ("RGBA", "P", "LA"):
-                background = Image.new("RGB", img.size, (255, 255, 255))
-                if img.mode == "P":
-                    img = img.convert("RGBA")
-                background.paste(img, mask=img.split()[-1] if "A" in img.mode else None)
-                img.close()
-                img = background
-            elif img.mode != "RGB":
-                converted = img.convert("RGB")
-                img.close()
-                img = converted
-            images.append(img)
+            images.append(_a_rgb(Image, Image.open(p)))
 
         if len(images) == 1:
             images[0].save(output, "PDF")
@@ -1171,6 +1320,65 @@ def pdf_metadata() -> None:
         console.print(f"\n[bold green]PDF sin metadatos creado: {escape(exec_result['output'])}[/bold green]")
 
 
+def insert_pages() -> None:
+    """Agrega paginas (de otros PDF o imagenes) dentro de un PDF."""
+    console.print("\n[bold cyan]Agregar paginas a un PDF[/bold cyan]\n")
+    opened = _open_pdf_reader("[bold]Ruta del PDF al que le vas a agregar paginas[/bold]")
+    if not opened:
+        return
+    pypdf, reader, path = opened
+    try:
+        total = len(reader.pages)
+    except Exception as e:  # noqa: BLE001
+        console.print(f"[red]No se pudo leer el PDF: {escape(str(e))}[/red]")
+        return
+    console.print(f"[dim]El PDF tiene {total} paginas.[/dim]")
+    console.print("[dim]Que quieres agregar? PDF o imagenes, uno por linea (linea vacia para terminar):[/dim]\n")
+
+    sources = []
+    while True:
+        source = Prompt.ask(f"  [bold]Archivo {len(sources) + 1}[/bold] (vacio para terminar)", default="").strip().strip('"')
+        if not source:
+            break
+        if not os.path.isfile(source):
+            console.print(f"  [red]Archivo no encontrado: {escape(source)}[/red]")
+            continue
+        ext = os.path.splitext(source)[1].lower()
+        if ext != ".pdf" and ext not in EXTENSIONES_IMAGEN:
+            console.print("  [red]Solo PDF o imagenes JPG, PNG, BMP o WEBP.[/red]")
+            continue
+        sources.append(source)
+
+    if not sources:
+        console.print("[yellow]No se agrego ningun archivo.[/yellow]")
+        return
+
+    donde = Prompt.ask(
+        "[bold]Despues de que pagina?[/bold] (0 = al principio)", default=str(total)
+    ).strip()
+    if donde == "0":
+        position, error = parse_insert_position("inicio", "", total)
+    else:
+        position, error = parse_insert_position("despues", donde, total)
+    if error:
+        console.print(f"[red]{error}[/red]")
+        return
+
+    result = insert_pages_do(pypdf, reader, path, sources, position)
+    if not result["ok"]:
+        if result["error"] == "source_error":
+            nombre = os.path.basename(result["source"])
+            console.print(f"[red]{escape(nombre)}: {MENSAJES_FUENTE[result['reason']]}[/red]")
+        else:
+            console.print(f"[red]Error al agregar paginas: {escape(str(result['error']))}[/red]")
+        return
+
+    console.print(
+        f"\n[bold green]PDF creado: {escape(result['output'])} "
+        f"(+{result['added']}, {result['total_pages']} paginas en total)[/bold green]"
+    )
+
+
 def pdf_menu() -> None:
     """Sub-menu de herramientas PDF."""
     while True:
@@ -1188,6 +1396,7 @@ def pdf_menu() -> None:
             "  [bold]10[/bold] - Ver/Limpiar Metadatos\n"
             "  [bold]11[/bold] - PDF a Word\n"
             "  [bold]12[/bold] - Word/Excel/PowerPoint a PDF\n"
+            "  [bold]13[/bold] - Agregar Paginas\n"
             "  [bold]0[/bold]  - Volver"
         )
         choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
@@ -1219,6 +1428,8 @@ def pdf_menu() -> None:
             # (_safe_output_path), asi que importarlo arriba seria circular.
             from tools.office_to_pdf import office_to_pdf_menu
             office_to_pdf_menu()
+        elif choice == "13":
+            insert_pages()
         elif choice == "0":
             break
         else:
