@@ -29,8 +29,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq '.assets[].name' 2>gh-error.txt); then
-            if grep -qx 'SalvaGodinez.exe' <<<"$assets"; then
-              echo "::error::El release $GITHUB_REF_NAME ya tiene SalvaGodinez.exe. Saca una version nueva en vez de re-publicar el tag."
+            if tr -d '\r' <<<"$assets" | grep -x 'SalvaGodinez.exe' >/dev/null; then
+              echo "::error::El release $GITHUB_REF_NAME ya tiene SalvaGodinez.exe. Saca una version nueva en vez de re-publicar el tag. (Si fue una subida a medias, borra ese asset a mano y reintenta.)"
               exit 1
             fi
           elif ! grep -q 'HTTP 404' gh-error.txt; then
