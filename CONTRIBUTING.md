@@ -16,13 +16,26 @@ Abre un [issue](../../issues) e incluye:
 1. Haz un *fork* del repo y crea una rama descriptiva (`fix/lectura-usb`, `feat/exportar-json`).
 2. Haz tus cambios en commits pequeños y con mensajes claros.
 3. Si tocas lógica, **agrega o actualiza tests**.
-4. Corre los tests localmente antes de abrir el PR.
+4. Corre los tests localmente antes de abrir el PR (ver abajo).
 5. Abre el Pull Request explicando **qué** cambia y **por qué**.
+
+## Correr las pruebas
+
+Cada archivo de `tests/` es un script independiente (no usan pytest):
+
+```bash
+pip install -r requirements.txt
+python tests/test_pdf_open.py
+```
+
+Las pruebas de la interfaz (`test_gui_*.py`) necesitan una pantalla. Algunas
+pruebas (`test_file_unlocker`, `test_net_drive`, `test_wifi_passwords`) solo
+corren en Windows.
 
 ## Estilo
 
 - Sigue el estilo del código existente; no reformatees archivos enteros de más.
-- Mantén la documentación en **español e inglés** cuando exista en ambos.
+- Los textos de la interfaz y los comentarios van en **español sin acentos**.
 - Un PR = un objetivo. Cambios sin relación, en PRs separados.
 
 ## Antes de proponer una feature grande
