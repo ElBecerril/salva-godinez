@@ -6,7 +6,7 @@ SalvaGodinez se distribuye bajo la GNU General Public License v3.0
 terceros, cada uno con su propia licencia:
 
 - PyMuPDF y MuPDF (Artifex Software, Inc.) — AGPL-3.0
-  Se usan para la funcion "PDF a imagenes".
+  Se usan para las funciones "PDF a imagenes" y "PDF a Word".
   https://github.com/pymupdf/PyMuPDF  /  https://mupdf.com
   El codigo fuente COMPLETO de SalvaGodinez esta disponible publicamente en
   https://github.com/ElBecerril/salva-godinez, cumpliendo el requisito de la
@@ -30,6 +30,10 @@ terceros, cada uno con su propia licencia:
 
 - certifi — MPL-2.0
   https://github.com/certifi/python.certifi
+
+- cryptography — Apache-2.0 o BSD-3-Clause (incluye OpenSSL, Apache-2.0)
+  Se usa para abrir y crear PDFs con cifrado AES.
+  https://github.com/pyca/cryptography
 
 La GPL-3.0 y la AGPL-3.0 son compatibles. Al empaquetar PyMuPDF/MuPDF, la obra
 combinada se distribuye como software libre con el codigo fuente disponible en
