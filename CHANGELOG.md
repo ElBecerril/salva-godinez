@@ -18,6 +18,16 @@ Todos los cambios notables del proyecto se documentan aqui.
 - Las descripciones de Editar PDF ya no se cortan con la ventana chica.
 - Las imagenes en gris de 16 bits ya no salen casi blancas al pasarlas a PDF.
 
+## [2.9.5] - 2026-12-03
+
+### Corregido
+- **Word a PDF fallaba.** El PDF si se creaba, pero la app decia que no se pudo
+  convertir y Word se quedaba abierto en segundo plano, uno por cada intento.
+- **PowerPoint con contrasena ya no cuelga la app** 5 minutos ni deja
+  PowerPoint abierto: avisa al momento.
+- Con Office en espanol, un archivo protegido ahora se reporta como protegido
+  con contrasena en vez de un error generico.
+
 ## [2.9.4] - 2026-10-22
 
 ### Corregido

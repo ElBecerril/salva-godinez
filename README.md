@@ -17,7 +17,7 @@
 
 Herramientas para resolver los problemas mas comunes del godinez: archivos perdidos, impresoras trabadas, USBs infectadas, PDFs imposibles y mas.
 
-**by El_Becerril** | v2.9.4
+**by El_Becerril** | v2.9.5
 
 [![GitHub Release](https://img.shields.io/github/v/release/ElBecerril/salva-godinez)](https://github.com/ElBecerril/salva-godinez/releases/latest)
 
@@ -54,7 +54,7 @@ Herramientas para resolver los problemas mas comunes del godinez: archivos perdi
 
 ### Calculadoras y herramientas
 
-- **Editar PDF (unir, dividir, proteger)** - Unir, dividir, agregar, rotar, eliminar, reordenar paginas, extraer texto, convertir imagenes, proteger/desproteger y limpiar metadatos
+- **Editar PDF** - 13 operaciones sobre PDF (ver la tabla de abajo); nunca se sobrescribe el original
 - **Generar contrasenas seguras** - Crear contrasenas seguras y copiarlas al portapapeles
 - **Calcular finiquito y prestaciones** - Estimacion de aguinaldo, vacaciones, finiquito y liquidacion segun la LFT
 - **Convertir imagenes (JPG, PNG, etc.)** - Convertir imagenes entre PNG, JPG, BMP, WEBP e ICO con barra de progreso
@@ -63,9 +63,36 @@ Herramientas para resolver los problemas mas comunes del godinez: archivos perdi
 
 > `admin` = Requiere ejecutar como administrador. Sin permisos de admin la herramienta lo indica y funciona de forma limitada o se omite.
 
+### Que hace Editar PDF
+
+| Operacion | Que hace |
+|-----------|----------|
+| Unir PDFs | Junta varios PDF en uno, en el orden de la lista |
+| Agregar paginas (beta) | Inserta otros PDF o fotos donde elijas |
+| Dividir PDF | Separa en paginas sueltas o saca un rango |
+| Rotar paginas | Gira todas o algunas paginas |
+| Eliminar paginas | Quita las paginas que indiques (por ejemplo `1,3-5`) |
+| Reordenar paginas | Cambia el orden |
+| Extraer texto | Guarda el texto en un `.txt` |
+| Imagenes a PDF | Convierte JPG, PNG, BMP o WEBP en un PDF |
+| PDF a imagenes | Cada pagina a PNG o JPG |
+| PDF a Word | Pasa el texto a un `.docx` editable (sin imagenes ni formato; no sirve para escaneos) |
+| Word/Excel/PowerPoint a PDF | Usa el Office instalado, asi que el formato queda exacto (necesita Office) |
+| Proteger / desproteger | Pone o quita la contrasena |
+| Ver / limpiar metadatos | Muestra y borra autor, titulo, fechas, etc. |
+
 ## Descarga
 
-Baja el `.exe` de la [ultima release](https://github.com/ElBecerril/salva-godinez/releases/latest) y ejecutalo directamente, no requiere instalacion. Al abrir, SalvaGodinez verifica automaticamente si hay una version nueva disponible.
+Baja el `.exe` de la [ultima release](https://github.com/ElBecerril/salva-godinez/releases/latest) y ejecutalo directamente, no requiere instalacion. Se abre en una ventana; si prefieres menus de texto, usa el boton **Volver al modo texto** o ejecutalo con `--consola`. Al abrir, SalvaGodinez verifica automaticamente si hay una version nueva disponible.
+
+### Version de prueba (beta)
+
+En [beta 2.10.0 (3)](https://github.com/ElBecerril/salva-godinez/releases/tag/beta-2.10.0-3) estan en prueba, y todavia **no** en la version oficial:
+
+- **Agregar paginas** a un PDF desde otros PDF o fotos.
+- **Word/Excel/PowerPoint a PDF** con varios documentos a la vez.
+
+Puede tener errores. El avance de las pruebas esta en el [issue #10](https://github.com/ElBecerril/salva-godinez/issues/10).
 
 ### Verificar que la descarga es autentica (opcional)
 
@@ -102,16 +129,19 @@ programa gratuito recien salido. Para abrirlo:
 
 ## Estado actual
 
-Fase 3 completada. 23 herramientas funcionales organizadas en 5 categorias + auto-updater. Editor de PDF expandido a 12 funciones. v2.9.4 hace que **Editar PDF** ya no congele la ventana al elegir un PDF grande o en una unidad de red (ahora lo abre en segundo plano). v2.9.3 arregla que **Editar PDF** "no hiciera nada" al elegir un PDF cifrado (los PDF con cifrado AES, o con clave de usuario vacia, ahora se abren), muestra la **seguridad de las redes Wi-Fi** en Windows en espanol, confirma bien cuando una USB ya se **expulso**, mide la **velocidad real de lectura de la USB** (antes mostraba la de la memoria cache) y evita que el **respaldo a USB** se aborte si la USB se llena; ademas corrige textos cortados con la ventana chica y actualiza dependencias para cerrar vulnerabilidades conocidas. v2.9.2 calcula las **vacaciones del finiquito** con el anio de antiguedad que esta corriendo (con 2 anios y medio ya cuentan 16 dias, no 14), hace que **Recuperar archivos** avise cuando Windows no le dejo leer una unidad completa en vez de decir "no encontre nada", y evita que **PDF a imagenes** deje el PDF bloqueado si falla a la mitad. v2.9.1 corrige el **finiquito** (con menos de un anio de antiguedad daba $0 de vacaciones), deja de cobrar ISR e IMSS en la **calculadora de sueldo** a quien gana el salario minimo, y el auto-updater ahora exige que la firma corresponda a la version ofrecida (evita que lo regresen a una version vieja); ademas **unir Excel** ya no truena con corchetes en el nombre y conserva las celdas combinadas. v2.9.0 corrige que la busqueda en **Copias de seguridad de Windows** seguia sin devolver nada en Windows en espanol (y ahora avisa cuando hace falta abrir la app como administrador), agrega **Word/Excel/PowerPoint a PDF** (usa el Office instalado, asi que el PDF conserva el formato exacto) y prepara el auto-updater para **verificar la firma digital** de cada actualizacion, no solo su SHA-256; ademas, quitar virus de la USB en consola ahora deja elegir los archivos uno por uno. v2.8.2: el **desinfectante de USB** deja de dar un falso "carpetas restauradas" y ahora detecta la USB con **sistema de archivos danado** (no confundir con virus) y avisa que no se formatee. v2.8.1 corrigio el **rescate por Shadow Copies (VSS)**, que nunca devolvia resultados. v2.8.0 agrego **PDF a Word** (extrae el texto de un PDF a un .docx editable, via PyMuPDF + python-docx). v2.7.0 activo PDF a imagenes; v2.6.1 cerro la segunda ronda de la auditoria (updater atomico, rescate, congelamientos, deuda) y v2.6.0 dejo la app como ventana limpia. Ver [CHANGELOG](CHANGELOG.md).
+Version oficial: **v2.9.5**. 23 herramientas en 5 categorias, con interfaz de ventanas, modo texto y auto-updater con verificacion de SHA-256 y firma digital.
+
+Lo ultimo: **Word a PDF** vuelve a funcionar y los archivos de Office con contrasena ya no cuelgan la app (v2.9.5). **Editar PDF** ya no congela la ventana al elegir un PDF grande o en una unidad de red (v2.9.4), y abre los PDF cifrados con AES o protegidos solo contra edicion (v2.9.3). El historial completo esta en el [CHANGELOG](CHANGELOG.md).
 
 ### Uso rapido (desde codigo)
 
 ```bash
 pip install -r requirements.txt
-python main.py
+python main.py              # ventanas
+python main.py --consola    # menus de texto
 ```
 
-### Menu principal
+### Menu principal (modo texto)
 
 | # | Categoria | Herramientas |
 |---|-----------|--------------|
@@ -122,16 +152,15 @@ python main.py
 | 5 | Calculadoras y herramientas | Editar PDF, Generar contrasenas, Finiquito y prestaciones, Convertir imagenes, Sueldo neto, Retenciones |
 | 6 | Volver a la version con ventanas | Las mismas 23 herramientas, con mouse en vez de numeros de menu |
 
-### Buscar archivos de Office perdidos - Estrategias de busqueda
+### Buscar archivos de Office perdidos (modo texto)
 
-| # | Estrategia | Que busca |
-|---|-----------|-----------|
-| 1 | Buscar por nombre | Ejecuta todas las estrategias filtrando por el nombre que ingreses |
+| # | Opcion | Que busca |
+|---|--------|-----------|
+| 1 | Buscar mi archivo por nombre (recomendado) | Todo: papelera, temporales, recientes, discos y copias de seguridad de Windows |
 | 2 | Office recientes (30 dias) | Archivos Office modificados en el ultimo mes en todos los discos |
-| 3 | Papelera de reciclaje | Archivos Office que fueron eliminados |
-| 4 | Temporales / autorecuperacion | Archivos que Office guarda automaticamente en carpetas de respaldo |
-| 5 | Archivos recientes de Windows | Historial de archivos Office abiertos recientemente |
-| 6 | Busqueda completa | Todas las estrategias anteriores combinadas |
+| 3 | Solo papelera de reciclaje | Archivos Office eliminados |
+| 4 | Solo temporales / autorecuperacion | Archivos que Office guarda automaticamente |
+| 5 | Solo recientes de Windows | Historial de archivos Office abiertos recientemente |
 
 #### Donde busca
 
@@ -143,10 +172,10 @@ python main.py
 
 ## Requisitos
 
-- Windows 10 / 11
-- Python 3.10+
-- Dependencias: `rich>=13.7.0`, `pypdf>=4.0.0`, `openpyxl>=3.1.0`, `Pillow>=10.0.0`, `PyMuPDF>=1.25.0` (opcional, solo para PDF a Imagenes)
-- Para shadow copies, reset de spooler y limpieza de impresoras: ejecutar como administrador
+- **Para usar el `.exe`:** Windows 10 / 11. No hace falta instalar Python.
+- **Para correrlo desde el codigo:** Python 3.10+ y las dependencias con las versiones fijadas en [requirements.txt](requirements.txt).
+- Word/Excel/PowerPoint a PDF necesita Microsoft Office instalado.
+- Para las copias de seguridad de Windows (shadow copies), reset de spooler y limpieza de impresoras: ejecutar como administrador.
 
 ## Troubleshooting
 
@@ -221,7 +250,7 @@ exigen la GPL y la AGPL.
 
 ## Bugs, sugerencias o ideas
 
-Encontraste un error o quieres pedir una funcionalidad nueva? Dejalo en los comentarios de cualquiera de mis redes:
+Encontraste un error o quieres pedir una funcionalidad nueva? Abre un [issue](https://github.com/ElBecerril/salva-godinez/issues) o dejalo en los comentarios de cualquiera de mis redes:
 
 - [YouTube — @el_becerril](https://www.youtube.com/@el_becerril)
 - [Facebook — El Becerril](https://www.facebook.com/elbecerrilslim)
