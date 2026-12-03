@@ -2,6 +2,22 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
+## [2.10.0] - sin publicar (en beta)
+
+### Agregado
+- **Editar PDF: Agregar paginas.** Inserta otros PDF o fotos (JPG, PNG, BMP,
+  WEBP) al principio, al final o despues de la pagina que elijas. Guarda una
+  copia; si un archivo a agregar esta danado o tiene contrasena, avisa cual es y
+  no crea nada. Las fotos se ajustan al tamano de la hoja y respetan el giro del
+  celular, y los campos de formulario de lo agregado se conservan.
+- **Word/Excel/PowerPoint a PDF por lote:** varios documentos a la vez en la
+  ventana, o una carpeta completa en modo texto. Un archivo que falla no detiene
+  a los demas y nunca se sobrescriben PDF existentes.
+
+### Corregido
+- Las descripciones de Editar PDF ya no se cortan con la ventana chica.
+- Las imagenes en gris de 16 bits ya no salen casi blancas al pasarlas a PDF.
+
 ## [2.9.4] - 2026-10-22
 
 ### Corregido
