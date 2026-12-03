@@ -90,7 +90,10 @@ try {{
         $doc.Close(0)
     }}
 }} finally {{
-    $app.Quit(0)
+    # Sin argumentos: Quit(0) truena en PowerShell 5.1 ("debe ser
+    # PSReference"), el PDF ya creado se reportaba como error y WINWORD
+    # quedaba abierto.
+    $app.Quit()
 }}
 """
     elif app == "excel":
@@ -117,7 +120,9 @@ try {{
         cuerpo = f"""
 $app = New-Object -ComObject PowerPoint.Application
 try {{
-    $pres = $app.Presentations.Open("{src}", $true, $false, $false)
+    # Open no tiene parametro de contrasena; con "ruta::clave::" un archivo
+    # protegido falla al momento en vez de colgarse en un dialogo invisible.
+    $pres = $app.Presentations.Open("{src}::{pwd}::", $true, $false, $false)
     try {{
         $pres.SaveAs("{dst}", 32)
     }} finally {{
@@ -146,7 +151,7 @@ def _classify_error(mensaje: str, app: str) -> str:
     m = (mensaje or "").lower()
     if "no se puede crear" in m or "cannot create" in m or "80040154" in m or "invalid class string" in m:
         return "no_office"
-    if "contrasen" in m or "password" in m or "protected" in m or "protegid" in m:
+    if "contrase" in m or "password" in m or "protected" in m or "protegid" in m:
         return "password"
     if "no se encuentra" in m or "not found" in m or "does not exist" in m:
         return "not_found"
