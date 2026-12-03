@@ -17,7 +17,7 @@
 
 Herramientas para resolver los problemas mas comunes del godinez: archivos perdidos, impresoras trabadas, USBs infectadas, PDFs imposibles y mas.
 
-**by El_Becerril** | v2.9.4
+**by El_Becerril** | v2.9.5
 
 [![GitHub Release](https://img.shields.io/github/v/release/ElBecerril/salva-godinez)](https://github.com/ElBecerril/salva-godinez/releases/latest)
 
@@ -128,9 +128,9 @@ programa gratuito recien salido. Para abrirlo:
 
 ## Estado actual
 
-Version oficial: **v2.9.4**. 23 herramientas en 5 categorias, con interfaz de ventanas, modo texto y auto-updater con verificacion de SHA-256 y firma digital.
+Version oficial: **v2.9.5**. 23 herramientas en 5 categorias, con interfaz de ventanas, modo texto y auto-updater con verificacion de SHA-256 y firma digital.
 
-Lo ultimo: **Editar PDF** ya no congela la ventana al elegir un PDF grande o en una unidad de red (v2.9.4), y abre los PDF cifrados con AES o protegidos solo contra edicion (v2.9.3). El historial completo esta en el [CHANGELOG](CHANGELOG.md).
+Lo ultimo: **Word a PDF** vuelve a funcionar y los archivos de Office con contrasena ya no cuelgan la app (v2.9.5). **Editar PDF** ya no congela la ventana al elegir un PDF grande o en una unidad de red (v2.9.4), y abre los PDF cifrados con AES o protegidos solo contra edicion (v2.9.3). El historial completo esta en el [CHANGELOG](CHANGELOG.md).
 
 ### Uso rapido (desde codigo)
 
