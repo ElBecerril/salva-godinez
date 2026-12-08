@@ -23,7 +23,11 @@ a = Analysis(
     # CA del sistema). PyInstaller ya trae un hook para certifi, pero se
     # empaqueta explicito para no depender de que el hook siga vigente.
     # A eso se suman los datos de PyMuPDF (fuentes) y las plantillas de docx.
-    datas=collect_data_files('certifi') + pymupdf_datas + docx_datas,
+    # El .ico va tambien como DATO (ademas de icon= abajo): icon= solo le pone
+    # icono al archivo .exe; la ventana de la GUI lo carga en tiempo de
+    # ejecucion desde sys._MEIPASS (ver gui/theme.aplicar_icono).
+    datas=collect_data_files('certifi') + pymupdf_datas + docx_datas
+          + [('SalvaGodinez.ico', '.')],
     # main.py importa la GUI de forma perezosa (solo con --gui), asi que el
     # analisis estatico de PyInstaller podria no arrastrar el paquete entero.
     # Se recolecta TODO `gui` en vez de listar pantalla por pantalla: son 23 y

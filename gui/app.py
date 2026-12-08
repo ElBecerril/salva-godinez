@@ -66,6 +66,7 @@ class App(tk.Tk):
     def __init__(self, version: str = "") -> None:
         super().__init__()
         self.title("SalvaGodinez")
+        theme.aplicar_icono(self)
         self._ajustar_tamano()
         theme.apply_theme(self)
 

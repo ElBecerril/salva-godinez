@@ -8,7 +8,9 @@ veces malos y con brillo alto. Se prioriza CONTRASTE y tamano de letra legible
 por encima de que se vea moderno.
 """
 
+import sys
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk
 
 # Paleta: fondo claro, texto casi negro. Nada de gris sobre gris.
@@ -29,6 +31,34 @@ FONT_TITLE = ("Segoe UI", 18, "bold")
 FONT_SUBTITLE = ("Segoe UI", 11)
 FONT_SECTION = ("Segoe UI", 12, "bold")
 FONT_MONO = ("Consolas", 10)
+
+
+def _ruta_icono() -> Path:
+    """Ruta del .ico tanto desde el codigo fuente como desde el .exe.
+
+    En el .exe de PyInstaller los datos se extraen a sys._MEIPASS; el .spec
+    empaqueta el .ico ahi con su mismo nombre.
+    """
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+    return base / "SalvaGodinez.ico"
+
+
+def aplicar_icono(root: tk.Tk) -> None:
+    """Pone la tacita en la barra de titulo y la de tareas.
+
+    Sin esto Windows muestra la pluma por defecto de Tk: el .ico del .spec solo
+    es el icono del ARCHIVO, no el de la ventana. Con `default=` lo heredan
+    tambien las ventanas secundarias (Toplevel) y los cuadros de dialogo.
+    Best-effort: fuera de Windows Tk no lee .ico, y un icono faltante no debe
+    impedir que la app abra.
+    """
+    ruta = _ruta_icono()
+    if not ruta.is_file():
+        return
+    try:
+        root.iconbitmap(default=str(ruta))
+    except tk.TclError:
+        pass
 
 
 def apply_theme(root: tk.Misc) -> ttk.Style:
