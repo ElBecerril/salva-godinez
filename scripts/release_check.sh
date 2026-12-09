@@ -37,7 +37,7 @@ if git diff "$RANGO" -U0 -- . ':!scripts' | scripts/git-hooks/pii_scan.sh; then 
 echo "== 4. Tests (en $(uname -s))"
 casos=(tests/test_*.py)
 for t in "${casos[@]}"; do
-  case "$t" in *test_file_unlocker*|*test_net_drive*|*test_wifi_passwords*)
+  case "$t" in *test_file_unlocker*|*test_net_drive*|*test_ps_escape*|*test_wifi_passwords*)
     case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) aviso "$(basename $t): solo corre en Windows (CORRERLO ALLA)"; continue;; esac;; esac
   salida=$(timeout 300 "$PY" "$t" 2>&1); rc=$?
   if echo "$salida" | grep -qE '^\[FAIL\]|^RESULTADO: [0-9]+ FALLO' || [ $rc -ne 0 ]; then
