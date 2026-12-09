@@ -27,8 +27,8 @@ from tools.spooler import (
 class PanelDestrabarImpresora(ToolPanel):
     TITULO = "Destrabar impresora"
     DESCRIPCION = (
-        "Si la impresora se quedo pegada o no imprime nada, esto reinicia "
-        "el servicio de impresion de Windows. OJO: si hay trabajos "
+        "Si la impresora se quedó pegada o no imprime nada, esto reinicia "
+        "el servicio de impresión de Windows. OJO: si hay trabajos "
         "esperando en la fila, se cancelan para TODAS las personas que "
         "usan esta computadora, y no se pueden recuperar."
     )
@@ -70,10 +70,10 @@ class PanelDestrabarImpresora(ToolPanel):
         if pendientes:
             if not self.confirmar_destructivo(
                 "Destrabar impresora",
-                f"Hay {pendientes} trabajo(s) de impresion esperando en la "
+                f"Hay {pendientes} trabajo(s) de impresión esperando en la "
                 "fila.\n\nDestrabar la impresora los CANCELA para todas las "
                 "personas que usan esta computadora, y no se puede "
-                "deshacer.\n\nQuieres continuar de todas formas?",
+                "deshacer.\n\n¿Quieres continuar de todas formas?",
             ):
                 self._estado.info("No se hizo nada. La fila sigue igual.")
                 return
@@ -91,10 +91,10 @@ class PanelDestrabarImpresora(ToolPanel):
         self._btn.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("Algo salio mal al destrabar la impresora.")
+            self._estado.alerta("Algo salió mal al destrabar la impresora.")
             self.error(
                 "No se pudo destrabar la impresora",
-                "Ocurrio un error inesperado. Intenta de nuevo, o reinicia "
+                "Ocurrió un error inesperado. Intenta de nuevo, o reinicia "
                 "la computadora si el problema sigue.",
             )
             return
@@ -103,23 +103,23 @@ class PanelDestrabarImpresora(ToolPanel):
 
         if not res["stop"]["ok"]:
             self._estado.alerta(
-                "No se pudo detener el servicio de impresion."
+                "No se pudo detener el servicio de impresión."
             )
             self.error(
                 "No se pudo destrabar la impresora",
-                "No se pudo detener el servicio de impresion de Windows. "
+                "No se pudo detener el servicio de impresión de Windows. "
                 "Intenta de nuevo.",
             )
             return
 
         if not res["running"]:
             self._estado.alerta(
-                "El servicio de impresion no quedo funcionando."
+                "El servicio de impresión no quedó funcionando."
             )
             mensaje = (
-                "El servicio de impresion no volvio a arrancar solo.\n\n"
+                "El servicio de impresión no volvió a arrancar solo.\n\n"
                 "Intenta reiniciar la computadora, o pide ayuda a soporte "
-                "tecnico para reiniciar el servicio 'Print Spooler'."
+                "técnico para reiniciar el servicio 'Print Spooler'."
             )
             if res["clear"]["removed"]:
                 mensaje += (
@@ -134,18 +134,18 @@ class PanelDestrabarImpresora(ToolPanel):
 
         if failed:
             self._estado.alerta(
-                f"La impresora se reinicio, pero {len(failed)} trabajo(s) "
+                f"La impresora se reinició, pero {len(failed)} trabajo(s) "
                 "de la fila no se pudieron borrar. Puede que sigan "
-                "apareciendo en la lista de impresion."
+                "apareciendo en la lista de impresión."
             )
         elif removed:
             self._estado.exito(
                 f"Listo: se cancelaron {removed} trabajo(s) pendientes y la "
-                "impresora quedo funcionando de nuevo."
+                "impresora quedó funcionando de nuevo."
             )
         else:
             self._estado.exito(
-                "Listo: la impresora quedo funcionando de nuevo. No habia "
+                "Listo: la impresora quedó funcionando de nuevo. No había "
                 "trabajos pendientes en la fila."
             )
 

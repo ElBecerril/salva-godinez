@@ -12,10 +12,10 @@ from tools.password_generator import generate_password
 
 
 class PanelContrasenas(ToolPanel):
-    TITULO = "Generar contrasenas seguras"
+    TITULO = "Generar contraseñas seguras"
     DESCRIPCION = (
-        "Genera contrasenas seguras con el modulo secrets de Python. Elige "
-        "la longitud y si quieres incluir simbolos, y copiala con un clic."
+        "Genera contraseñas seguras con el modulo secrets de Python. Elige "
+        "la longitud y si quieres incluir simbolos, y cópiala con un clic."
     )
 
     def build(self) -> None:
@@ -65,25 +65,25 @@ class PanelContrasenas(ToolPanel):
         try:
             longitud = int(texto)
         except ValueError:
-            self._estado.alerta("Escribe un numero, por ejemplo 16")
+            self._estado.alerta("Escribe un número, por ejemplo 16")
             return
 
         if longitud < 8:
-            self._estado.alerta("Longitud minima: 8 caracteres. Se uso 8.")
+            self._estado.alerta("Longitud mínima: 8 caracteres. Se usó 8.")
             longitud = 8
         elif longitud > 128:
-            self._estado.alerta("Longitud maxima: 128 caracteres. Se uso 128.")
+            self._estado.alerta("Longitud máxima: 128 caracteres. Se usó 128.")
             longitud = 128
 
         password = generate_password(longitud, self._var_simbolos.get())
         self._var_password.set(password)
         if not self._estado.cget("text"):
-            self._estado.exito("Contrasena generada.")
+            self._estado.exito("Contraseña generada.")
 
     def _copiar(self) -> None:
         password = self._var_password.get()
         if not password:
-            self._estado.alerta("Genera una contrasena primero.")
+            self._estado.alerta("Genera una contraseña primero.")
             return
         self.clipboard_clear()
         self.clipboard_append(password)

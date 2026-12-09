@@ -44,10 +44,10 @@ def get_system_info() -> dict:
 
 def show_system_info() -> None:
     """Muestra la informacion del sistema en una tabla Rich."""
-    with console.status("[bold green]Recopilando informacion del sistema..."):
+    with console.status("[bold green]Recopilando información del sistema..."):
         info = get_system_info()
 
-    table = Table(title="Informacion del Sistema", show_header=False, padding=(0, 2))
+    table = Table(title="Información del Sistema", show_header=False, padding=(0, 2))
     table.add_column("Campo", style="bold cyan", width=16)
     table.add_column("Valor", style="white")
 
@@ -56,7 +56,7 @@ def show_system_info() -> None:
         "ip": "IP Local",
         "mac": "MAC Address",
         "sistema": "Sistema",
-        "version": "Version",
+        "version": "Versión",
         "arquitectura": "Arquitectura",
         "procesador": "Procesador",
         "usuario": "Usuario",

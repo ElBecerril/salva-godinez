@@ -25,7 +25,7 @@ class PanelUnirExcel(ToolPanel):
         "Dos formas de unir: 'Unir archivos' junta varios libros de Excel en "
         "uno solo (cada archivo se convierte en sus propias hojas), y 'Unir "
         "hojas' apila las hojas de UN archivo en una sola tabla larga. En "
-        "ambos casos las formulas se convierten a su valor actual, y siempre "
+        "ambos casos las fórmulas se convierten a su valor actual, y siempre "
         "se crea un archivo nuevo: el original nunca se toca."
     )
 
@@ -160,11 +160,11 @@ class PanelUnirExcel(ToolPanel):
             return
         salida = self._var_salida_archivos.get().strip()
         if not salida:
-            self._estado.alerta("Elige donde guardar el archivo de salida.")
+            self._estado.alerta("Elige dónde guardar el archivo de salida.")
             return
 
         self._estado.info(
-            "Uniendo archivos... Aviso: las formulas se convierten a su valor actual."
+            "Uniendo archivos... Aviso: las fórmulas se convierten a su valor actual."
         )
         self._barra.pack(fill="x", pady=(4, 6))
         self._barra.start(12)
@@ -181,8 +181,8 @@ class PanelUnirExcel(ToolPanel):
         self._btn_unir_archivos.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("No se pudo completar la union.")
-            self.error("Error", "Algo salio mal al unir los archivos. Intenta de nuevo.")
+            self._estado.alerta("No se pudo completar la unión.")
+            self.error("Error", "Algo salió mal al unir los archivos. Intenta de nuevo.")
             return
 
         mensajes_error = []
@@ -194,9 +194,9 @@ class PanelUnirExcel(ToolPanel):
                 "El archivo de salida no puede ser igual a uno de los archivos de entrada."
             )
             self.error(
-                "Ruta de salida invalida",
+                "Ruta de salida inválida",
                 "El archivo de salida no puede ser igual a uno de los archivos de entrada "
-                "(se perderia el original). Elige otra ruta.",
+                "(se perdería el original). Elige otra ruta.",
             )
             return
 
@@ -204,26 +204,26 @@ class PanelUnirExcel(ToolPanel):
             self._estado.alerta("No se pudo guardar el archivo.")
             self.error(
                 "No se pudo guardar",
-                "No se pudo guardar el archivo de salida. Revisa que no este abierto "
+                "No se pudo guardar el archivo de salida. Revisa que no esté abierto "
                 f"y que haya espacio en disco.\n\nDetalle: {resultado['save_error']}",
             )
             return
 
         if resultado["forced_xlsx"]:
             mensajes_error.append(
-                "El archivo se genero como .xlsx: ninguno de los archivos de origen "
-                "tenia macros, un .xlsm sin macros queda danado."
+                "El archivo se generó como .xlsx: ninguno de los archivos de origen "
+                "tenía macros, un .xlsm sin macros queda dañado."
             )
 
         if not resultado["sheets"]:
-            self._estado.alerta("No se pudo unir ningun archivo." + (" " + " ".join(mensajes_error) if mensajes_error else ""))
+            self._estado.alerta("No se pudo unir ningún archivo." + (" " + " ".join(mensajes_error) if mensajes_error else ""))
             return
 
         texto = f"Consolidado creado: {resultado['output']} ({resultado['sheets']} hojas)."
         if mensajes_error:
             texto += " " + " ".join(mensajes_error)
         self._estado.exito(texto)
-        self.aviso("Archivos unidos", f"El archivo quedo guardado en:\n\n{resultado['output']}")
+        self.aviso("Archivos unidos", f"El archivo quedó guardado en:\n\n{resultado['output']}")
 
     # ------------------------------------------------------------------
     # Modo 2: unir hojas
@@ -240,7 +240,7 @@ class PanelUnirExcel(ToolPanel):
             fila_archivo, text="Elegir archivo de Excel...", command=self._elegir_archivo_hojas,
         ).pack(side="left")
         self._label_archivo_hojas = ttk.Label(
-            fila_archivo, text="Ningun archivo elegido.", style="Panel.TLabel",
+            fila_archivo, text="Ningún archivo elegido.", style="Panel.TLabel",
         )
         self._label_archivo_hojas.pack(side="left", padx=(12, 0))
 
@@ -265,7 +265,7 @@ class PanelUnirExcel(ToolPanel):
 
         ttk.Label(
             marco,
-            text="Aviso: las formulas se convierten a su valor actual.",
+            text="Aviso: las fórmulas se convierten a su valor actual.",
             style="Subtitle.TLabel",
         ).pack(anchor="w", pady=(6, 0))
 
@@ -305,7 +305,7 @@ class PanelUnirExcel(ToolPanel):
             return
         salida = self._var_salida_hojas.get().strip()
         if not salida:
-            self._estado.alerta("Elige donde guardar el archivo de salida.")
+            self._estado.alerta("Elige dónde guardar el archivo de salida.")
             return
 
         self._estado.info("Uniendo hojas...")
@@ -326,25 +326,25 @@ class PanelUnirExcel(ToolPanel):
         self._btn_unir_hojas.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("No se pudo completar la union.")
-            self.error("Error", "Algo salio mal al unir las hojas. Intenta de nuevo.")
+            self._estado.alerta("No se pudo completar la unión.")
+            self.error("Error", "Algo salió mal al unir las hojas. Intenta de nuevo.")
             return
 
         if resultado["open_error"]:
             self._estado.alerta("No se pudo abrir el archivo.")
             self.error(
                 "No se pudo abrir el archivo",
-                "El archivo esta danado, protegido con contrasena, o no es un "
-                f"Excel valido.\n\nDetalle: {resultado['open_error']}",
+                "El archivo está dañado, protegido con contraseña, o no es un "
+                f"Excel válido.\n\nDetalle: {resultado['open_error']}",
             )
             return
 
         if resultado["input_conflict"]:
             self._estado.alerta("El archivo de salida no puede ser igual al de entrada.")
             self.error(
-                "Ruta de salida invalida",
+                "Ruta de salida inválida",
                 "El archivo de salida no puede ser igual al archivo de entrada "
-                "(se perderia el original). Elige otra ruta.",
+                "(se perdería el original). Elige otra ruta.",
             )
             return
 
@@ -352,7 +352,7 @@ class PanelUnirExcel(ToolPanel):
             self._estado.alerta("No se pudo guardar el archivo.")
             self.error(
                 "No se pudo guardar",
-                "No se pudo guardar el archivo de salida. Revisa que no este abierto "
+                "No se pudo guardar el archivo de salida. Revisa que no esté abierto "
                 f"y que haya espacio en disco.\n\nDetalle: {resultado['save_error']}",
             )
             return
@@ -360,14 +360,14 @@ class PanelUnirExcel(ToolPanel):
         aviso_extra = ""
         if resultado["forced_xlsx"]:
             aviso_extra = (
-                " El archivo se genero como .xlsx: el resultado no tiene macros, "
-                "un .xlsm sin macros queda danado."
+                " El archivo se generó como .xlsx: el resultado no tiene macros, "
+                "un .xlsm sin macros queda dañado."
             )
 
         if not resultado["rows"]:
-            self._estado.alerta("No se genero ninguna fila." + aviso_extra)
+            self._estado.alerta("No se generó ninguna fila." + aviso_extra)
             return
 
         texto = f"Archivo creado: {resultado['output']} ({resultado['rows']} filas)."
         self._estado.exito(texto + aviso_extra)
-        self.aviso("Hojas unidas", f"El archivo quedo guardado en:\n\n{resultado['output']}")
+        self.aviso("Hojas unidas", f"El archivo quedó guardado en:\n\n{resultado['output']}")

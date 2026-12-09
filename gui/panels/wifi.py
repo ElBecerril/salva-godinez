@@ -19,9 +19,9 @@ from tools.wifi_passwords import _mask, get_wifi_passwords
 
 
 class PanelWifi(ToolPanel):
-    TITULO = "Ver contrasenas WiFi guardadas"
+    TITULO = "Ver contraseñas WiFi guardadas"
     DESCRIPCION = (
-        "Muestra las redes WiFi que este equipo recuerda. Las contrasenas "
+        "Muestra las redes WiFi que este equipo recuerda. Las contraseñas "
         "quedan ocultas: selecciona una red y usa 'Mostrar' o 'Copiar' solo "
         "cuando la necesites."
     )
@@ -50,7 +50,7 @@ class PanelWifi(ToolPanel):
         self._btn_mostrar.pack(side="left", padx=(10, 0))
 
         self._btn_copiar = ttk.Button(
-            acciones, text="Copiar contrasena", command=self._copiar, state="disabled",
+            acciones, text="Copiar contraseña", command=self._copiar, state="disabled",
         )
         self._btn_copiar.pack(side="left", padx=(10, 0))
 
@@ -66,7 +66,7 @@ class PanelWifi(ToolPanel):
             tabla_frame, columns=columnas, show="headings", height=8,
         )
         self._tabla.heading("red", text="Red")
-        self._tabla.heading("contrasena", text="Contrasena")
+        self._tabla.heading("contrasena", text="Contraseña")
         self._tabla.heading("seguridad", text="Seguridad")
         self._tabla.column("red", width=260, anchor="w", stretch=True)
         self._tabla.column("contrasena", width=160, anchor="w", stretch=False)
@@ -128,7 +128,7 @@ class PanelWifi(ToolPanel):
 
     def _texto_oculto(self, red: dict) -> str:
         if not red.get("contrasena"):
-            return "(sin contrasena)"
+            return "(sin contraseña)"
         return _mask(red["contrasena"])
 
     # ------------------------------------------------------------------
@@ -180,4 +180,4 @@ class PanelWifi(ToolPanel):
 
         self.clipboard_clear()
         self.clipboard_append(red["contrasena"])
-        self._estado.exito(f"Contrasena de '{red['red']}' copiada al portapapeles.")
+        self._estado.exito(f"Contraseña de '{red['red']}' copiada al portapapeles.")

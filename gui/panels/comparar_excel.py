@@ -20,7 +20,7 @@ class PanelCompararExcel(ToolPanel):
     TITULO = "Comparar dos archivos de Excel"
     DESCRIPCION = (
         "Elige dos versiones de un mismo archivo de Excel y se revisan celda "
-        "por celda para mostrarte que cambio. Tambien avisa si alguna hoja "
+        "por celda para mostrarte qué cambió. También avisa si alguna hoja "
         "existe solo en uno de los dos archivos. Al final puedes guardar un "
         "reporte con las diferencias marcadas en rojo, sin tocar los "
         "archivos originales."
@@ -39,7 +39,7 @@ class PanelCompararExcel(ToolPanel):
         ttk.Button(
             fila1, text="Elegir primer archivo...", command=lambda: self._elegir(1),
         ).pack(side="left")
-        self._label1 = ttk.Label(fila1, text="Ningun archivo elegido.", style="Panel.TLabel")
+        self._label1 = ttk.Label(fila1, text="Ningún archivo elegido.", style="Panel.TLabel")
         self._label1.pack(side="left", padx=(12, 0))
 
         fila2 = ttk.Frame(self.body, style="Panel.TFrame")
@@ -47,7 +47,7 @@ class PanelCompararExcel(ToolPanel):
         ttk.Button(
             fila2, text="Elegir segundo archivo...", command=lambda: self._elegir(2),
         ).pack(side="left")
-        self._label2 = ttk.Label(fila2, text="Ningun archivo elegido.", style="Panel.TLabel")
+        self._label2 = ttk.Label(fila2, text="Ningún archivo elegido.", style="Panel.TLabel")
         self._label2.pack(side="left", padx=(12, 0))
 
         # --- Comparar ---------------------------------------------------
@@ -143,8 +143,8 @@ class PanelCompararExcel(ToolPanel):
         self._btn_comparar.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("No se pudo completar la comparacion.")
-            self.error("Error", "Algo salio mal al comparar los archivos. Intenta de nuevo.")
+            self._estado.alerta("No se pudo completar la comparación.")
+            self.error("Error", "Algo salió mal al comparar los archivos. Intenta de nuevo.")
             return
 
         if not resultado.get("ok"):
@@ -152,8 +152,8 @@ class PanelCompararExcel(ToolPanel):
             detalle = resultado.get("error")
             self.error(
                 "No se pudo abrir el archivo",
-                "Uno de los dos archivos esta danado, protegido con contrasena, o no "
-                "es un Excel valido." + (f"\n\nDetalle: {detalle}" if detalle else ""),
+                "Uno de los dos archivos está dañado, protegido con contraseña, o no "
+                "es un Excel válido." + (f"\n\nDetalle: {detalle}" if detalle else ""),
             )
             return
 
@@ -171,9 +171,9 @@ class PanelCompararExcel(ToolPanel):
 
         if total_diffs == 0:
             if resultado.get("common_count", 0) == 0:
-                encabezado = "Los dos archivos no tienen ninguna hoja en comun."
+                encabezado = "Los dos archivos no tienen ninguna hoja en común."
             else:
-                encabezado = "Los archivos son identicos en las hojas comunes."
+                encabezado = "Los archivos son idénticos en las hojas comunes."
                 aviso = resultado.get("data_only_warning")
                 if aviso:
                     partes.append(f"Aviso: {aviso}")
@@ -201,7 +201,7 @@ class PanelCompararExcel(ToolPanel):
         if total_diffs > TOPE_FILAS:
             self._tabla.insert(
                 "", "end",
-                values=("...", "", f"y {total_diffs - TOPE_FILAS} mas", ""),
+                values=("...", "", f"y {total_diffs - TOPE_FILAS} más", ""),
             )
 
         partes.insert(0, f"{total_diffs} diferencia(s) encontrada(s).")
@@ -226,9 +226,9 @@ class PanelCompararExcel(ToolPanel):
 
         if os.path.abspath(destino) in (os.path.abspath(self._path1), os.path.abspath(self._path2)):
             self.error(
-                "Ruta invalida",
+                "Ruta inválida",
                 "El reporte no puede guardarse con el mismo nombre que ninguno de "
-                "los archivos originales (se perderian formulas/datos). Elige otra ruta.",
+                "los archivos originales (se perderían fórmulas/datos). Elige otra ruta.",
             )
             return
 
@@ -260,7 +260,7 @@ class PanelCompararExcel(ToolPanel):
             self._estado.alerta("No se pudo guardar el reporte.")
             self.error(
                 "No se pudo guardar",
-                "No se pudo guardar el reporte. Revisa que no este abierto en Excel "
+                "No se pudo guardar el reporte. Revisa que no esté abierto en Excel "
                 f"y que haya espacio en el disco.{detalle}",
             )
             return
@@ -271,4 +271,4 @@ class PanelCompararExcel(ToolPanel):
 
         self._estado.exito(f"Reporte guardado en: {destino}")
         self._btn_reporte.configure(state="disabled")
-        self.aviso("Reporte guardado", f"El reporte quedo guardado en:\n\n{destino}")
+        self.aviso("Reporte guardado", f"El reporte quedó guardado en:\n\n{destino}")

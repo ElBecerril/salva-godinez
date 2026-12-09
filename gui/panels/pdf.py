@@ -65,15 +65,15 @@ _FILTRO_OFFICE = [
     ("PowerPoint", "*.ppt *.pptx *.pptm"),
 ]
 _FILTRO_PARA_AGREGAR = [
-    ("PDF e imagenes", "*.pdf *.jpg *.jpeg *.png *.bmp *.webp"),
+    ("PDF e imágenes", "*.pdf *.jpg *.jpeg *.png *.bmp *.webp"),
     ("PDF", "*.pdf"),
-    ("Imagenes", "*.jpg *.jpeg *.png *.bmp *.webp"),
+    ("Imágenes", "*.jpg *.jpeg *.png *.bmp *.webp"),
 ]
 
 
 def _imagenes(n: int) -> str:
     """'1 imagen' / '3 imagenes' — evita el '1 imagenes' que se leia raro."""
-    return f"{n} imagen" if n == 1 else f"{n} imagenes"
+    return f"{n} imagen" if n == 1 else f"{n} imágenes"
 
 # Codigos de error que devuelven open_pdf / read_pdf_total / read_pdf_for_protect
 # cuando el problema esta en ABRIR el archivo (no en guardar el resultado).
@@ -83,24 +83,24 @@ _CODIGOS_APERTURA = {
 }
 
 _MENSAJES_APERTURA = {
-    "no_pypdf": "Falta instalar la libreria pypdf. Ejecuta: pip install pypdf",
-    "not_found": "No se encontro el archivo.",
-    "corrupt": "El archivo esta danado o no es un PDF valido.",
-    "read_error": "El archivo esta danado o no es un PDF valido.",
+    "no_pypdf": "Falta instalar la librería pypdf. Ejecuta: pip install pypdf",
+    "not_found": "No se encontró el archivo.",
+    "corrupt": "El archivo está dañado o no es un PDF válido.",
+    "read_error": "El archivo está dañado o no es un PDF válido.",
     "encrypted": (
-        "Este PDF esta protegido con contrasena. Usa primero la operacion "
-        "'Proteger / Desproteger PDF' para quitarle la proteccion."
+        "Este PDF está protegido con contraseña. Usa primero la operación "
+        "'Proteger / Desproteger PDF' para quitarle la protección."
     ),
     "no_crypto": MENSAJE_NO_CRYPTO,
-    "wrong_password": "La contrasena no es correcta.",
-    "wrong_password_or_corrupt": "La contrasena no es correcta, o el archivo esta danado.",
+    "wrong_password": "La contraseña no es correcta.",
+    "wrong_password_or_corrupt": "La contraseña no es correcta, o el archivo está dañado.",
 }
 
 
 class PanelPdf(ToolPanel):
     TITULO = "Editar PDF"
     DESCRIPCION = (
-        "Elige una operacion de la lista. Cada una te pide solo lo que "
+        "Elige una operación de la lista. Cada una te pide solo lo que "
         "necesita: nunca se sobrescribe tu archivo original, siempre se "
         "crea una copia nueva."
     )
@@ -108,14 +108,14 @@ class PanelPdf(ToolPanel):
     # (id interno, texto de la lista) — mismo orden que pdf_menu() en consola.
     OPERACIONES = [
         ("unir", "Unir PDFs"),
-        ("agregar", "Agregar paginas"),
+        ("agregar", "Agregar páginas"),
         ("dividir", "Dividir PDF"),
-        ("rotar", "Rotar paginas"),
-        ("eliminar", "Eliminar paginas"),
-        ("reordenar", "Reordenar paginas"),
+        ("rotar", "Rotar páginas"),
+        ("eliminar", "Eliminar páginas"),
+        ("reordenar", "Reordenar páginas"),
         ("extraer", "Extraer texto"),
-        ("img_a_pdf", "Imagenes a PDF"),
-        ("pdf_a_img", "PDF a imagenes"),
+        ("img_a_pdf", "Imágenes a PDF"),
+        ("pdf_a_img", "PDF a imágenes"),
         ("pdf_a_word", "PDF a Word"),
         ("office_a_pdf", "Word/Excel/PPT a PDF"),
         ("proteger", "Proteger / desproteger PDF"),
@@ -140,7 +140,7 @@ class PanelPdf(ToolPanel):
         col_lista = ttk.Frame(cont, style="Panel.TFrame")
         col_lista.pack(side="left", fill="y", padx=(0, 20))
 
-        ttk.Label(col_lista, text="Operacion:", style="Section.TLabel").pack(
+        ttk.Label(col_lista, text="Operación:", style="Section.TLabel").pack(
             anchor="w", pady=(0, 8)
         )
 
@@ -240,10 +240,10 @@ class PanelPdf(ToolPanel):
             if boton.winfo_exists():
                 boton.configure(state="normal")
             if not ok:
-                self._estado.alerta("Ocurrio un error inesperado.")
+                self._estado.alerta("Ocurrió un error inesperado.")
                 self.error(
                     "Error inesperado",
-                    "Algo salio mal durante la operacion. Intenta de nuevo.",
+                    "Algo salió mal durante la operación. Intenta de nuevo.",
                 )
                 return
             al_terminar(resultado)
@@ -302,7 +302,7 @@ class PanelPdf(ToolPanel):
     def _form_unir(self, frame) -> None:
         self._seccion(
             frame, "Unir PDFs",
-            "Agrega dos o mas archivos PDF; se unen en el orden de la lista.",
+            "Agrega dos o más archivos PDF; se unen en el orden de la lista.",
         )
         estado_local = {"paths": []}
 
@@ -374,8 +374,8 @@ class PanelPdf(ToolPanel):
                     elif resultado.get("error") == "no_pages":
                         self.error(
                             "No se pudo unir",
-                            "No se pudo leer ninguna pagina de los PDF "
-                            "elegidos (pueden estar danados o cifrados).",
+                            "No se pudo leer ninguna página de los PDF "
+                            "elegidos (pueden estar dañados o cifrados).",
                         )
                     else:
                         self.error("No se pudo unir", self._texto_error(resultado))
@@ -388,12 +388,12 @@ class PanelPdf(ToolPanel):
                     )
                 self._estado.exito(
                     f"PDF unido creado: {resultado['output']} "
-                    f"({resultado['total_pages']} paginas)"
+                    f"({resultado['total_pages']} páginas)"
                 )
                 self.aviso(
                     "PDF unido",
-                    f"Se creo:\n\n{resultado['output']}\n\n"
-                    f"{resultado['total_pages']} paginas en total.{extra}",
+                    f"Se creó:\n\n{resultado['output']}\n\n"
+                    f"{resultado['total_pages']} páginas en total.{extra}",
                 )
 
             self._ejecutar(btn, trabajo, al_terminar)
@@ -406,7 +406,7 @@ class PanelPdf(ToolPanel):
 
     def _form_agregar(self, frame) -> None:
         self._seccion(
-            frame, "Agregar paginas",
+            frame, "Agregar páginas",
             "Mete hojas de otros PDF o fotos dentro de un PDF.",
         )
         estado_local = {"path": None, "total": None, "sources": []}
@@ -417,12 +417,12 @@ class PanelPdf(ToolPanel):
         base.pack(fill="x", pady=(0, 8))
         elegir_btn = ttk.Button(base, text="Elegir PDF...")
         elegir_btn.pack(side="left")
-        archivo_lbl = ttk.Label(base, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(base, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(side="left", padx=(10, 0))
 
         def _elegir() -> None:
             path = filedialog.askopenfilename(
-                parent=self, title="PDF al que le vas a agregar paginas",
+                parent=self, title="PDF al que le vas a agregar páginas",
                 filetypes=_FILTRO_PDF,
             )
             if not path:
@@ -432,7 +432,7 @@ class PanelPdf(ToolPanel):
                 estado_local["path"] = path
                 estado_local["total"] = resultado["total"]
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({resultado['total']} paginas)"
+                    text=f"{os.path.basename(path)} ({resultado['total']} páginas)"
                 )
 
             self._abrir_pdf(elegir_btn, lambda: read_pdf_total(path), al_abrir)
@@ -448,7 +448,7 @@ class PanelPdf(ToolPanel):
         donde.pack(side="bottom", fill="x", pady=(8, 0))
         modo_var = tk.StringVar(value="final")
         pagina_var = tk.StringVar()
-        ttk.Label(donde, text="Donde van:", style="Panel.TLabel").pack(anchor="w")
+        ttk.Label(donde, text="Dónde van:", style="Panel.TLabel").pack(anchor="w")
         # En dos renglones: los tres juntos no caben en la ventana minima.
         fila = ttk.Frame(donde, style="Panel.TFrame")
         fila.pack(anchor="w")
@@ -459,7 +459,7 @@ class PanelPdf(ToolPanel):
         fila_pagina = ttk.Frame(donde, style="Panel.TFrame")
         fila_pagina.pack(anchor="w")
         ttk.Radiobutton(
-            fila_pagina, text="Despues de la pagina:", variable=modo_var, value="despues",
+            fila_pagina, text="Después de la página:", variable=modo_var, value="despues",
         ).pack(side="left", padx=(0, 8))
         entrada = ttk.Entry(fila_pagina, textvariable=pagina_var, width=6)
         entrada.pack(side="left")
@@ -479,7 +479,7 @@ class PanelPdf(ToolPanel):
 
         def _agregar() -> None:
             nuevos = filedialog.askopenfilenames(
-                parent=self, title="Que quieres agregar", filetypes=_FILTRO_PARA_AGREGAR,
+                parent=self, title="Qué quieres agregar", filetypes=_FILTRO_PARA_AGREGAR,
             )
             hubo_invalido = False
             for p in nuevos:
@@ -533,14 +533,14 @@ class PanelPdf(ToolPanel):
                         )
                     else:
                         texto = self._texto_error(resultado)
-                    self.error("No se pudieron agregar las paginas", texto)
-                    self._estado.alerta("No se creo ningun PDF.")
+                    self.error("No se pudieron agregar las páginas", texto)
+                    self._estado.alerta("No se creó ningún PDF.")
                     return
                 self._estado.exito(f"PDF creado: {resultado['output']}")
                 self.aviso(
-                    "Paginas agregadas",
-                    f"Se creo:\n\n{resultado['output']}\n\n"
-                    f"Paginas agregadas: {resultado['added']}. "
+                    "Páginas agregadas",
+                    f"Se creó:\n\n{resultado['output']}\n\n"
+                    f"Páginas agregadas: {resultado['added']}. "
                     f"Total: {resultado['total_pages']}.",
                 )
 
@@ -555,13 +555,13 @@ class PanelPdf(ToolPanel):
     def _form_dividir(self, frame) -> None:
         self._seccion(
             frame, "Dividir PDF",
-            "Separa un PDF en paginas individuales, o extrae solo un rango.",
+            "Separa un PDF en páginas individuales, o extrae solo un rango.",
         )
         estado_local = {"path": None, "total": None}
 
         btn = self._boton_accion(frame, "Dividir...")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -575,7 +575,7 @@ class PanelPdf(ToolPanel):
                 estado_local["path"] = path
                 estado_local["total"] = resultado["total"]
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({resultado['total']} paginas)"
+                    text=f"{os.path.basename(path)} ({resultado['total']} páginas)"
                 )
 
             self._abrir_pdf(elegir_btn, lambda: read_pdf_total(path), al_abrir)
@@ -585,10 +585,10 @@ class PanelPdf(ToolPanel):
 
         modo_var = tk.StringVar(value="individual")
         ttk.Radiobutton(
-            frame, text="Una pagina por archivo", variable=modo_var, value="individual",
+            frame, text="Una página por archivo", variable=modo_var, value="individual",
         ).pack(anchor="w", pady=(12, 0))
         ttk.Radiobutton(
-            frame, text="Extraer un rango de paginas", variable=modo_var, value="rango",
+            frame, text="Extraer un rango de páginas", variable=modo_var, value="rango",
         ).pack(anchor="w")
 
         rango_frame = ttk.Frame(frame, style="Panel.TFrame")
@@ -627,12 +627,12 @@ class PanelPdf(ToolPanel):
                     err = resultado.get("error")
                     if err == "invalid_range":
                         self.error(
-                            "Rango invalido",
-                            f"El PDF tiene paginas 1-{resultado.get('total', total)}.",
+                            "Rango inválido",
+                            f"El PDF tiene páginas 1-{resultado.get('total', total)}.",
                         )
                     elif err == "invalid_format":
                         self.error(
-                            "Formato invalido",
+                            "Formato inválido",
                             "Escribe el rango como inicio-fin, por ejemplo 2-4.",
                         )
                     else:
@@ -652,8 +652,8 @@ class PanelPdf(ToolPanel):
                     self._estado.exito(f"PDF creado: {resultado['output']}")
                     self.aviso(
                         "PDF dividido",
-                        f"Se creo:\n\n{resultado['output']}\n\n"
-                        f"{resultado['pages']} paginas.",
+                        f"Se creó:\n\n{resultado['output']}\n\n"
+                        f"{resultado['pages']} páginas.",
                     )
 
             self._ejecutar(btn, trabajo, al_terminar)
@@ -666,14 +666,14 @@ class PanelPdf(ToolPanel):
 
     def _form_rotar(self, frame) -> None:
         self._seccion(
-            frame, "Rotar paginas",
-            "Rota todas las paginas de un PDF, o solo algunas.",
+            frame, "Rotar páginas",
+            "Rota todas las páginas de un PDF, o solo algunas.",
         )
         estado_local = {"path": None, "total": None}
 
         btn = self._boton_accion(frame, "Rotar y guardar copia")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -687,7 +687,7 @@ class PanelPdf(ToolPanel):
                 estado_local["path"] = path
                 estado_local["total"] = resultado["total"]
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({estado_local['total']} paginas)"
+                    text=f"{os.path.basename(path)} ({estado_local['total']} páginas)"
                 )
 
             self._abrir_pdf(elegir_btn, lambda: read_pdf_total(path), al_abrir)
@@ -706,16 +706,16 @@ class PanelPdf(ToolPanel):
 
         alcance_var = tk.StringVar(value="todas")
         ttk.Radiobutton(
-            frame, text="Rotar todas las paginas", variable=alcance_var, value="todas",
+            frame, text="Rotar todas las páginas", variable=alcance_var, value="todas",
         ).pack(anchor="w", pady=(12, 0))
         ttk.Radiobutton(
-            frame, text="Elegir paginas", variable=alcance_var, value="elegir",
+            frame, text="Elegir páginas", variable=alcance_var, value="elegir",
         ).pack(anchor="w")
 
         seleccion_frame = ttk.Frame(frame, style="Panel.TFrame")
         seleccion_frame.pack(anchor="w", pady=(6, 0))
         ttk.Label(
-            seleccion_frame, text="Paginas (ej: 1,3,5 o 2-4):", style="Panel.TLabel",
+            seleccion_frame, text="Páginas (ej: 1,3,5 o 2-4):", style="Panel.TLabel",
         ).pack(side="left")
         seleccion_var = tk.StringVar()
         ttk.Entry(seleccion_frame, textvariable=seleccion_var, width=16).pack(
@@ -751,8 +751,8 @@ class PanelPdf(ToolPanel):
                 self._estado.exito(f"PDF rotado creado: {resultado['output']}")
                 self.aviso(
                     "PDF rotado",
-                    f"Se creo:\n\n{resultado['output']}\n\n"
-                    f"{resultado['rotated_count']} paginas rotadas {angulo} grados.",
+                    f"Se creó:\n\n{resultado['output']}\n\n"
+                    f"{resultado['rotated_count']} páginas rotadas {angulo} grados.",
                 )
 
             self._ejecutar(btn, trabajo, al_terminar)
@@ -765,14 +765,14 @@ class PanelPdf(ToolPanel):
 
     def _form_eliminar(self, frame) -> None:
         self._seccion(
-            frame, "Eliminar paginas",
-            "Quita paginas especificas de un PDF (no puedes quitarlas todas).",
+            frame, "Eliminar páginas",
+            "Quita páginas específicas de un PDF (no puedes quitarlas todas).",
         )
         estado_local = {"path": None, "total": None}
 
         btn = self._boton_accion(frame, "Eliminar y guardar copia")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -786,7 +786,7 @@ class PanelPdf(ToolPanel):
                 estado_local["path"] = path
                 estado_local["total"] = resultado["total"]
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({estado_local['total']} paginas)"
+                    text=f"{os.path.basename(path)} ({estado_local['total']} páginas)"
                 )
 
             self._abrir_pdf(elegir_btn, lambda: read_pdf_total(path), al_abrir)
@@ -797,7 +797,7 @@ class PanelPdf(ToolPanel):
         seleccion_frame = ttk.Frame(frame, style="Panel.TFrame")
         seleccion_frame.pack(anchor="w", pady=(12, 0))
         ttk.Label(
-            seleccion_frame, text="Paginas a eliminar (ej: 1,3,5 o 2-4):",
+            seleccion_frame, text="Páginas a eliminar (ej: 1,3,5 o 2-4):",
             style="Panel.TLabel",
         ).pack(anchor="w")
         seleccion_var = tk.StringVar()
@@ -812,14 +812,14 @@ class PanelPdf(ToolPanel):
             path, total = estado_local["path"], estado_local["total"]
             seleccion = seleccion_var.get().strip()
             if not seleccion:
-                self._estado.alerta("Escribe que paginas eliminar.")
+                self._estado.alerta("Escribe qué páginas eliminar.")
                 return
             indices, error = parse_page_selection(seleccion, total)
             if indices is None:
                 self._estado.alerta(error)
                 return
             if len(indices) >= total:
-                self._estado.alerta("No puedes eliminar todas las paginas del PDF.")
+                self._estado.alerta("No puedes eliminar todas las páginas del PDF.")
                 return
 
             def trabajo():
@@ -831,13 +831,13 @@ class PanelPdf(ToolPanel):
             def al_terminar(resultado) -> None:
                 if not resultado.get("ok"):
                     self.error("No se pudo editar el PDF", self._texto_error(resultado))
-                    self._estado.alerta("No se pudo eliminar las paginas.")
+                    self._estado.alerta("No se pudo eliminar las páginas.")
                     return
                 self._estado.exito(f"PDF creado: {resultado['output']}")
                 self.aviso(
-                    "Paginas eliminadas",
-                    f"Se creo:\n\n{resultado['output']}\n\n"
-                    f"{resultado['deleted']} paginas eliminadas, "
+                    "Páginas eliminadas",
+                    f"Se creó:\n\n{resultado['output']}\n\n"
+                    f"{resultado['deleted']} páginas eliminadas, "
                     f"{resultado['remaining']} restantes.",
                 )
 
@@ -851,14 +851,14 @@ class PanelPdf(ToolPanel):
 
     def _form_reordenar(self, frame) -> None:
         self._seccion(
-            frame, "Reordenar paginas",
-            "Cambia el orden de las paginas de un PDF.",
+            frame, "Reordenar páginas",
+            "Cambia el orden de las páginas de un PDF.",
         )
         estado_local = {"path": None, "total": None}
 
         btn = self._boton_accion(frame, "Reordenar y guardar copia")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -873,7 +873,7 @@ class PanelPdf(ToolPanel):
                 estado_local["total"] = resultado["total"]
                 orden_actual = ",".join(str(i) for i in range(1, estado_local["total"] + 1))
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({estado_local['total']} paginas). "
+                    text=f"{os.path.basename(path)} ({estado_local['total']} páginas). "
                          f"Orden actual: {orden_actual}"
                 )
 
@@ -897,7 +897,7 @@ class PanelPdf(ToolPanel):
             path, total = estado_local["path"], estado_local["total"]
             texto_orden = orden_var.get().strip()
             if not texto_orden:
-                self._estado.alerta("Escribe el nuevo orden de las paginas.")
+                self._estado.alerta("Escribe el nuevo orden de las páginas.")
                 return
             nuevo_orden, error = parse_reorder(texto_orden, total)
             if nuevo_orden is None:
@@ -916,7 +916,7 @@ class PanelPdf(ToolPanel):
                     self._estado.alerta("No se pudo reordenar el PDF.")
                     return
                 self._estado.exito(f"PDF reordenado creado: {resultado['output']}")
-                self.aviso("PDF reordenado", f"Se creo:\n\n{resultado['output']}")
+                self.aviso("PDF reordenado", f"Se creó:\n\n{resultado['output']}")
 
             self._ejecutar(btn, trabajo, al_terminar)
 
@@ -935,7 +935,7 @@ class PanelPdf(ToolPanel):
 
         btn = self._boton_accion(frame, "Extraer texto")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -948,7 +948,7 @@ class PanelPdf(ToolPanel):
             def al_abrir(resultado) -> None:
                 estado_local["path"] = path
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({resultado['total']} paginas)"
+                    text=f"{os.path.basename(path)} ({resultado['total']} páginas)"
                 )
 
             self._abrir_pdf(elegir_btn, lambda: read_pdf_total(path), al_abrir)
@@ -973,7 +973,7 @@ class PanelPdf(ToolPanel):
                     if resultado.get("error") == "no_text":
                         self.error(
                             "Sin texto para extraer",
-                            "No se encontro texto en este PDF. Puede ser un "
+                            "No se encontró texto en este PDF. Puede ser un "
                             "PDF escaneado (una imagen), en cuyo caso no hay "
                             "texto que extraer.",
                         )
@@ -982,10 +982,10 @@ class PanelPdf(ToolPanel):
                         self.error("No se pudo extraer el texto", self._texto_error(resultado))
                         self._estado.alerta("No se pudo extraer el texto.")
                     return
-                self._estado.exito(f"Texto extraido: {resultado['output']}")
+                self._estado.exito(f"Texto extraído: {resultado['output']}")
                 self.aviso(
-                    "Texto extraido",
-                    f"Se creo:\n\n{resultado['output']}\n\n"
+                    "Texto extraído",
+                    f"Se creó:\n\n{resultado['output']}\n\n"
                     f"{resultado['chars']:,} caracteres.",
                 )
 
@@ -999,8 +999,8 @@ class PanelPdf(ToolPanel):
 
     def _form_img_a_pdf(self, frame) -> None:
         self._seccion(
-            frame, "Imagenes a PDF",
-            "Convierte una o varias imagenes (JPG, PNG, BMP, WEBP) en un solo PDF.",
+            frame, "Imágenes a PDF",
+            "Convierte una o varias imágenes (JPG, PNG, BMP, WEBP) en un solo PDF.",
         )
         estado_local = {"paths": []}
 
@@ -1023,9 +1023,9 @@ class PanelPdf(ToolPanel):
 
         def _agregar() -> None:
             nuevos = filedialog.askopenfilenames(
-                parent=self, title="Elige imagenes",
+                parent=self, title="Elige imágenes",
                 filetypes=[
-                    ("Imagenes", "*.jpg *.jpeg *.png *.bmp *.webp"),
+                    ("Imágenes", "*.jpg *.jpeg *.png *.bmp *.webp"),
                     ("Todos los archivos", "*.*"),
                 ],
             )
@@ -1048,7 +1048,7 @@ class PanelPdf(ToolPanel):
                 lb.delete(i)
                 del estado_local["paths"][i]
 
-        ttk.Button(botones, text="Agregar imagenes...", command=_agregar).pack(side="left")
+        ttk.Button(botones, text="Agregar imágenes...", command=_agregar).pack(side="left")
         ttk.Button(
             botones, text="Quitar seleccionada", command=_quitar,
         ).pack(side="left", padx=(8, 0))
@@ -1061,15 +1061,15 @@ class PanelPdf(ToolPanel):
             Image = _import_pillow()
             if not Image:
                 self.error(
-                    "Funcion no disponible",
-                    "Esta version no incluye la libreria Pillow, necesaria "
-                    "para convertir imagenes a PDF.",
+                    "Función no disponible",
+                    "Esta versión no incluye la librería Pillow, necesaria "
+                    "para convertir imágenes a PDF.",
                 )
                 return
             salida = filedialog.asksaveasfilename(
                 parent=self, title="Guardar PDF como",
                 defaultextension=".pdf", filetypes=_FILTRO_PDF,
-                initialfile="imagenes.pdf",
+                initialfile="imágenes.pdf",
             )
             if not salida:
                 return
@@ -1087,7 +1087,7 @@ class PanelPdf(ToolPanel):
                 if not resultado.get("ok"):
                     self.error(
                         "No se pudo crear el PDF",
-                        "Revisa que las imagenes no esten danadas o sean "
+                        "Revisa que las imágenes no estén dañadas o sean "
                         "demasiado pesadas.",
                     )
                     self._estado.alerta("No se pudo crear el PDF.")
@@ -1097,7 +1097,7 @@ class PanelPdf(ToolPanel):
                 )
                 self.aviso(
                     "PDF creado",
-                    f"Se creo:\n\n{resultado['output']}\n\n"
+                    f"Se creó:\n\n{resultado['output']}\n\n"
                     f"{_imagenes(resultado['count'])}.",
                 )
 
@@ -1111,8 +1111,8 @@ class PanelPdf(ToolPanel):
 
     def _form_pdf_a_img(self, frame) -> None:
         self._seccion(
-            frame, "PDF a imagenes",
-            "Convierte cada pagina de un PDF en una imagen PNG o JPG.",
+            frame, "PDF a imágenes",
+            "Convierte cada página de un PDF en una imagen PNG o JPG.",
         )
 
         # Si falta PyMuPDF, no se arma el formulario: se avisa aqui mismo, para
@@ -1121,9 +1121,9 @@ class PanelPdf(ToolPanel):
             ttk.Label(
                 frame,
                 text=(
-                    "Esta version no incluye el componente necesario para "
-                    "convertir PDF a imagenes, asi que esta funcion no esta "
-                    "disponible.\n\nEl resto de las herramientas de PDF si "
+                    "Esta versión no incluye el componente necesario para "
+                    "convertir PDF a imágenes, así que esta función no está "
+                    "disponible.\n\nEl resto de las herramientas de PDF sí "
                     "funciona."
                 ),
                 style="Panel.TLabel", justify="left", wraplength=560,
@@ -1134,7 +1134,7 @@ class PanelPdf(ToolPanel):
 
         btn = self._boton_accion(frame, "Convertir")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -1162,7 +1162,7 @@ class PanelPdf(ToolPanel):
 
         dpi_frame = ttk.Frame(frame, style="Panel.TFrame")
         dpi_frame.pack(anchor="w", pady=(10, 0))
-        ttk.Label(dpi_frame, text="Resolucion (DPI, 72-600):", style="Panel.TLabel").pack(
+        ttk.Label(dpi_frame, text="Resolución (DPI, 72-600):", style="Panel.TLabel").pack(
             side="left"
         )
         dpi_var = tk.StringVar(value="150")
@@ -1175,9 +1175,9 @@ class PanelPdf(ToolPanel):
             fitz = _import_pymupdf()
             if not fitz:
                 self.error(
-                    "Funcion no disponible",
-                    "Esta version no incluye la libreria PyMuPDF, necesaria "
-                    "para convertir PDF a imagenes.",
+                    "Función no disponible",
+                    "Esta versión no incluye la librería PyMuPDF, necesaria "
+                    "para convertir PDF a imágenes.",
                 )
                 return
             dpi, error = parse_dpi(dpi_var.get().strip())
@@ -1200,8 +1200,8 @@ class PanelPdf(ToolPanel):
                 if not resultado.get("ok"):
                     self.error(
                         "No se pudo convertir",
-                        "No se pudo convertir el PDF a imagenes. Puede estar "
-                        "danado, protegido, o no haber espacio en disco.",
+                        "No se pudo convertir el PDF a imágenes. Puede estar "
+                        "dañado, protegido, o no haber espacio en disco.",
                     )
                     self._estado.alerta("No se pudo convertir el PDF.")
                     return
@@ -1209,7 +1209,7 @@ class PanelPdf(ToolPanel):
                     f"Listo. {_imagenes(resultado['count'])} en: {resultado['output_dir']}"
                 )
                 self.aviso(
-                    "Conversion lista",
+                    "Conversión lista",
                     f"Se guardo en:\n\n{resultado['output_dir']}\n\n"
                     f"{_imagenes(resultado['count'])} ({resultado['dpi']} DPI)",
                 )
@@ -1233,9 +1233,9 @@ class PanelPdf(ToolPanel):
             ttk.Label(
                 frame,
                 text=(
-                    "Esta version no incluye el componente necesario para "
-                    "convertir PDF a Word, asi que esta funcion no esta "
-                    "disponible.\n\nEl resto de las herramientas de PDF si "
+                    "Esta versión no incluye el componente necesario para "
+                    "convertir PDF a Word, así que esta función no está "
+                    "disponible.\n\nEl resto de las herramientas de PDF sí "
                     "funciona."
                 ),
                 style="Panel.TLabel", justify="left", wraplength=560,
@@ -1245,7 +1245,7 @@ class PanelPdf(ToolPanel):
         estado_local = {"path": None}
         btn = self._boton_accion(frame, "Convertir a Word")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         def _elegir() -> None:
@@ -1268,8 +1268,8 @@ class PanelPdf(ToolPanel):
             Document = _import_docx()
             if not fitz or not Document:
                 self.error(
-                    "Funcion no disponible",
-                    "Esta version no incluye las librerias necesarias para "
+                    "Función no disponible",
+                    "Esta versión no incluye las librerías necesarias para "
                     "convertir PDF a Word.",
                 )
                 return
@@ -1292,30 +1292,30 @@ class PanelPdf(ToolPanel):
                     if resultado.get("error") == "encrypted":
                         self.error(
                             "PDF protegido",
-                            "El PDF esta protegido con password. Desprotegelo "
-                            "primero con la opcion 'Proteger / desproteger PDF'.",
+                            "El PDF está protegido con password. Desprotégelo "
+                            "primero con la opción 'Proteger / desproteger PDF'.",
                         )
                     else:
                         self.error(
                             "No se pudo convertir",
                             "No se pudo convertir el PDF a Word. Puede estar "
-                            "danado o no haber espacio en disco.",
+                            "dañado o no haber espacio en disco.",
                         )
                     self._estado.alerta("No se pudo convertir el PDF a Word.")
                     return
                 if resultado.get("empty"):
                     self._estado.info(
-                        "Listo, pero el PDF no tenia texto seleccionable (puede "
-                        "ser un escaneo): el Word quedo vacio."
+                        "Listo, pero el PDF no tenía texto seleccionable (puede "
+                        "ser un escaneo): el Word quedó vacío."
                     )
                 else:
                     self._estado.exito(f"Word creado: {resultado['output']}")
-                extra = ("\n\nOjo: el PDF no tenia texto seleccionable, el Word "
-                         "quedo vacio." if resultado.get("empty") else "")
+                extra = ("\n\nOjo: el PDF no tenía texto seleccionable, el Word "
+                         "quedó vacío." if resultado.get("empty") else "")
                 self.aviso(
-                    "Conversion lista",
+                    "Conversión lista",
                     f"Se guardo en:\n\n{resultado['output']}\n\n"
-                    f"{resultado['pages']} paginas.{extra}",
+                    f"{resultado['pages']} páginas.{extra}",
                 )
 
             self._ejecutar(btn, trabajo, al_terminar)
@@ -1330,7 +1330,7 @@ class PanelPdf(ToolPanel):
         self._seccion(
             frame, "Word/Excel/PowerPoint a PDF",
             "Convierte uno o varios documentos de Office a PDF usando el Office "
-            "instalado en esta computadora, asi que el PDF queda con el formato "
+            "instalado en esta computadora, así que el PDF queda con el formato "
             "exacto. Necesita tener Office instalado.",
         )
 
@@ -1421,10 +1421,10 @@ class PanelPdf(ToolPanel):
                 if btn.winfo_exists():
                     btn.configure(state="normal")
                 if not ok:
-                    self._estado.alerta("Ocurrio un error inesperado.")
+                    self._estado.alerta("Ocurrió un error inesperado.")
                     self.error(
                         "Error inesperado",
-                        "Algo salio mal durante la operacion. Intenta de nuevo.",
+                        "Algo salió mal durante la operación. Intenta de nuevo.",
                     )
                     return
                 self._resumen_office(resultado, len(paths))
@@ -1455,19 +1455,19 @@ class PanelPdf(ToolPanel):
             lineas.append("")
             lineas.extend(hechos[:maximo])
             if len(hechos) > maximo:
-                lineas.append(f"... y {len(hechos) - maximo} mas.")
+                lineas.append(f"... y {len(hechos) - maximo} más.")
         if fallidos:
             lineas.append("\nNo se pudieron convertir:")
             for ruta, fallo in fallidos[:maximo]:
                 lineas.append(f"- {os.path.basename(ruta)}: {_motivo(fallo)}")
             if len(fallidos) > maximo:
-                lineas.append(f"... y {len(fallidos) - maximo} mas.")
+                lineas.append(f"... y {len(fallidos) - maximo} más.")
             self._estado.alerta(
                 f"PDF creados: {len(hechos)} de {total}. Fallaron {len(fallidos)}."
             )
         else:
             self._estado.exito(f"PDF creados: {len(hechos)} de {total}.")
-        self.aviso("Conversion terminada", "\n".join(lineas))
+        self.aviso("Conversión terminada", "\n".join(lineas))
 
     # ------------------------------------------------------------------
     # 11. Proteger / desproteger PDF
@@ -1476,15 +1476,15 @@ class PanelPdf(ToolPanel):
     def _form_proteger(self, frame) -> None:
         self._seccion(
             frame, "Proteger / desproteger PDF",
-            "Agrega o quita una contrasena a un PDF. La contrasena nunca se "
-            "guarda en ningun lado.",
+            "Agrega o quita una contraseña a un PDF. La contraseña nunca se "
+            "guarda en ningún lado.",
         )
         estado_local = {"path": None, "encriptado": None}
 
         btn = self._boton_accion(frame, "Elige un PDF primero")
         btn.configure(state="disabled")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         subform = ttk.Frame(frame, style="Panel.TFrame")
@@ -1498,10 +1498,10 @@ class PanelPdf(ToolPanel):
             nueva = pass_nueva_var.get()
             confirmar = pass_confirmar_var.get()
             if not nueva:
-                self._estado.alerta("Escribe una contrasena.")
+                self._estado.alerta("Escribe una contraseña.")
                 return
             if nueva != confirmar:
-                self._estado.alerta("Las contrasenas no coinciden.")
+                self._estado.alerta("Las contraseñas no coinciden.")
                 return
             base_name = os.path.splitext(path)[0]
 
@@ -1519,7 +1519,7 @@ class PanelPdf(ToolPanel):
                     self._estado.alerta("No se pudo proteger el PDF.")
                     return
                 self._estado.exito(f"PDF protegido creado: {resultado['output']}")
-                self.aviso("PDF protegido", f"Se creo:\n\n{resultado['output']}")
+                self.aviso("PDF protegido", f"Se creó:\n\n{resultado['output']}")
 
             self._ejecutar(btn, trabajo, al_terminar)
 
@@ -1540,15 +1540,15 @@ class PanelPdf(ToolPanel):
                     err = resultado.get("error")
                     if err in ("wrong_password", "wrong_password_or_corrupt"):
                         self.error(
-                            "Contrasena incorrecta",
-                            "La contrasena no es correcta, o el archivo esta danado.",
+                            "Contraseña incorrecta",
+                            "La contraseña no es correcta, o el archivo está dañado.",
                         )
                     else:
-                        self.error("No se pudo quitar la proteccion", self._texto_error(resultado))
-                    self._estado.alerta("No se pudo quitar la proteccion.")
+                        self.error("No se pudo quitar la protección", self._texto_error(resultado))
+                    self._estado.alerta("No se pudo quitar la protección.")
                     return
                 self._estado.exito(f"PDF desprotegido creado: {resultado['output']}")
-                self.aviso("PDF desprotegido", f"Se creo:\n\n{resultado['output']}")
+                self.aviso("PDF desprotegido", f"Se creó:\n\n{resultado['output']}")
 
             self._ejecutar(btn, trabajo, al_terminar)
 
@@ -1556,17 +1556,17 @@ class PanelPdf(ToolPanel):
             for widget in subform.winfo_children():
                 widget.destroy()
             if estado_local["encriptado"]:
-                ttk.Label(subform, text="Contrasena actual:", style="Panel.TLabel").pack(anchor="w")
+                ttk.Label(subform, text="Contraseña actual:", style="Panel.TLabel").pack(anchor="w")
                 ttk.Entry(subform, textvariable=pass_actual_var, show="*", width=28).pack(
                     anchor="w", pady=(4, 0)
                 )
-                btn.configure(text="Quitar proteccion", command=_desproteger)
+                btn.configure(text="Quitar protección", command=_desproteger)
             else:
-                ttk.Label(subform, text="Nueva contrasena:", style="Panel.TLabel").pack(anchor="w")
+                ttk.Label(subform, text="Nueva contraseña:", style="Panel.TLabel").pack(anchor="w")
                 ttk.Entry(subform, textvariable=pass_nueva_var, show="*", width=28).pack(
                     anchor="w", pady=(4, 8)
                 )
-                ttk.Label(subform, text="Confirmar contrasena:", style="Panel.TLabel").pack(anchor="w")
+                ttk.Label(subform, text="Confirmar contraseña:", style="Panel.TLabel").pack(anchor="w")
                 ttk.Entry(subform, textvariable=pass_confirmar_var, show="*", width=28).pack(
                     anchor="w", pady=(4, 0)
                 )
@@ -1583,7 +1583,7 @@ class PanelPdf(ToolPanel):
             def al_abrir(resultado) -> None:
                 estado_local["path"] = path
                 estado_local["encriptado"] = resultado["reader"].is_encrypted
-                estado_texto = "protegido con contrasena" if estado_local["encriptado"] else "sin proteccion"
+                estado_texto = "protegido con contraseña" if estado_local["encriptado"] else "sin protección"
                 archivo_lbl.configure(text=f"{os.path.basename(path)} — {estado_texto}")
                 _actualizar_subform()
 
@@ -1603,7 +1603,7 @@ class PanelPdf(ToolPanel):
     def _form_metadatos(self, frame) -> None:
         self._seccion(
             frame, "Ver / limpiar metadatos",
-            "Muestra la informacion oculta del PDF (autor, fechas...) y "
+            "Muestra la información oculta del PDF (autor, fechas...) y "
             "permite crear una copia sin ella.",
         )
         estado_local = {"path": None}
@@ -1611,7 +1611,7 @@ class PanelPdf(ToolPanel):
         btn = self._boton_accion(frame, "Limpiar metadatos (crear copia)")
         btn.configure(state="disabled")
 
-        archivo_lbl = ttk.Label(frame, text="Ningun PDF elegido.", style="Panel.TLabel")
+        archivo_lbl = ttk.Label(frame, text="Ningún PDF elegido.", style="Panel.TLabel")
         archivo_lbl.pack(anchor="w", pady=(0, 10))
 
         info_lbl = ttk.Label(
@@ -1645,7 +1645,7 @@ class PanelPdf(ToolPanel):
             def al_abrir(resultado) -> None:
                 estado_local["path"] = path
                 archivo_lbl.configure(
-                    text=f"{os.path.basename(path)} ({resultado['total']} paginas)"
+                    text=f"{os.path.basename(path)} ({resultado['total']} páginas)"
                 )
                 campos = resultado["campos"]
                 if campos:
@@ -1676,7 +1676,7 @@ class PanelPdf(ToolPanel):
                     self._estado.alerta("No se pudieron limpiar los metadatos.")
                     return
                 self._estado.exito(f"PDF sin metadatos creado: {resultado['output']}")
-                self.aviso("Metadatos limpiados", f"Se creo:\n\n{resultado['output']}")
+                self.aviso("Metadatos limpiados", f"Se creó:\n\n{resultado['output']}")
 
             self._ejecutar(btn, trabajo, al_terminar)
 

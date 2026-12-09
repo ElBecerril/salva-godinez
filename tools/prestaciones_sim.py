@@ -28,7 +28,7 @@ def _get_vacation_days(years: float) -> int:
 
     El derecho a vacaciones sube por anio CUMPLIDO, asi que se usa la parte
     entera de la antiguedad (aunque `years` venga con decimales para el calculo
-    proporcional de prima de antiguedad / 20 dias)."""
+    proporcional de prima de antiguedad / 20 días)."""
     years = int(years)
     if years <= 0:
         return 0
@@ -55,7 +55,7 @@ def _get_vacation_days_proporcional(years: float) -> int:
     anio de derecho es el que se esta cursando (ceil(years)), no el ultimo ya
     completado (int(years), que es lo que usa `_get_vacation_days` para el
     derecho consolidado a vacaciones NO proporcionales). Ejemplos: 0.5 anos
-    -> anio 1 (12 dias); 2.0 -> anio 2 (14); 2.5 -> anio 3 (16); 20.5 -> anio
+    -> anio 1 (12 días); 2.0 -> anio 2 (14); 2.5 -> anio 3 (16); 20.5 -> anio
     21 (28).
 
     Se redondea `years` a 6 decimales antes del ceil para que un acarreo de
@@ -86,7 +86,7 @@ def calculate_vacaciones(daily_salary: float, years: float, days_worked: int) ->
     Returns:
         dict con dias, prima_bruta, prima_exenta (15 UMA)
     """
-    # Topar a 365 igual que el aguinaldo: sin esto, un dato erroneo (>365 dias)
+    # Topar a 365 igual que el aguinaldo: sin esto, un dato erroneo (>365 días)
     # infla la prima proporcional por encima del derecho de un anio completo,
     # y contamina finiquito/liquidacion que llaman a esta funcion.
     days_worked = min(days_worked, 365)
@@ -183,12 +183,12 @@ def _ask_int(prompt: str) -> int | None:
             return None
         return result
     except ValueError:
-        console.print("[red]Valor numerico invalido.[/red]")
+        console.print("[red]Valor numérico inválido.[/red]")
         return None
 
 
 def _ask_years(prompt: str) -> float | None:
-    """Pide anos de antiguedad: acepta decimales (la prima de antiguedad y los
+    """Pide años de antiguedad: acepta decimales (la prima de antiguedad y los
     20 dias/ano se pagan tambien por la fraccion de anio) y permite 0."""
     val = Prompt.ask(prompt).strip().replace(",", ".")
     try:
@@ -198,16 +198,16 @@ def _ask_years(prompt: str) -> float | None:
             return None
         return result
     except ValueError:
-        console.print("[red]Valor numerico invalido.[/red]")
+        console.print("[red]Valor numérico inválido.[/red]")
         return None
 
 
 def _option_aguinaldo() -> None:
-    console.print("\n[bold cyan]Calculo de Aguinaldo[/bold cyan]\n")
+    console.print("\n[bold cyan]Cálculo de Aguinaldo[/bold cyan]\n")
     salary = _ask_float("[bold]Salario diario[/bold]")
     if not salary:
         return
-    days = _ask_int("[bold]Dias trabajados en el ano[/bold]")
+    days = _ask_int("[bold]Días trabajados en el año[/bold]")
     if days is None:
         return
 
@@ -224,14 +224,14 @@ def _option_aguinaldo() -> None:
 
 
 def _option_vacaciones() -> None:
-    console.print("\n[bold cyan]Calculo de Vacaciones y Prima[/bold cyan]\n")
+    console.print("\n[bold cyan]Cálculo de Vacaciones y Prima[/bold cyan]\n")
     salary = _ask_float("[bold]Salario diario[/bold]")
     if not salary:
         return
-    years = _ask_years("[bold]Anos de antiguedad[/bold] (acepta decimales, ej: 5.5)")
+    years = _ask_years("[bold]Años de antigüedad[/bold] (acepta decimales, ej: 5.5)")
     if years is None:
         return
-    days = _ask_int("[bold]Dias trabajados en el ano[/bold]")
+    days = _ask_int("[bold]Días trabajados en el año[/bold]")
     if days is None:
         return
 
@@ -240,7 +240,7 @@ def _option_vacaciones() -> None:
     table = Table(title="Vacaciones", box=box.SIMPLE_HEAVY)
     table.add_column("Concepto", style="bold")
     table.add_column("Valor", justify="right")
-    table.add_row("Dias de vacaciones", f"{result['dias']:.1f}")
+    table.add_row("Días de vacaciones", f"{result['dias']:.1f}")
     table.add_row("Prima vacacional bruta", _fmt(result["prima_bruta"]))
     table.add_row("Prima exenta (15 UMA)", _fmt(result["prima_exenta"]))
     table.add_row("Prima gravada", _fmt(result["prima_gravada"]))
@@ -249,14 +249,14 @@ def _option_vacaciones() -> None:
 
 
 def _option_finiquito() -> None:
-    console.print("\n[bold cyan]Calculo de Finiquito (Renuncia)[/bold cyan]\n")
+    console.print("\n[bold cyan]Cálculo de Finiquito (Renuncia)[/bold cyan]\n")
     salary = _ask_float("[bold]Salario diario[/bold]")
     if not salary:
         return
-    years = _ask_years("[bold]Anos de antiguedad[/bold] (acepta decimales, ej: 5.5)")
+    years = _ask_years("[bold]Años de antigüedad[/bold] (acepta decimales, ej: 5.5)")
     if years is None:
         return
-    days = _ask_int("[bold]Dias trabajados en el ano actual[/bold]")
+    days = _ask_int("[bold]Días trabajados en el año actual[/bold]")
     if days is None:
         return
 
@@ -266,39 +266,39 @@ def _option_finiquito() -> None:
     table.add_column("Concepto", style="bold")
     table.add_column("Monto", justify="right")
     table.add_row("Aguinaldo proporcional", _fmt(result["aguinaldo"]))
-    table.add_row(f"Vacaciones ({result['vacaciones_dias']:.1f} dias)", _fmt(result["vacaciones_pago"]))
+    table.add_row(f"Vacaciones ({result['vacaciones_dias']:.1f} días)", _fmt(result["vacaciones_pago"]))
     table.add_row("Prima vacacional", _fmt(result["prima_vacacional"]))
     if result["prima_antiguedad"] > 0:
-        table.add_row("Prima de antiguedad (>=15 anos)", _fmt(result["prima_antiguedad"]))
+        table.add_row("Prima de antigüedad (>=15 años)", _fmt(result["prima_antiguedad"]))
     table.add_row("[bold]Total finiquito[/bold]", f"[bold]{_fmt(result['total'])}[/bold]")
     console.print(table)
     console.print(DISCLAIMER)
 
 
 def _option_liquidacion() -> None:
-    console.print("\n[bold cyan]Calculo de Liquidacion (Despido)[/bold cyan]\n")
+    console.print("\n[bold cyan]Cálculo de Liquidacion (Despido)[/bold cyan]\n")
     salary = _ask_float("[bold]Salario diario[/bold]")
     if not salary:
         return
-    years = _ask_years("[bold]Anos de antiguedad[/bold] (acepta decimales, ej: 5.5)")
+    years = _ask_years("[bold]Años de antigüedad[/bold] (acepta decimales, ej: 5.5)")
     if years is None:
         return
-    days = _ask_int("[bold]Dias trabajados en el ano actual[/bold]")
+    days = _ask_int("[bold]Días trabajados en el año actual[/bold]")
     if days is None:
         return
 
     result = calculate_liquidacion(salary, years, days)
 
-    table = Table(title="Liquidacion", box=box.SIMPLE_HEAVY)
+    table = Table(title="Liquidación", box=box.SIMPLE_HEAVY)
     table.add_column("Concepto", style="bold")
     table.add_column("Monto", justify="right")
     table.add_row("Aguinaldo proporcional", _fmt(result["aguinaldo"]))
-    table.add_row(f"Vacaciones ({result['vacaciones_dias']:.1f} dias)", _fmt(result["vacaciones_pago"]))
+    table.add_row(f"Vacaciones ({result['vacaciones_dias']:.1f} días)", _fmt(result["vacaciones_pago"]))
     table.add_row("Prima vacacional", _fmt(result["prima_vacacional"]))
     table.add_row("3 meses (constitucional)", _fmt(result["tres_meses"]))
-    table.add_row("20 dias por ano", _fmt(result["veinte_por_ano"]))
-    table.add_row("Prima de antiguedad", _fmt(result["prima_antiguedad"]))
-    table.add_row("[bold]Total liquidacion[/bold]", f"[bold]{_fmt(result['total_liquidacion'])}[/bold]")
+    table.add_row("20 días por año", _fmt(result["veinte_por_ano"]))
+    table.add_row("Prima de antigüedad", _fmt(result["prima_antiguedad"]))
+    table.add_row("[bold]Total liquidación[/bold]", f"[bold]{_fmt(result['total_liquidacion'])}[/bold]")
     console.print(table)
     console.print(DISCLAIMER)
 
@@ -311,13 +311,13 @@ def prestaciones_menu() -> None:
                 "[bold]1[/bold] - Aguinaldo\n"
                 "[bold]2[/bold] - Vacaciones y Prima\n"
                 "[bold]3[/bold] - Finiquito (renuncia)\n"
-                "[bold]4[/bold] - Liquidacion (despido)\n"
+                "[bold]4[/bold] - Liquidación (despido)\n"
                 "[bold]0[/bold] - Volver",
                 title="[bold yellow]Simulador de Prestaciones[/bold yellow]",
                 box=box.ROUNDED,
             )
         )
-        choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+        choice = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
         if choice == "1":
             _option_aguinaldo()
@@ -330,7 +330,7 @@ def prestaciones_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("1", "2", "3", "4"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")

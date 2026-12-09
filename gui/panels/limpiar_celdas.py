@@ -17,11 +17,11 @@ _FILTROS = [("Archivos de Excel", "*.xlsx *.xlsm"), ("Todos los archivos", "*.*"
 
 
 class PanelLimpiarCeldas(ToolPanel):
-    TITULO = "Quitar espacios que rompen formulas"
+    TITULO = "Quitar espacios que rompen fórmulas"
     DESCRIPCION = (
         "Elige un archivo de Excel y se revisan todas sus celdas de texto en "
         "busca de espacios dobles, espacios al principio/final y caracteres "
-        "invisibles (la causa mas comun de que un BUSCARV o una comparacion "
+        "invisibles (la causa más común de que un BUSCARV o una comparación "
         "'no encuentren' algo que a simple vista se ve igual). El archivo "
         "original nunca se modifica: se guarda una copia limpia aparte."
     )
@@ -40,7 +40,7 @@ class PanelLimpiarCeldas(ToolPanel):
         ).pack(side="left")
 
         self._label_archivo = ttk.Label(
-            fila_archivo, text="Ningun archivo elegido.", style="Panel.TLabel",
+            fila_archivo, text="Ningún archivo elegido.", style="Panel.TLabel",
         )
         self._label_archivo.pack(side="left", padx=(12, 0))
 
@@ -80,7 +80,7 @@ class PanelLimpiarCeldas(ToolPanel):
         self._tabla.heading("hoja", text="Hoja")
         self._tabla.heading("celda", text="Celda")
         self._tabla.heading("antes", text="Antes")
-        self._tabla.heading("despues", text="Despues")
+        self._tabla.heading("despues", text="Después")
         self._tabla.column("hoja", width=120, anchor="w", stretch=False)
         self._tabla.column("celda", width=80, anchor="w", stretch=False)
         self._tabla.column("antes", width=280, anchor="w", stretch=True)
@@ -139,23 +139,23 @@ class PanelLimpiarCeldas(ToolPanel):
 
         if not ok:
             self._estado.alerta("No se pudo analizar el archivo.")
-            self.error("Error", "Algo salio mal al analizar el archivo. Intenta de nuevo.")
+            self.error("Error", "Algo salió mal al analizar el archivo. Intenta de nuevo.")
             return
 
         if not resultado.get("ok"):
             if resultado.get("error"):
-                self._estado.alerta("No se pudo abrir el archivo (corrupto o formato invalido).")
+                self._estado.alerta("No se pudo abrir el archivo (corrupto o formato inválido).")
                 self.error(
                     "No se pudo abrir el archivo",
-                    "El archivo esta danado, protegido con contrasena, o no es un "
-                    f"Excel valido.\n\nDetalle: {resultado['error']}",
+                    "El archivo está dañado, protegido con contraseña, o no es un "
+                    f"Excel válido.\n\nDetalle: {resultado['error']}",
                 )
             else:
-                self._estado.alerta("No se pudo cargar el modulo de Excel.")
+                self._estado.alerta("No se pudo cargar el módulo de Excel.")
                 self.error(
                     "Falta un componente",
-                    "No se pudo cargar el modulo para leer archivos de Excel. "
-                    "Reinstala la aplicacion.",
+                    "No se pudo cargar el módulo para leer archivos de Excel. "
+                    "Reinstala la aplicación.",
                 )
             return
 
@@ -168,7 +168,7 @@ class PanelLimpiarCeldas(ToolPanel):
         )
 
         if not cambios:
-            self._estado.exito("No se encontraron celdas por limpiar. El archivo ya esta bien.")
+            self._estado.exito("No se encontraron celdas por limpiar. El archivo ya está bien.")
             self._cerrar_wb_actual()
             return
 
@@ -232,7 +232,7 @@ class PanelLimpiarCeldas(ToolPanel):
             self._estado.alerta("No se pudo guardar el archivo.")
             self.error(
                 "No se pudo guardar",
-                "No se pudo guardar el archivo. Revisa que no este abierto en Excel "
+                "No se pudo guardar el archivo. Revisa que no esté abierto en Excel "
                 f"y que haya espacio en el disco.{detalle}",
             )
             return
@@ -241,4 +241,4 @@ class PanelLimpiarCeldas(ToolPanel):
         self._cerrar_wb_actual()
         self._estado.exito(f"Archivo guardado en: {destino}")
         self._btn_guardar.configure(state="disabled")
-        self.aviso("Archivo guardado", f"El archivo limpio quedo guardado en:\n\n{destino}")
+        self.aviso("Archivo guardado", f"El archivo limpio quedó guardado en:\n\n{destino}")

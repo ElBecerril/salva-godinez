@@ -36,7 +36,7 @@ class PanelEspacio(ToolPanel):
     TITULO = "Liberar espacio en disco"
     DESCRIPCION = (
         "Busca archivos que ya no sirven y ocupan lugar en tu computadora. "
-        "Nada se borra hasta que tu lo marques y lo confirmes."
+        "Nada se borra hasta que tú lo marques y lo confirmes."
     )
 
     def build(self) -> None:
@@ -61,7 +61,7 @@ class PanelEspacio(ToolPanel):
 
         self.estado = EstadoLabel(self.body)
         self.estado.pack(anchor="w", pady=(14, 0))
-        self.estado.info("Todavia no he revisado nada. Dale a Analizar cuando quieras.")
+        self.estado.info("Todavía no he revisado nada. Dale a Analizar cuando quieras.")
 
         self.zona = ttk.Frame(self.body, style="Panel.TFrame")
         self.zona.pack(fill="both", expand=True, pady=(16, 0))
@@ -116,12 +116,12 @@ class PanelEspacio(ToolPanel):
 
         hay_algo = temp_count or up_count or dl_count or rb_count
         if not hay_algo:
-            self.estado.exito("Todo limpio: no encontre nada que valga la pena borrar.")
+            self.estado.exito("Todo limpio: no encontré nada que valga la pena borrar.")
             return
 
         self.estado.info("Marca lo que quieras limpiar. Nada se toca hasta que confirmes.")
 
-        ttk.Label(self.zona, text="Que encontre", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(self.zona, text="Qué encontré", style="Section.TLabel").pack(anchor="w")
 
         if temp_count:
             self._fila(
@@ -130,13 +130,13 @@ class PanelEspacio(ToolPanel):
             )
         if up_count:
             self._fila(
-                "update", "Cache de Windows Update", up_count, up_size,
+                "update", "Caché de Windows Update", up_count, up_size,
                 "Instaladores de actualizaciones ya aplicadas. Se pueden borrar.",
             )
         elif not is_admin():
             ttk.Label(
                 self.zona,
-                text="  Cache de Windows Update: para revisarlo hay que abrir la app como administrador.",
+                text="  Caché de Windows Update: para revisarlo hay que abrir la app como administrador.",
                 style="Subtitle.TLabel",
             ).pack(anchor="w", pady=(6, 0))
         if dl_count:
@@ -152,7 +152,7 @@ class PanelEspacio(ToolPanel):
         if rb_count:
             self._fila(
                 "recycle", "Vaciar la papelera de reciclaje", rb_count, rb_size,
-                "OJO: esto si es para siempre. Lo que este ahi no se puede recuperar.",
+                "OJO: esto sí es para siempre. Lo que esté ahí no se puede recuperar.",
                 peligroso=True,
             )
 
@@ -191,13 +191,13 @@ class PanelEspacio(ToolPanel):
         marco.pack(fill="x", pady=(14, 0))
         ttk.Label(
             marco,
-            text=(f"Descargas de hace mas de {OLD_DOWNLOAD_DAYS} dias  —  "
+            text=(f"Descargas de hace más de {OLD_DOWNLOAD_DAYS} días  —  "
                   f"{count} archivo(s), {format_size(size)}"),
             style="Section.TLabel",
         ).pack(anchor="w")
         ttk.Label(
             marco,
-            text="     Palomea las que quieras quitar. Van a la Papelera, asi que "
+            text="     Palomea las que quieras quitar. Van a la Papelera, así que "
                  "puedes recuperarlas si te arrepientes.",
             style="Subtitle.TLabel",
         ).pack(anchor="w")
@@ -276,7 +276,7 @@ class PanelEspacio(ToolPanel):
             marcadas.append("downloads")
 
         if not marcadas:
-            self.estado.info("No marcaste nada, asi que no toque nada.")
+            self.estado.info("No marcaste nada, así que no toqué nada.")
             return
 
         # La papelera es lo unico irreversible: confirmacion propia y separada,
@@ -287,12 +287,12 @@ class PanelEspacio(ToolPanel):
                 "Vaciar la papelera",
                 f"Vas a borrar para siempre {rb_count} archivo(s) "
                 f"({format_size(rb_size)}) de la papelera de reciclaje.\n\n"
-                "Esto NO se puede deshacer. Si ahi hay algo que te importa, "
-                "revisalo antes.\n\nSeguro que quieres vaciarla?",
+                "Esto NO se puede deshacer. Si ahí hay algo que te importa, "
+                "revísalo antes.\n\n¿Seguro que quieres vaciarla?",
             ):
                 marcadas.remove("recycle")
                 if not marcadas:
-                    self.estado.info("No se vacio la papelera. No toque nada.")
+                    self.estado.info("No se vació la papelera. No toqué nada.")
                     return
 
         # Deshabilitar mientras corre: si no, un doble clic lanza DOS limpiezas
@@ -332,7 +332,7 @@ class PanelEspacio(ToolPanel):
             self._btn_limpiar.configure(state="normal")
 
         if not ok:
-            self.estado.alerta(f"Algo fallo durante la limpieza: {res}")
+            self.estado.alerta(f"Algo falló durante la limpieza: {res}")
             return
 
         partes = [
@@ -341,7 +341,7 @@ class PanelEspacio(ToolPanel):
         ]
         if res["a_papelera"]:
             partes.append(
-                f"Otros {format_size(res['a_papelera'])} estan en la Papelera: todavia "
+                f"Otros {format_size(res['a_papelera'])} están en la Papelera: todavia "
                 "ocupan disco y se liberan al vaciarla, pero mientras tanto puedes "
                 "recuperarlos."
             )
@@ -350,10 +350,10 @@ class PanelEspacio(ToolPanel):
             if papelera_count > 0:
                 partes.append("No se pudo vaciar la papelera.")
             else:
-                partes.append("La papelera ya estaba vacia.")
+                partes.append("La papelera ya estaba vacía.")
         if res["descargas_fallaron"]:
             partes.append(
-                "No pude mover las descargas a la Papelera, asi que no borre ninguna: "
+                "No pude mover las descargas a la Papelera, así que no borré ninguna: "
                 "prefiero no liberar espacio antes que perderte un archivo."
             )
         self.estado.exito(" ".join(partes))

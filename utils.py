@@ -144,7 +144,7 @@ def get_openpyxl():
         return openpyxl
     except ImportError:
         console.print(
-            "[bold red]openpyxl no esta instalado.[/bold red]\n"
+            "[bold red]openpyxl no está instalado.[/bold red]\n"
             "[dim]Ejecuta: pip install openpyxl[/dim]"
         )
         return None

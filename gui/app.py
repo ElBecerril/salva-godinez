@@ -151,14 +151,14 @@ class App(tk.Tk):
     def _al_cerrar(self) -> None:
         """No dejar cerrar la ventana a media operacion de borrado.
 
-        Cerrar mientras se borra dejaria la limpieza a la mitad sin que el
+        Cerrar mientras se borra dejaría la limpieza a la mitad sin que el
         usuario se entere de que quedo incompleta.
         """
         if getattr(self, "jobs_destructivos", 0) > 0:
             messagebox.showwarning(
                 "Espera un momento",
-                "Todavia se estan limpiando archivos.\n\n"
-                "Cerrar ahora dejaria la limpieza a medias. En cuanto termine "
+                "Todavía se están limpiando archivos.\n\n"
+                "Cerrar ahora dejaría la limpieza a medias. En cuanto termine "
                 "puedes cerrar sin problema.",
                 parent=self,
             )
@@ -202,7 +202,7 @@ class App(tk.Tk):
         if getattr(self, "jobs_destructivos", 0) > 0:
             messagebox.showwarning(
                 "Espera un momento",
-                "Todavia se estan limpiando archivos.\n\n"
+                "Todavía se están limpiando archivos.\n\n"
                 "En cuanto termine puedes cambiar de modo sin problema.",
                 parent=self,
             )

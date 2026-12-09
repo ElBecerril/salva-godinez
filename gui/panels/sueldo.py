@@ -15,10 +15,10 @@ from tools.salary_calculator import calculate_neto
 
 # Misma nota legal que muestra la consola (salary_calculator.py) para el caso
 # de salario minimo: Art. 96 LISR (no se retiene ISR) + Art. 36 LSS (la cuota
-# obrero del IMSS la paga el patron).
+# obrero del IMSS la paga el patrón).
 _NOTA_SALARIO_MINIMO = (
-    "Ganas el salario minimo: por ley no se te retiene ISR (Art. 96 LISR) y "
-    "tu cuota del IMSS la paga el patron (Art. 36 LSS)."
+    "Ganas el salario mínimo: por ley no se te retiene ISR (Art. 96 LISR) y "
+    "tu cuota del IMSS la paga el patrón (Art. 36 LSS)."
 )
 
 # El DISCLAIMER esta escrito con markup de rich (para la consola). Aqui solo
@@ -109,11 +109,11 @@ class PanelSueldo(ToolPanel):
         try:
             bruto = float(texto)
         except ValueError:
-            self._estado.alerta("Escribe un numero, por ejemplo 15000")
+            self._estado.alerta("Escribe un número, por ejemplo 15000")
             return
 
         if bruto <= 0:
-            self._estado.alerta("Escribe un numero, por ejemplo 15000")
+            self._estado.alerta("Escribe un número, por ejemplo 15000")
             return
 
         # Mismo flujo que salary_calculator_menu() en tools/salary_calculator.py,
@@ -160,4 +160,4 @@ class PanelSueldo(ToolPanel):
         if resultado["salario_minimo"]:
             self._estado.exito(_NOTA_SALARIO_MINIMO)
         else:
-            self._estado.exito("Calculo listo.")
+            self._estado.exito("Cálculo listo.")

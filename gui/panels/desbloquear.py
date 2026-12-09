@@ -18,8 +18,8 @@ class PanelDesbloquear(ToolPanel):
     TITULO = "Desbloquear archivo en uso"
     DESCRIPCION = (
         "Si Windows no te deja borrar, mover o guardar un archivo porque "
-        "'esta abierto en otro programa', elige el archivo aqui para ver que "
-        "procesos lo estan usando y, si quieres, cerrarlos a la fuerza."
+        "'está abierto en otro programa', elige el archivo aquí para ver qué "
+        "procesos lo están usando y, si quieres, cerrarlos a la fuerza."
     )
 
     def build(self) -> None:
@@ -33,7 +33,7 @@ class PanelDesbloquear(ToolPanel):
             fila_archivo, text="Elegir archivo bloqueado...", command=self._elegir_archivo,
         ).pack(side="left")
         self._label_archivo = ttk.Label(
-            fila_archivo, text="Ningun archivo elegido.", style="Panel.TLabel",
+            fila_archivo, text="Ningún archivo elegido.", style="Panel.TLabel",
         )
         self._label_archivo.pack(side="left", padx=(12, 0))
 
@@ -121,7 +121,7 @@ class PanelDesbloquear(ToolPanel):
 
         if not ok:
             self._estado.alerta("No se pudo revisar el archivo.")
-            self.error("Error", "Algo salio mal al buscar los procesos. Intenta de nuevo.")
+            self.error("Error", "Algo salió mal al buscar los procesos. Intenta de nuevo.")
             return
 
         procesos = resultado["procesos"]
@@ -132,10 +132,10 @@ class PanelDesbloquear(ToolPanel):
                 self._estado.exito("No se detectaron procesos bloqueando el archivo.")
             else:
                 self._estado.alerta(
-                    "No se pudo determinar que proceso bloquea el archivo. El metodo "
-                    "de deteccion disponible no alcanza a ver documentos abiertos "
+                    "No se pudo determinar qué proceso bloquea el archivo. El método "
+                    "de detección disponible no alcanza a ver documentos abiertos "
                     "(por ejemplo, un Excel o Word abierto). El archivo puede seguir "
-                    "bloqueado aunque no se haya detectado ningun proceso."
+                    "bloqueado aunque no se haya detectado ningún proceso."
                 )
             return
 
@@ -166,8 +166,8 @@ class PanelDesbloquear(ToolPanel):
         if not self.confirmar_destructivo(
             "Cerrar procesos",
             f"Vas a forzar el cierre de {len(procesos)} proceso(s):\n\n{nombres}\n\n"
-            "Cualquier trabajo sin guardar en esos programas se perdera. "
-            "Seguro que quieres continuar?",
+            "Cualquier trabajo sin guardar en esos programas se perderá. "
+            "¿Seguro que quieres continuar?",
         ):
             return
 
@@ -191,7 +191,7 @@ class PanelDesbloquear(ToolPanel):
 
         if not ok:
             self._estado.alerta("No se pudo completar el cierre de procesos.")
-            self.error("Error", "Algo salio mal al cerrar los procesos. Intenta de nuevo.")
+            self.error("Error", "Algo salió mal al cerrar los procesos. Intenta de nuevo.")
             return
 
         cerrados = 0

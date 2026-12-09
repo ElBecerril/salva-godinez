@@ -28,7 +28,7 @@ _OPCIONES = (
     ("aguinaldo", "Aguinaldo"),
     ("vacaciones", "Vacaciones y Prima"),
     ("finiquito", "Finiquito (renuncia)"),
-    ("liquidacion", "Liquidacion (despido)"),
+    ("liquidacion", "Liquidación (despido)"),
 )
 
 
@@ -36,8 +36,8 @@ class PanelPrestaciones(ToolPanel):
     TITULO = "Calcular finiquito y prestaciones"
     DESCRIPCION = (
         "Calcula aguinaldo, vacaciones y prima vacacional, finiquito o "
-        "liquidacion. Escribe el salario diario y, segun el calculo, los "
-        "anos de antiguedad y los dias trabajados en el ano."
+        "liquidación. Escribe el salario diario y, según el cálculo, los "
+        "años de antigüedad y los días trabajados en el año."
     )
 
     def build(self) -> None:
@@ -45,9 +45,9 @@ class PanelPrestaciones(ToolPanel):
         opciones = ttk.Frame(self.body, style="Panel.TFrame")
         opciones.pack(fill="x")
 
-        ttk.Label(opciones, text="Calculo:", style="Panel.TLabel").pack(anchor="w")
+        ttk.Label(opciones, text="Cálculo:", style="Panel.TLabel").pack(anchor="w")
 
-        # Los 4 radios van en su propia fila: con la etiqueta "Calculo:" al lado
+        # Los 4 radios van en su propia fila: con la etiqueta "Cálculo:" al lado
         # no caben en la ventana al tamano minimo y el ultimo se cortaba.
         radios = ttk.Frame(opciones, style="Panel.TFrame")
         radios.pack(anchor="w", pady=(4, 0))
@@ -70,13 +70,13 @@ class PanelPrestaciones(ToolPanel):
             row=0, column=1, sticky="w", pady=4
         )
 
-        self._label_anos = ttk.Label(entrada, text="Anos de antiguedad:", style="Panel.TLabel")
+        self._label_anos = ttk.Label(entrada, text="Años de antigüedad:", style="Panel.TLabel")
         self._label_anos.grid(row=1, column=0, sticky="w", padx=(0, 8), pady=4)
         self._var_anos = tk.StringVar()
         self._entry_anos = ttk.Entry(entrada, textvariable=self._var_anos, width=16)
         self._entry_anos.grid(row=1, column=1, sticky="w", pady=4)
 
-        self._label_dias = ttk.Label(entrada, text="Dias trabajados en el ano:", style="Panel.TLabel")
+        self._label_dias = ttk.Label(entrada, text="Días trabajados en el año:", style="Panel.TLabel")
         self._label_dias.grid(row=2, column=0, sticky="w", padx=(0, 8), pady=4)
         self._var_dias = tk.StringVar()
         self._entry_dias = ttk.Entry(entrada, textvariable=self._var_dias, width=16)
@@ -194,12 +194,12 @@ class PanelPrestaciones(ToolPanel):
         if calculo != "aguinaldo":
             anos = self._leer_anos(self._var_anos)
             if anos is None:
-                self._estado.alerta("Escribe los anos de antiguedad, por ejemplo 5.5")
+                self._estado.alerta("Escribe los años de antigüedad, por ejemplo 5.5")
                 return
 
         dias = self._leer_entero(self._var_dias)
         if dias is None:
-            self._estado.alerta("Escribe los dias trabajados en el ano, por ejemplo 180")
+            self._estado.alerta("Escribe los días trabajados en el año, por ejemplo 180")
             return
 
         if calculo == "aguinaldo":
@@ -211,7 +211,7 @@ class PanelPrestaciones(ToolPanel):
         elif calculo == "liquidacion":
             self._mostrar_liquidacion(salario, anos, dias)
 
-        self._estado.exito("Calculo listo.")
+        self._estado.exito("Cálculo listo.")
 
     def _mostrar_aguinaldo(self, salario: float, dias: int) -> None:
         result = calculate_aguinaldo(salario, dias)
@@ -222,7 +222,7 @@ class PanelPrestaciones(ToolPanel):
 
     def _mostrar_vacaciones(self, salario: float, anos: float, dias: int) -> None:
         result = calculate_vacaciones(salario, anos, dias)
-        self._fila("Dias de vacaciones", f"{result['dias']:.1f}")
+        self._fila("Días de vacaciones", f"{result['dias']:.1f}")
         self._fila("Prima vacacional bruta", fmt(result["prima_bruta"]), negrita=True)
         self._fila("Prima exenta (15 UMA)", fmt(result["prima_exenta"]))
         self._fila("Prima gravada", fmt(result["prima_gravada"]))
@@ -236,7 +236,7 @@ class PanelPrestaciones(ToolPanel):
         )
         self._fila("Prima vacacional", fmt(result["prima_vacacional"]))
         if result["prima_antiguedad"] > 0:
-            self._fila("Prima de antiguedad (>=15 anos)", fmt(result["prima_antiguedad"]))
+            self._fila("Prima de antigüedad (>=15 años)", fmt(result["prima_antiguedad"]))
         self._fila("Total finiquito", fmt(result["total"]), negrita=True)
         self._total_label.configure(text=f"Total finiquito: {fmt(result['total'])}")
 
@@ -248,7 +248,7 @@ class PanelPrestaciones(ToolPanel):
         )
         self._fila("Prima vacacional", fmt(result["prima_vacacional"]))
         self._fila("3 meses (constitucional)", fmt(result["tres_meses"]))
-        self._fila("20 dias por ano", fmt(result["veinte_por_ano"]))
-        self._fila("Prima de antiguedad", fmt(result["prima_antiguedad"]))
+        self._fila("20 días por año", fmt(result["veinte_por_ano"]))
+        self._fila("Prima de antigüedad", fmt(result["prima_antiguedad"]))
         self._fila("Total liquidacion", fmt(result["total_liquidacion"]), negrita=True)
         self._total_label.configure(text=f"Total liquidacion: {fmt(result['total_liquidacion'])}")

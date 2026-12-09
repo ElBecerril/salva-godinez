@@ -222,7 +222,7 @@ def office_to_pdf_do(path: str, output: str | None = None, overwrite: bool = Fal
             return {"ok": True, "output": output}
         return {
             "ok": False, "error": "convert_error",
-            "detail": "Office reporto exito pero no se genero el PDF",
+            "detail": "Office reportó éxito pero no se generó el PDF",
         }
 
     for linea in salida.splitlines():
@@ -230,7 +230,7 @@ def office_to_pdf_do(path: str, output: str | None = None, overwrite: bool = Fal
             detalle = linea[len("SG_ERR:"):].strip()
             return {"ok": False, "error": _classify_error(detalle, app), "detail": detalle}
 
-    detalle = salida or (result.stderr or "").strip() or "PowerShell no devolvio nada"
+    detalle = salida or (result.stderr or "").strip() or "PowerShell no devolvió nada"
     return {"ok": False, "error": _classify_error(detalle, app), "detail": detalle}
 
 
@@ -313,16 +313,16 @@ ERROR_MENSAJES = {
     "unsupported": "Ese tipo de archivo no se puede convertir. Sirve para Word "
                    "(.doc/.docx/.rtf/.odt), Excel (.xls/.xlsx/.csv) y "
                    "PowerPoint (.ppt/.pptx).",
-    "not_found": "No encontre ese archivo. Revisa la ruta.",
-    "not_windows": "Esta funcion necesita Windows con Office instalado.",
-    "no_office": "No encontre Microsoft Office instalado en esta computadora. "
-                 "Esta funcion usa el Word/Excel/PowerPoint que ya tienes para "
+    "not_found": "No encontré ese archivo. Revisa la ruta.",
+    "not_windows": "Esta función necesita Windows con Office instalado.",
+    "no_office": "No encontré Microsoft Office instalado en esta computadora. "
+                 "Esta función usa el Word/Excel/PowerPoint que ya tienes para "
                  "generar el PDF con el formato exacto.",
-    "password": "El archivo esta protegido con contrasena. Abrelo en Office, "
-                "quitale la proteccion y vuelve a intentar.",
-    "in_use": "El archivo esta abierto en otro programa. Cierralo y vuelve a "
+    "password": "El archivo está protegido con contraseña. Ábrelo en Office, "
+                "quítale la protección y vuelve a intentar.",
+    "in_use": "El archivo está abierto en otro programa. Ciérralo y vuelve a "
               "intentar.",
-    "timeout": "Office tardo demasiado y se cancelo la conversion. Si el "
+    "timeout": "Office tardó demasiado y se canceló la conversión. Si el "
                "documento es muy grande, intenta cerrando otros programas.",
     "convert_error": "No se pudo convertir el archivo.",
 }
@@ -343,7 +343,7 @@ def office_to_pdf_menu() -> None:
     """Interfaz de consola: convertir documentos de Office a PDF."""
     console.print("\n[bold cyan]Convertir Word/Excel/PowerPoint a PDF[/bold cyan]\n")
     console.print(
-        "[dim]Usa el Office instalado en esta computadora, asi que el PDF "
+        "[dim]Usa el Office instalado en esta computadora, así que el PDF "
         "queda con el formato exacto del documento.\n"
         "Si indicas una carpeta se convierten todos sus documentos (sin "
         "subcarpetas, ni .txt/.csv).[/dim]\n"
@@ -389,13 +389,13 @@ def _convertir_carpeta(folder: str) -> None:
         console.print(f"\n[bold red]No pude leer esa carpeta: {escape(str(e))}[/bold red]")
         return
     if not rutas:
-        console.print("\n[yellow]No encontre documentos de Office en esa carpeta.[/yellow]")
+        console.print("\n[yellow]No encontré documentos de Office en esa carpeta.[/yellow]")
         return
 
     console.print(f"\nDocumentos encontrados: [bold]{len(rutas)}[/bold]")
     for ruta in rutas:
         console.print(f"  [dim]{escape(os.path.basename(ruta))}[/dim]")
-    if not Confirm.ask("\n[bold]Convertirlos a PDF?[/bold]", default=True):
+    if not Confirm.ask("\n[bold]¿Convertirlos a PDF?[/bold]", default=True):
         console.print("[yellow]Cancelado.[/yellow]")
         return
 

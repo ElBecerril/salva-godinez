@@ -274,13 +274,13 @@ def _ask_threats_to_delete(high_risk: list[dict]) -> list[dict]:
     )
 
     choice = Prompt.ask(
-        "[bold]Cuales elimino? (numeros separados por coma, 'todos', "
+        "[bold]¿Cuáles elimino? (números separados por coma, 'todos', "
         "o Enter para cancelar)[/bold]",
         default="",
     ).strip().lower()
 
     if not choice:
-        console.print("[yellow]No se borro nada.[/yellow]")
+        console.print("[yellow]No se borró nada.[/yellow]")
         return []
 
     if choice == "todos":
@@ -289,20 +289,20 @@ def _ask_threats_to_delete(high_risk: list[dict]) -> list[dict]:
         try:
             indices = {int(x.strip()) - 1 for x in choice.split(",")}
         except ValueError:
-            console.print("[red]Entrada invalida. No se borro nada.[/red]")
+            console.print("[red]Entrada inválida. No se borró nada.[/red]")
             return []
         chosen = [high_risk[i] for i in sorted(indices) if 0 <= i < len(high_risk)]
 
     if not chosen:
-        console.print("[yellow]Ningun numero valido. No se borro nada.[/yellow]")
+        console.print("[yellow]Ningún número válido. No se borró nada.[/yellow]")
         return []
 
     console.print(f"\n[bold red]Vas a borrar {len(chosen)} archivo(s) para siempre:[/bold red]")
     for t in chosen:
         console.print(f"  - {escape(t['archivo'])}")
 
-    if not Confirm.ask("[bold]Confirmas el borrado?[/bold]", default=False):
-        console.print("[yellow]Cancelado. No se borro nada.[/yellow]")
+    if not Confirm.ask("[bold]¿Confirmas el borrado?[/bold]", default=False):
+        console.print("[yellow]Cancelado. No se borró nada.[/yellow]")
         return []
 
     return chosen
@@ -368,15 +368,15 @@ def usb_disinfect_menu() -> None:
         if medium_risk:
             console.print(
                 f"\n[yellow]{len(medium_risk)} archivo(s) sospechoso(s) de riesgo Medio "
-                "(ejecutables sueltos / accesos directos) — NO se borran automaticamente. "
-                "Revisalos manualmente:[/yellow]"
+                "(ejecutables sueltos / accesos directos) — NO se borran automáticamente. "
+                "Revísalos manualmente:[/yellow]"
             )
             for t in medium_risk:
                 console.print(f"  - {escape(t['archivo'])} ({t['tipo']})")
 
     # Ofrecer restaurar carpetas ocultas
     restore = Prompt.ask(
-        "[bold]Restaurar carpetas ocultas?[/bold]", choices=["s", "n"], default="n"
+        "[bold]¿Restaurar carpetas ocultas?[/bold]", choices=["s", "n"], default="n"
     )
     if restore == "s":
         console.print(f"[bold yellow]Restaurando carpetas ocultas en {drive}...[/bold yellow]")
@@ -390,17 +390,17 @@ def usb_disinfect_menu() -> None:
                 )
             else:
                 console.print(
-                    "[yellow]No habia carpetas ocultas por virus en esta USB, "
-                    "asi que no hubo nada que restaurar.[/yellow]"
+                    "[yellow]No había carpetas ocultas por virus en esta USB, "
+                    "así que no hubo nada que restaurar.[/yellow]"
                 )
         elif result.get("fs_damaged"):
             console.print(
-                "[bold red]Esta USB parece tener el sistema de archivos DANADO "
+                "[bold red]Esta USB parece tener el sistema de archivos DAÑADO "
                 "(no es un virus).[/bold red]"
             )
             console.print(
                 "[yellow]NO la formatees ni la 'repares': los archivos suelen "
-                "poder recuperarse con una herramienta de recuperacion, pero "
+                "poder recuperarse con una herramienta de recuperación, pero "
                 "formatear o reparar reduce las posibilidades.[/yellow]"
             )
             if result.get("status"):

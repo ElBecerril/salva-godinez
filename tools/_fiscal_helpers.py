@@ -25,7 +25,7 @@ def find_bracket(income: float, table: list[tuple]) -> tuple:
     """
     if income < table[0][0]:
         raise ValueError(
-            f"Ingreso {income} por debajo del primer limite inferior de la tabla ({table[0][0]})."
+            f"Ingreso {income} por debajo del primer límite inferior de la tabla ({table[0][0]})."
         )
 
     for idx, row in enumerate(table):
@@ -37,18 +37,18 @@ def find_bracket(income: float, table: list[tuple]) -> tuple:
     # No deberia llegarse aqui si la tabla cubre hasta infinito, pero se deja
     # un error explicito en vez de un 0 silencioso por si la tabla esta mal
     # construida.
-    raise ValueError(f"No se encontro un bracket para el ingreso {income} en la tabla proporcionada.")
+    raise ValueError(f"No se encontró un bracket para el ingreso {income} en la tabla proporcionada.")
 
 
 # --- Interfaz de consola ---
 
 DISCLAIMER = (
-    "[yellow]Esto es una ESTIMACION informativa, NO es lo que legalmente te "
-    "deben ni una asesoria oficial.[/yellow]\n"
+    "[yellow]Esto es una ESTIMACIÓN informativa, NO es lo que legalmente te "
+    "deben ni una asesoría oficial.[/yellow]\n"
     "[dim]No considera casos especiales (comisiones, salario variable, bonos, "
-    "convenios de empresa, antiguedad interrumpida u otros). Para tu caso real, "
+    "convenios de empresa, antigüedad interrumpida u otros). Para tu caso real, "
     "gratis y oficial:\n"
-    "  - Laboral (finiquito, liquidacion, despido): PROFEDET - profedet.gob.mx\n"
+    "  - Laboral (finiquito, liquidación, despido): PROFEDET - profedet.gob.mx\n"
     "  - Impuestos (ISR, RESICO, retenciones): SAT - sat.gob.mx[/dim]"
 )
 
@@ -63,5 +63,5 @@ def ask_float(prompt: str) -> float | None:
             return None
         return result
     except ValueError:
-        console.print("[red]Valor numerico invalido.[/red]")
+        console.print("[red]Valor numérico inválido.[/red]")
         return None

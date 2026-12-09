@@ -90,7 +90,7 @@ class PanelCarpetasRed(ToolPanel):
 
         self._var_requiere_creds = tk.BooleanVar(value=False)
         ttk.Checkbutton(
-            form, text="Requiere usuario y contrasena",
+            form, text="Requiere usuario y contraseña",
             variable=self._var_requiere_creds, command=self._on_toggle_creds,
         ).grid(row=1, column=0, columnspan=4, sticky="w", pady=(8, 4))
 
@@ -99,7 +99,7 @@ class PanelCarpetasRed(ToolPanel):
         self._campo_usuario = ttk.Entry(form, textvariable=self._var_usuario, width=20, state="disabled")
         self._campo_usuario.grid(row=2, column=1, columnspan=2, sticky="w", padx=(6, 20))
 
-        ttk.Label(form, text="Contrasena:", style="Panel.TLabel").grid(row=2, column=3, sticky="w", pady=4)
+        ttk.Label(form, text="Contraseña:", style="Panel.TLabel").grid(row=2, column=3, sticky="w", pady=4)
         self._var_clave = tk.StringVar()
         self._campo_clave = ttk.Entry(
             form, textvariable=self._var_clave, width=20, show="*", state="disabled",
@@ -175,10 +175,10 @@ class PanelCarpetasRed(ToolPanel):
             "Desconectar carpeta de red",
             f"Vas a desconectar la unidad {unidad['letter']} "
             f"({unidad['remote']}).\n\n"
-            "Esto no borra ningun archivo, pero los accesos directos y "
-            "programas que usen esta letra dejaran de funcionar hasta que "
+            "Esto no borra ningún archivo, pero los accesos directos y "
+            "programas que usen esta letra dejarán de funcionar hasta que "
             "la vuelvas a conectar.\n\n"
-            "Deseas continuar?",
+            "¿Deseas continuar?",
         )
         if not confirmado:
             return
@@ -218,7 +218,7 @@ class PanelCarpetasRed(ToolPanel):
     def _conectar(self) -> None:
         letra = self._var_letra.get().strip().upper()
         if not letra or not letra[0].isalpha():
-            self._estado.alerta("Escribe una letra de unidad valida, por ejemplo Z.")
+            self._estado.alerta("Escribe una letra de unidad válida, por ejemplo Z.")
             return
         letra = letra[0] + ":"
 
@@ -255,7 +255,7 @@ class PanelCarpetasRed(ToolPanel):
                 self.error(
                     "No se pudo conectar",
                     f"No se pudo conectar la unidad {letra}. Revisa la ruta, "
-                    f"el usuario y la contrasena.\n\nDetalle: {mensaje}",
+                    f"el usuario y la contraseña.\n\nDetalle: {mensaje}",
                 )
                 return
             self._estado.exito(f"Unidad {letra} conectada a {ruta}.")

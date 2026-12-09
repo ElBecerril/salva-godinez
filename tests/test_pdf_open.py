@@ -164,7 +164,7 @@ with tempfile.TemporaryDirectory(prefix="salvagodinez_test_") as tmp:
         pypdf.PdfReader = original
 
     check("MENSAJE_NO_CRYPTO existe y explica que hacer",
-          "AES" in P.MENSAJE_NO_CRYPTO and "version" in P.MENSAJE_NO_CRYPTO)
+          "AES" in P.MENSAJE_NO_CRYPTO and "versión" in P.MENSAJE_NO_CRYPTO)
 
 
 print()

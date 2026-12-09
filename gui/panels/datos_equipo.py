@@ -19,7 +19,7 @@ _ETIQUETAS = {
     "ip": "IP Local",
     "mac": "MAC Address",
     "sistema": "Sistema",
-    "version": "Version",
+    "version": "Versión",
     "arquitectura": "Arquitectura",
     "procesador": "Procesador",
     "usuario": "Usuario",
@@ -30,8 +30,8 @@ _ETIQUETAS = {
 class PanelDatosEquipo(ToolPanel):
     TITULO = "Ver datos del equipo"
     DESCRIPCION = (
-        "Muestra el nombre del equipo, la direccion IP, el usuario y otros "
-        "datos basicos. Util cuando soporte tecnico te los pide por telefono."
+        "Muestra el nombre del equipo, la dirección IP, el usuario y otros "
+        "datos básicos. Útil cuando soporte técnico te los pide por teléfono."
     )
 
     def build(self) -> None:
@@ -87,7 +87,7 @@ class PanelDatosEquipo(ToolPanel):
             self._tabla.delete(fila)
         self._btn_copiar.configure(state="disabled")
         self._btn_actualizar.configure(state="disabled")
-        self._estado.info("Recopilando informacion del equipo...")
+        self._estado.info("Recopilando información del equipo...")
 
         self.run_async(get_system_info, self._on_listo)
 
@@ -95,10 +95,10 @@ class PanelDatosEquipo(ToolPanel):
         self._btn_actualizar.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("No se pudo obtener la informacion del equipo.")
+            self._estado.alerta("No se pudo obtener la información del equipo.")
             self.error(
                 "Error",
-                "No se pudo recopilar la informacion del equipo. Intenta de nuevo.",
+                "No se pudo recopilar la información del equipo. Intenta de nuevo.",
             )
             return
 

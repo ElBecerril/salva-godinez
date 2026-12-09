@@ -24,7 +24,7 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".ico", ".tiff", "
 
 
 def _get_pillow():
-    """Import lazy de Pillow. Devuelve el modulo Image, o None si no esta instalado."""
+    """Import lazy de Pillow. Devuelve el modulo Image, o None si no está instalado."""
     try:
         from PIL import Image
         return Image
@@ -153,12 +153,12 @@ def image_converter_menu() -> None:
     Image = _get_pillow()
     if not Image:
         console.print(
-            "[bold red]Pillow no esta instalado.[/bold red]\n"
+            "[bold red]Pillow no está instalado.[/bold red]\n"
             "[dim]Ejecuta: pip install Pillow[/dim]"
         )
         return
 
-    console.print("\n[bold cyan]Convertir Imagenes[/bold cyan]\n")
+    console.print("\n[bold cyan]Convertir Imágenes[/bold cyan]\n")
     console.print("[dim]Formatos soportados: PNG, JPG, BMP, WEBP, ICO[/dim]\n")
 
     path = Prompt.ask("[bold]Ruta del archivo o carpeta[/bold]").strip().strip('"')
@@ -169,7 +169,7 @@ def image_converter_menu() -> None:
         console.print(f"[red]{escape(collected['error'])}[/red]")
 
     if not images:
-        console.print("[yellow]No se encontraron imagenes para convertir.[/yellow]")
+        console.print("[yellow]No se encontraron imágenes para convertir.[/yellow]")
         return
 
     console.print(f"[dim]{len(images)} imagen(es) encontrada(s).[/dim]\n")
@@ -214,8 +214,8 @@ def image_converter_menu() -> None:
             result = _convert_image(Image, src, target_ext, output_dir)
             if result["multiframe"]:
                 console.print(
-                    f"  [yellow]{escape(os.path.basename(src))} tiene {result['multiframe']} frames/paginas; "
-                    "solo se convertira el primero.[/yellow]"
+                    f"  [yellow]{escape(os.path.basename(src))} tiene {result['multiframe']} frames/páginas; "
+                    "solo se convertirá el primero.[/yellow]"
                 )
             if result["ok"]:
                 converted += 1
@@ -224,7 +224,7 @@ def image_converter_menu() -> None:
                 failed += 1
             progress.advance(task)
 
-    console.print(f"\n[bold green]Conversion completada![/bold green]")
+    console.print(f"\n[bold green]¡Conversión completada![/bold green]")
     console.print(f"  Convertidos: [bold]{converted}[/bold]")
     if failed:
         console.print(f"  Fallidos: [red]{failed}[/red]")

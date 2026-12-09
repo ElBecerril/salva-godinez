@@ -26,7 +26,7 @@ class PanelUsbVirus(ToolPanel):
     DESCRIPCION = (
         "Busca en tu USB los archivos que usan los virus para copiarse solos "
         "(autorun.inf, programas con nombres sospechosos, accesos directos "
-        "que en realidad abren un programa). Tu decides cuales se borran."
+        "que en realidad abren un programa). Tú decides cuáles se borran."
     )
 
     def build(self) -> None:
@@ -96,7 +96,7 @@ class PanelUsbVirus(ToolPanel):
             self._btn_borrar.configure(state="disabled")
             self._btn_restaurar.configure(state="disabled")
             self._estado.alerta(
-                "No se detecto ninguna USB conectada. Conecta una y dale a "
+                "No se detectó ninguna USB conectada. Conecta una y dale a "
                 "Actualizar lista."
             )
             return
@@ -152,7 +152,7 @@ class PanelUsbVirus(ToolPanel):
         self._vars_alto.clear()
 
         if not self._threats:
-            self._estado.exito(f"No se encontro ninguna amenaza en {drive}.")
+            self._estado.exito(f"No se encontró ninguna amenaza en {drive}.")
             return
 
         altos = [t for t in self._threats if t.get("riesgo") == "Alto"]
@@ -197,7 +197,7 @@ class PanelUsbVirus(ToolPanel):
         if medios:
             ttk.Label(
                 interior,
-                text="Riesgo medio - revisalos tu mismo, no se borran automaticamente:",
+                text="Riesgo medio - revísalos tú mismo, no se borran automáticamente:",
                 style="Section.TLabel",
             ).pack(anchor="w", pady=(14, 2))
             for t in medios:
@@ -222,17 +222,17 @@ class PanelUsbVirus(ToolPanel):
 
         seleccionadas = [self._altos[i] for i, v in self._vars_alto.items() if v.get()]
         if not seleccionadas:
-            self._estado.info("No marcaste ninguna amenaza, asi que no borre nada.")
+            self._estado.info("No marcaste ninguna amenaza, así que no borré nada.")
             return
 
         lista = "\n".join(f"  - {os.path.basename(t['archivo'])}" for t in seleccionadas)
         if not self.confirmar_destructivo(
             "Eliminar archivos de la USB",
             f"Vas a borrar {len(seleccionadas)} archivo(s) de la USB de forma "
-            f"permanente:\n\n{lista}\n\nEsto NO se puede deshacer. Seguro que "
+            f"permanente:\n\n{lista}\n\nEsto NO se puede deshacer. ¿Seguro que "
             "quieres eliminarlos?",
         ):
-            self._estado.info("No se borro nada.")
+            self._estado.info("No se borró nada.")
             return
 
         drive = self._var_drive.get()
@@ -259,8 +259,8 @@ class PanelUsbVirus(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "Algo fallo al borrar. Puede que la USB se haya desconectado "
-                "a la mitad. Vuelve a escanear para ver que quedo."
+                "Algo falló al borrar. Puede que la USB se haya desconectado "
+                "a la mitad. Vuelve a escanear para ver qué quedó."
             )
             return
 
@@ -303,7 +303,7 @@ class PanelUsbVirus(ToolPanel):
             self._btn_escanear.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("No se pudo completar la restauracion. Intenta de nuevo.")
+            self._estado.alerta("No se pudo completar la restauración. Intenta de nuevo.")
             return
 
         if resultado.get("ok"):
@@ -315,14 +315,14 @@ class PanelUsbVirus(ToolPanel):
                 )
             else:
                 self._estado.info(
-                    "No habia carpetas ocultas por virus en esta USB, asi que no "
+                    "No había carpetas ocultas por virus en esta USB, así que no "
                     "hubo nada que restaurar."
                 )
         elif resultado.get("fs_damaged"):
             self._estado.alerta(
-                "Esta USB parece tener el sistema de archivos DANADO, no un "
+                "Esta USB parece tener el sistema de archivos DAÑADO, no un "
                 "virus. NO la formatees ni la repares: los archivos normalmente "
-                "se pueden recuperar con una herramienta de recuperacion, pero "
+                "se pueden recuperar con una herramienta de recuperación, pero "
                 "formatear o reparar baja las posibilidades."
             )
         elif "error" in resultado:

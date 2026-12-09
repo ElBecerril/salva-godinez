@@ -84,7 +84,7 @@ def show_results(results: list[dict], title: str = "Resultados") -> None:
     table.add_column("#", style="bold cyan", width=4, justify="right")
     table.add_column("Nombre", style="bold white", max_width=40)
     table.add_column("Ruta", style="dim", max_width=60)
-    table.add_column("Tamano", justify="right", style="green")
+    table.add_column("Tamaño", justify="right", style="green")
     table.add_column("Fecha", style="yellow")
     table.add_column("Origen", style="magenta")
 
@@ -112,16 +112,16 @@ def offer_restore(results: list[dict]) -> None:
         return
 
     console.print(
-        "[bold cyan]Puedes copiar un archivo encontrado a otra ubicacion.[/bold cyan]"
+        "[bold cyan]Puedes copiar un archivo encontrado a otra ubicación.[/bold cyan]"
     )
     choice = Prompt.ask(
-        "Numero del archivo a copiar (0 para omitir)", default="0"
+        "Número del archivo a copiar (0 para omitir)", default="0"
     )
 
     try:
         idx = int(choice)
     except ValueError:
-        console.print(f"[red]Entrada invalida:[/red] {escape(str(choice))}")
+        console.print(f"[red]Entrada inválida:[/red] {escape(str(choice))}")
         return
 
     if idx == 0:
@@ -129,7 +129,7 @@ def offer_restore(results: list[dict]) -> None:
 
     if idx < 1 or idx > len(results):
         console.print(
-            f"[red]Numero fuera de rango.[/red] Escribe un numero entre 1 y "
+            f"[red]Número fuera de rango.[/red] Escribe un número entre 1 y "
             f"{len(results)} (o 0 para omitir)."
         )
         return
@@ -140,12 +140,12 @@ def offer_restore(results: list[dict]) -> None:
     if not resolved["ok"]:
         if resolved["error"] == "missing_fields":
             console.print(
-                "[red]El resultado seleccionado no tiene ruta o nombre validos.[/red]"
+                "[red]El resultado seleccionado no tiene ruta o nombre válidos.[/red]"
             )
         else:  # "file_gone"
             console.print(
                 f"[red]Ya no se puede recuperar este archivo.[/red] "
-                f"Puede que se haya vaciado la papelera o que ya no este en: "
+                f"Puede que se haya vaciado la papelera o que ya no esté en: "
                 f"{escape(str(resolved['ruta_mostrada']))}"
             )
         return

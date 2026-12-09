@@ -3,7 +3,7 @@
 Abre la App real, llena los campos y pulsa los botones de Sueldo neto,
 Retenciones, Prestaciones y Contrasenas. Compara lo que la pantalla MUESTRA
 contra lo que calcula tools/ (la fuente de verdad) y prueba entradas invalidas
-o raras. Un panel de calculo que muestra '$nan' con 'Calculo listo' o que se
+o raras. Un panel de calculo que muestra '$nan' con 'Cálculo listo' o que se
 queda mudo por una excepcion en el callback de tkinter es peor que uno que no
 existe: el usuario confia en el numero.
 
@@ -111,7 +111,7 @@ for malo in ("", "abc", "0", "-100", "12k"):
     p._var_bruto.set("15000"); pulsar(p, "Calcular")
     p._var_bruto.set(malo); pulsar(p, "Calcular")
     check(f"sueldo invalido {malo!r}: alerta y limpia el resultado anterior",
-          "numero" in estado(p).lower() and not filas(p) and p._neto_label.cget("text") == "",
+          "número" in estado(p).lower() and not filas(p) and p._neto_label.cget("text") == "",
           (estado(p), len(filas(p))))
 for raro in ("nan", "inf", "-inf", "1e999"):
     n = len(errores_tk)
@@ -131,11 +131,11 @@ for monto in ("10000", "1,234.56", "25000", "100000"):
     p._var_calculo.set("resico"); pulsar(p, "Calcular")
     e = rc.calculate_resico(v)
     check(f"resico {monto}: neto == tools",
-          "error" in e or p._total_label.cget("text") == f"Neto despues de ISR: {fmt(e['neto'])}",
+          "error" in e or p._total_label.cget("text") == f"Neto después de ISR: {fmt(e['neto'])}",
           p._total_label.cget("text"))
 for malo in ("", "x", "0", "-5"):
     p._var_monto.set(malo); pulsar(p, "Calcular")
-    check(f"retenciones invalido {malo!r}", "numero" in estado(p).lower() and not filas(p), estado(p))
+    check(f"retenciones invalido {malo!r}", "número" in estado(p).lower() and not filas(p), estado(p))
 for raro in ("nan", "inf", "-inf", "1e308"):
     for modo in ("honorarios", "resico"):
         n = len(errores_tk)
@@ -172,9 +172,9 @@ for sal, anos, dias in [("", "3", "100"), ("abc", "3", "100"), ("0", "3", "100")
     p._var_salario.set(sal); p._var_anos.set(anos); p._var_dias.set(dias)
     pulsar(p, "Calcular")
     check(f"prestaciones invalida sal={sal!r} anos={anos!r} dias={dias!r}",
-          estado(p) != "Calculo listo." and not filas(p), (estado(p), len(filas(p))))
+          estado(p) != "Cálculo listo." and not filas(p), (estado(p), len(filas(p))))
 p._var_salario.set("500"); p._var_anos.set("3,5"); p._var_dias.set("100"); pulsar(p, "Calcular")
-check("prestaciones acepta anos con coma decimal '3,5'", estado(p) == "Calculo listo.", estado(p))
+check("prestaciones acepta anos con coma decimal '3,5'", estado(p) == "Cálculo listo.", estado(p))
 for sal, anos, dias in [("nan", "3", "100"), ("500", "nan", "100"), ("inf", "3", "100"),
                         ("500", "inf", "100"), ("500", "3", "999999999")]:
     n = len(errores_tk)
@@ -197,7 +197,7 @@ for lon, simb, esperado_len in (("16", True, 16), ("8", False, 8), ("128", True,
 for malo in ("", "abc", "12.5"):
     p._var_longitud.set(malo); p._var_password.set("previa"); pulsar(p, "Generar")
     check(f"contrasena longitud invalida {malo!r}: sin clave y con aviso",
-          p._var_password.get() == "" and "numero" in estado(p).lower(),
+          p._var_password.get() == "" and "número" in estado(p).lower(),
           (p._var_password.get(), estado(p)))
 p._var_longitud.set("16")
 claves = set()

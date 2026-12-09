@@ -22,7 +22,7 @@ from tools.usb_health import (
 class PanelUsbEstado(ToolPanel):
     TITULO = "Revisar estado de la USB"
     DESCRIPCION = (
-        "Muestra el tamano, espacio libre y salud de tu USB. Tambien puedes "
+        "Muestra el tamaño, espacio libre y salud de tu USB. También puedes "
         "medir su velocidad y revisar si tiene errores. Nada de esto borra "
         "archivos."
     )
@@ -67,7 +67,7 @@ class PanelUsbEstado(ToolPanel):
         self._btn_diag.pack(side="left")
 
         self._btn_chkdsk = ttk.Button(
-            acciones, text="Revisar errores de la USB (mas lento)",
+            acciones, text="Revisar errores de la USB (más lento)",
             command=self._chkdsk, state="disabled",
         )
         self._btn_chkdsk.pack(side="left", padx=(10, 0))
@@ -95,7 +95,7 @@ class PanelUsbEstado(ToolPanel):
             self._btn_diag.configure(state="disabled")
             self._btn_chkdsk.configure(state="disabled")
             self._estado.alerta(
-                "No se detecto ninguna USB conectada. Conecta una y dale a "
+                "No se detectó ninguna USB conectada. Conecta una y dale a "
                 "Actualizar lista."
             )
             return
@@ -123,7 +123,7 @@ class PanelUsbEstado(ToolPanel):
         self._btn_chkdsk.configure(state="disabled")
         self._btn_detectar.configure(state="disabled")
         self._combo.configure(state="disabled")
-        self._estado.info(f"Obteniendo informacion de {drive}...")
+        self._estado.info(f"Obteniendo información de {drive}...")
 
         def trabajo():
             return _get_usb_info(drive)
@@ -137,7 +137,7 @@ class PanelUsbEstado(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "No se pudo obtener informacion de la unidad. Puede que se "
+                "No se pudo obtener información de la unidad. Puede que se "
                 "haya desconectado. Intenta de nuevo."
             )
             return
@@ -145,7 +145,7 @@ class PanelUsbEstado(ToolPanel):
         self._info = resultado
         self._btn_diag.configure(state="normal" if self._drives else "disabled")
         self._btn_chkdsk.configure(state="normal" if self._drives else "disabled")
-        self._estado.info(f"Informacion de {drive}:")
+        self._estado.info(f"Información de {drive}:")
         self._pintar_info(drive, resultado)
 
     def _pintar_info(self, drive: str, info: dict) -> None:
@@ -159,7 +159,7 @@ class PanelUsbEstado(ToolPanel):
             ("Unidad", drive),
             ("Etiqueta", info.get("label", "?")),
             ("Sistema de archivos", info.get("filesystem", "?")),
-            ("Tamano total", format_size(info.get("size", 0))),
+            ("Tamaño total", format_size(info.get("size", 0))),
             ("Espacio libre", format_size(info.get("free", 0))),
             ("Estado de salud", info.get("health", "?")),
         ]
@@ -238,7 +238,7 @@ class PanelUsbEstado(ToolPanel):
             ).pack(anchor="w")
 
         ttk.Label(
-            self._resultados_diag, text="Autenticidad (prueba rapida, no concluyente)",
+            self._resultados_diag, text="Autenticidad (prueba rápida, no concluyente)",
             style="Section.TLabel",
         ).pack(anchor="w", pady=(10, 0))
         ttk.Label(
@@ -277,7 +277,7 @@ class PanelUsbEstado(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "No se pudo completar la revision. Puede que la USB se haya "
+                "No se pudo completar la revisión. Puede que la USB se haya "
                 "desconectado a medio proceso."
             )
             return

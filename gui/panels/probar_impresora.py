@@ -22,7 +22,7 @@ class PanelProbarImpresora(ToolPanel):
     TITULO = "Probar si la impresora responde"
     DESCRIPCION = (
         "Escribe la IP o el nombre de red de la impresora para ver si tu "
-        "computadora la puede alcanzar. Util cuando dice 'sin conexion' o "
+        "computadora la puede alcanzar. Útil cuando dice 'sin conexión' o "
         "no imprime."
     )
 
@@ -40,7 +40,7 @@ class PanelProbarImpresora(ToolPanel):
         self._campo.bind("<Return>", lambda _e: self._probar())
 
         self._btn_probar = ttk.Button(
-            entrada, text="Probar conexion", style="Accent.TButton",
+            entrada, text="Probar conexión", style="Accent.TButton",
             command=self._probar,
         )
         self._btn_probar.pack(side="left")
@@ -74,7 +74,7 @@ class PanelProbarImpresora(ToolPanel):
             tabla_frame, columns=("metrica", "valor"), show="headings",
             height=6,
         )
-        self._tabla.heading("metrica", text="Metrica")
+        self._tabla.heading("metrica", text="Métrica")
         self._tabla.heading("valor", text="Valor")
         self._tabla.column("metrica", width=180, anchor="w", stretch=False)
         self._tabla.column("valor", width=200, anchor="w", stretch=True)
@@ -92,10 +92,10 @@ class PanelProbarImpresora(ToolPanel):
             self._estado.alerta("Escribe la IP o el nombre de la impresora.")
             return
         if host.startswith("-") or host.startswith("/"):
-            self._estado.alerta("Ese nombre no es valido.")
+            self._estado.alerta("Ese nombre no es válido.")
             return
         if not _HOST_VALIDO.match(host):
-            self._estado.alerta("Ese nombre o IP no es valido.")
+            self._estado.alerta("Ese nombre o IP no es válido.")
             return
 
         for fila in self._tabla.get_children():
@@ -120,7 +120,7 @@ class PanelProbarImpresora(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "No se pudo hacer la prueba de conexion. Intenta de nuevo."
+                "No se pudo hacer la prueba de conexión. Intenta de nuevo."
             )
             return
 
@@ -128,11 +128,11 @@ class PanelProbarImpresora(ToolPanel):
         self._pintar_ping(info)
 
         if info["ok"]:
-            self._estado.exito(f"La impresora respondio en {self._host_probado}.")
+            self._estado.exito(f"La impresora respondió en {self._host_probado}.")
         else:
             self._estado.alerta(
                 f"No hubo respuesta de {self._host_probado}. Revisa que "
-                "este encendida y conectada a la red."
+                "esté encendida y conectada a la red."
             )
 
         self._btn_puertos.configure(state="normal")
@@ -142,8 +142,8 @@ class PanelProbarImpresora(ToolPanel):
             ("Enviados", str(info["sent"])),
             ("Recibidos", str(info["received"])),
             ("Perdidos", str(info["lost"])),
-            ("Minimo (ms)", str(info["min_ms"])),
-            ("Maximo (ms)", str(info["max_ms"])),
+            ("Mínimo (ms)", str(info["min_ms"])),
+            ("Máximo (ms)", str(info["max_ms"])),
             ("Promedio (ms)", str(info["avg_ms"])),
         ]
         for metrica, valor in filas:

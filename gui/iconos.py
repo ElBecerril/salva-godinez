@@ -41,7 +41,7 @@ NOMBRE_CORTO = {
     "USB, WiFi y Red": "USB, WiFi y red",
     "Limpieza y mantenimiento": "Limpieza",
     "PDF": "PDF",
-    "Calculadoras y herramientas": "Calculadoras y mas",
+    "Calculadoras y herramientas": "Calculadoras y más",
 }
 
 

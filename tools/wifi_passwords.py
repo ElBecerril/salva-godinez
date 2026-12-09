@@ -120,7 +120,7 @@ def show_wifi_passwords() -> None:
         return
 
     reveal = Prompt.ask(
-        "[bold]Mostrar contrasenas en texto plano?[/bold]",
+        "[bold]¿Mostrar contraseñas en texto plano?[/bold]",
         choices=["s", "n"], default="n",
     )
     show_plain = reveal == "s"
@@ -128,13 +128,13 @@ def show_wifi_passwords() -> None:
     table = Table(title=f"Redes WiFi guardadas ({len(networks)})")
     table.add_column("#", style="bold cyan", width=4, justify="right")
     table.add_column("Red", style="bold white", max_width=30)
-    table.add_column("Contrasena", style="green", max_width=30)
+    table.add_column("Contraseña", style="green", max_width=30)
     table.add_column("Seguridad", style="yellow", max_width=20)
 
     for i, net in enumerate(networks, 1):
         pwd = net["contrasena"]
         if not pwd:
-            display = "[dim]Sin contrasena[/dim]"
+            display = "[dim]Sin contraseña[/dim]"
         elif show_plain:
             display = escape(pwd)
         else:

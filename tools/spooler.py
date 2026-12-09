@@ -180,20 +180,20 @@ def reset_spooler() -> None:
 
     if pending:
         console.print(
-            f"\n[bold red]La cola de impresion tiene {pending} archivo(s) pendiente(s).[/bold red]"
+            f"\n[bold red]La cola de impresión tiene {pending} archivo(s) pendiente(s).[/bold red]"
         )
         console.print(
             "[red]Limpiarla cancela las impresiones en espera de TODOS los usuarios de "
             "esta PC y no se puede deshacer.[/red]"
         )
         if not Confirm.ask(
-            "[bold red]Continuar y limpiar la cola de impresion?[/bold red]",
+            "[bold red]¿Continuar y limpiar la cola de impresión?[/bold red]",
             default=False,
         ):
-            console.print("[dim]Operacion cancelada. No se toco la cola.[/dim]")
+            console.print("[dim]Operación cancelada. No se tocó la cola.[/dim]")
             return
 
-    console.print("[bold yellow]Deteniendo servicio de impresion...[/bold yellow]")
+    console.print("[bold yellow]Deteniendo servicio de impresión...[/bold yellow]")
     stop_result = _stop_spooler_service()
     if not stop_result["ok"]:
         console.print(f"[red]Error al detener spooler: {escape(stop_result['error'])}[/red]")
@@ -206,7 +206,7 @@ def reset_spooler() -> None:
     removed = clear_result["removed"]
     failed_removals = clear_result["failed"]
 
-    console.print("[bold yellow]Reiniciando servicio de impresion...[/bold yellow]")
+    console.print("[bold yellow]Reiniciando servicio de impresión...[/bold yellow]")
     start_result = _start_spooler_service()
     if not start_result["ok"] and "error" in start_result:
         console.print(f"[red]Error al reiniciar spooler: {escape(start_result['error'])}[/red]")
@@ -225,7 +225,7 @@ def reset_spooler() -> None:
         console.print(f"[yellow]No se pudo verificar el estado del servicio: {escape(running_result['error'])}[/yellow]")
 
     if not running:
-        console.print("[bold red]El servicio de impresion no quedo corriendo.[/bold red]")
+        console.print("[bold red]El servicio de impresión no quedó corriendo.[/bold red]")
         console.print("[dim]Intenta reiniciar el servicio 'Print Spooler' manualmente (services.msc).[/dim]")
         if removed:
             console.print(f"[yellow]Se eliminaron {removed} archivo(s) de la cola antes de la falla.[/yellow]")
@@ -245,4 +245,4 @@ def reset_spooler() -> None:
     elif removed:
         console.print(f"[bold green]Cola limpiada: {removed} archivo(s) eliminado(s). Spooler reiniciado correctamente.[/bold green]")
     else:
-        console.print("[green]Spooler reiniciado correctamente. La cola ya estaba vacia.[/green]")
+        console.print("[green]Spooler reiniciado correctamente. La cola ya estaba vacía.[/green]")

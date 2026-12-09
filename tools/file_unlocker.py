@@ -200,11 +200,11 @@ def file_unlocker_menu() -> None:
             # El fallback de PowerShell no ve archivos de datos abiertos
             # (solo EXE/DLL cargados), asi que una lista vacia aca NO es
             # prueba de que el archivo este libre.
-            console.print("\n[bold yellow]No se pudo determinar que proceso bloquea el archivo.[/bold yellow]")
+            console.print("\n[bold yellow]No se pudo determinar qué proceso bloquea el archivo.[/bold yellow]")
             console.print(
-                "[dim]El metodo de deteccion disponible no alcanza a ver archivos de datos "
+                "[dim]El método de detección disponible no alcanza a ver archivos de datos "
                 "abiertos (ej. documentos en Word/Excel). El archivo puede seguir bloqueado "
-                "aunque no se haya detectado ningun proceso.[/dim]"
+                "aunque no se haya detectado ningún proceso.[/dim]"
             )
         return
 
@@ -219,7 +219,7 @@ def file_unlocker_menu() -> None:
     console.print(table)
 
     confirm = Prompt.ask(
-        "\n[bold]Cerrar proceso(s)?[/bold]",
+        "\n[bold]¿Cerrar proceso(s)?[/bold]",
         choices=["s", "n"], default="n",
     )
     if confirm != "s":

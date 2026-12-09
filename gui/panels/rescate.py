@@ -49,7 +49,7 @@ class PanelRescate(ToolPanel):
         "Escribe el nombre (o parte del nombre) de un archivo de Word o "
         "Excel que hayas perdido. Se busca en la papelera de reciclaje, en "
         "los archivos temporales, en lo reciente de Windows, en el disco "
-        "completo y en las copias de seguridad automaticas de Windows."
+        "completo y en las copias de seguridad automáticas de Windows."
     )
 
     def build(self) -> None:
@@ -109,8 +109,8 @@ class PanelRescate(ToolPanel):
             tabla_frame, columns=columnas, show="headings", height=8,
         )
         self._tabla.heading("nombre", text="Nombre")
-        self._tabla.heading("donde", text="Donde estaba")
-        self._tabla.heading("tamano", text="Tamano")
+        self._tabla.heading("donde", text="Dónde estaba")
+        self._tabla.heading("tamano", text="Tamaño")
         self._tabla.heading("fecha", text="Fecha")
         self._tabla.heading("origen", text="Origen")
         # Los anchos suman ~700 para que quepan sin scroll horizontal en la
@@ -215,11 +215,11 @@ class PanelRescate(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "No se pudo completar la busqueda. Intenta de nuevo."
+                "No se pudo completar la búsqueda. Intenta de nuevo."
             )
             self.error(
-                "Error de busqueda",
-                "Algo salio mal mientras se buscaba el archivo. Intenta de nuevo.",
+                "Error de búsqueda",
+                "Algo salió mal mientras se buscaba el archivo. Intenta de nuevo.",
             )
             return
 
@@ -238,14 +238,14 @@ class PanelRescate(ToolPanel):
 
         if not resultados:
             self._estado.alerta(
-                "No se encontro ningun archivo con ese nombre." + cola
+                "No se encontró ningún archivo con ese nombre." + cola
             )
             return
 
         if len(resultados) > TOPE_FILAS:
             cola = (
                 f" Se muestran los primeros {TOPE_FILAS} de {len(resultados)} "
-                "resultados; afina la busqueda con un nombre mas especifico "
+                "resultados; afina la búsqueda con un nombre más específico "
                 "para ver el resto."
             ) + cola
 
@@ -273,21 +273,21 @@ class PanelRescate(ToolPanel):
             if resuelto["error"] == "file_gone":
                 self.error(
                     "Ya no se puede recuperar",
-                    "Este archivo ya no esta disponible para copiar. "
+                    "Este archivo ya no está disponible para copiar. "
                     "Puede que se haya vaciado la papelera o que se haya "
-                    f"borrado de forma definitiva. Ubicacion original: "
+                    f"borrado de forma definitiva. Ubicación original: "
                     f"{resuelto.get('ruta_mostrada', '?')}",
                 )
             else:
                 self.error(
                     "Ya no se puede recuperar",
-                    "Este resultado no tiene la informacion necesaria para "
+                    "Este resultado no tiene la información necesaria para "
                     "recuperarlo.",
                 )
             return
 
         carpeta_destino = filedialog.askdirectory(
-            parent=self, title="Elige donde guardar el archivo recuperado",
+            parent=self, title="Elige dónde guardar el archivo recuperado",
         )
         if not carpeta_destino:
             return
@@ -313,7 +313,7 @@ class PanelRescate(ToolPanel):
                 self._estado.exito(f"Archivo recuperado en: {resultado['dest']}")
                 self.aviso(
                     "Archivo recuperado",
-                    f"El archivo quedo guardado en:\n\n{resultado['dest']}",
+                    f"El archivo quedó guardado en:\n\n{resultado['dest']}",
                 )
             else:
                 self._estado.alerta("No se pudo copiar el archivo.")
@@ -321,7 +321,7 @@ class PanelRescate(ToolPanel):
                     "No se pudo copiar el archivo",
                     "No se pudo guardar el archivo en la carpeta elegida. "
                     "Revisa que haya espacio disponible y que tengas permiso "
-                    "para escribir ahi.",
+                    "para escribir ahí.",
                 )
 
         self.run_async(_trabajo, _on_copiado, destructivo=True)
@@ -337,11 +337,11 @@ class PanelRescate(ToolPanel):
 # texto: esta pantalla NO sabe (ni debe saber) en que orden corren.
 _ETIQUETAS_INICIO = {
     ETAPA_PAPELERA: "Buscando en la papelera de reciclaje...",
-    ETAPA_TEMPORALES: "Buscando en los archivos temporales y de autorecuperacion...",
+    ETAPA_TEMPORALES: "Buscando en los archivos temporales y de autorrecuperación...",
     ETAPA_RECIENTES: "Buscando en los archivos recientes de Windows...",
     ETAPA_DISCO: "Escaneando el disco completo, esto puede tardar...",
     ETAPA_SHADOW: (
-        "Buscando en las copias de seguridad automaticas de Windows, "
+        "Buscando en las copias de seguridad automáticas de Windows, "
         "esto puede tardar varios minutos..."
     ),
 }
@@ -387,7 +387,7 @@ def _buscar_en_todos_lados(nombre: str, progreso) -> list[dict]:
             progreso(
                 "aviso",
                 f"No se pudo revisar la(s) unidad(es) {unidades} (Windows no "
-                "dejo leerlas). Si tu archivo estaba ahi, revisa que esten "
+                "dejó leerlas). Si tu archivo estaba ahí, revisa que estén "
                 "desbloqueadas y abre SalvaGodinez como administrador.",
             )
 

@@ -403,7 +403,7 @@ def download_update(
                 }
 
             # La firma es AUTENTICA pero podria ser la de OTRO release: sin
-            # atarla a la version esperada, quien tome la cuenta de GitHub
+            # atarla a la versión esperada, quien tome la cuenta de GitHub
             # puede republicar el .exe viejo bajo un tag nuevo y su .minisig
             # legitimo pasa igual (downgrade/congelamiento). El trusted
             # comment SI esta firmado, asi que comparar contra el es seguro.
@@ -493,19 +493,19 @@ def _check_for_updates(current_version: str) -> None:
 
     console.print(
         Panel(
-            f"[bold]Nueva version disponible:[/bold] {escape(remote_tag)}\n"
-            f"[dim]Tu version actual: v{current_version}[/dim]",
-            title="[bold yellow]Actualizacion disponible[/bold yellow]",
+            f"[bold]Nueva versión disponible:[/bold] {escape(remote_tag)}\n"
+            f"[dim]Tu versión actual: v{current_version}[/dim]",
+            title="[bold yellow]Actualización disponible[/bold yellow]",
             border_style="yellow",
         )
     )
 
-    if not Confirm.ask("[yellow]Deseas descargar la nueva version?[/yellow]", default=False):
+    if not Confirm.ask("[yellow]¿Deseas descargar la nueva versión?[/yellow]", default=False):
         return
 
     exe_asset = get_exe_asset(data)
     if not exe_asset:
-        console.print("[red]No se encontro archivo .exe en el Release.[/red]")
+        console.print("[red]No se encontró archivo .exe en el Release.[/red]")
         return
 
     # Extraer hash SHA-256 del body del Release (si el autor lo incluyo)
@@ -546,49 +546,49 @@ def _check_for_updates(current_version: str) -> None:
             console.print("[green]SHA-256 verificado correctamente.[/green]")
         console.print(f"[bold green]Guardado en:[/bold green] {escape(result['dest'])}")
         for old, err in result.get("old_errors", []):
-            console.print(f"[yellow]No se pudo eliminar version anterior {escape(old)}: {escape(str(err))}[/yellow]")
+            console.print(f"[yellow]No se pudo eliminar versión anterior {escape(old)}: {escape(str(err))}[/yellow]")
         return
 
     reason = result.get("reason")
     if reason == "too_large_header":
         console.print(
-            f"[bold red]La descarga excede el tamano maximo permitido "
+            f"[bold red]La descarga excede el tamaño máximo permitido "
             f"({result['max_size'] // (1024 * 1024)} MB segun Content-Length). "
             "Se aborta por seguridad. El Escritorio no fue modificado.[/bold red]"
         )
     elif reason == "too_large_stream":
         console.print(
-            f"[bold red]La descarga supero el tamano maximo permitido "
+            f"[bold red]La descarga superó el tamaño máximo permitido "
             f"({result['max_size'] // (1024 * 1024)} MB). "
             "Se aborta por seguridad. El Escritorio no fue modificado.[/bold red]"
         )
     elif reason == "hash_mismatch":
         console.print(
-            f"[bold red]Verificacion SHA-256 fallida![/bold red]\n"
+            f"[bold red]¡Verificación SHA-256 fallida![/bold red]\n"
             f"[red]Esperado: {result['expected_sha256']}[/red]\n"
             f"[red]Obtenido: {result['actual_hash']}[/red]\n"
-            f"[red]La descarga se descarto por seguridad. El Escritorio no fue modificado.[/red]"
+            f"[red]La descarga se descartó por seguridad. El Escritorio no fue modificado.[/red]"
         )
     elif reason == "no_reference_hash":
         console.print(
             "[bold red]El Release no incluye un hash SHA-256 de referencia para "
             "verificar la descarga.[/bold red]\n"
-            "[red]Por seguridad no se instala una actualizacion que no se puede "
+            "[red]Por seguridad no se instala una actualización que no se puede "
             "verificar; el Escritorio no fue modificado.[/red]\n"
-            "[dim]Descarga la version nueva manualmente desde el Release oficial en "
+            "[dim]Descarga la versión nueva manualmente desde el Release oficial en "
             "GitHub si lo necesitas.[/dim]"
         )
     elif reason in ("no_signature", "signature_download_failed"):
         console.print(
-            "[bold red]Esta actualizacion no trae la firma digital del autor.[/bold red]\n"
+            "[bold red]Esta actualización no trae la firma digital del autor.[/bold red]\n"
             "[red]Por seguridad no se instala; el Escritorio no fue modificado.[/red]\n"
-            "[dim]Descarga la version nueva manualmente desde el Release oficial en "
+            "[dim]Descarga la versión nueva manualmente desde el Release oficial en "
             "GitHub si lo necesitas.[/dim]"
         )
     elif reason == "bad_signature":
         console.print(
-            "[bold red]La firma digital de la actualizacion NO es valida.[/bold red]\n"
-            "[red]El archivo pudo haber sido alterado. No se instalo nada y el "
+            "[bold red]La firma digital de la actualización NO es válida.[/bold red]\n"
+            "[red]El archivo pudo haber sido alterado. No se instaló nada y el "
             "Escritorio no fue modificado.[/red]\n"
             f"[dim]Detalle: {escape(str(result.get('sig_error', '')))} "
             f"{escape(str(result.get('sig_detail', '')))}[/dim]"
@@ -596,11 +596,11 @@ def _check_for_updates(current_version: str) -> None:
     elif reason == "version_mismatch":
         console.print(
             "[bold red]La firma digital es del autor, pero corresponde a otra "
-            "version.[/bold red]\n"
-            "[red]Por seguridad no se instala (podria ser un intento de forzar una "
-            "version vieja). El Escritorio no fue modificado.[/red]\n"
-            f"[dim]Version firmada: {escape(str(result.get('signed_version', '')))} | "
-            f"version esperada: {escape(str(result.get('expected_version', '')))}[/dim]"
+            "versión.[/bold red]\n"
+            "[red]Por seguridad no se instala (podría ser un intento de forzar una "
+            "versión vieja). El Escritorio no fue modificado.[/red]\n"
+            f"[dim]Versión firmada: {escape(str(result.get('signed_version', '')))} | "
+            f"versión esperada: {escape(str(result.get('expected_version', '')))}[/dim]"
         )
     elif reason == "exception":
-        console.print(f"[bold red]Error al descargar la actualizacion: {escape(str(result['error']))}[/bold red]")
+        console.print(f"[bold red]Error al descargar la actualización: {escape(str(result['error']))}[/bold red]")

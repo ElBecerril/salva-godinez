@@ -99,11 +99,11 @@ def _identify_ghosts(printers: list[dict]) -> list[dict]:
             p["_auto_candidate"] = True
             ghosts.append(p)
         elif _GHOST_BARE_SUFFIX_PATTERN.search(name):
-            p["_ghost_reason"] = "Sufijo numerico entre parentesis (posible duplicado, revisar)"
+            p["_ghost_reason"] = "Sufijo numérico entre paréntesis (posible duplicado, revisar)"
             p["_auto_candidate"] = False
             ghosts.append(p)
         elif _GHOST_REDIRECTED_PATTERN.search(name):
-            p["_ghost_reason"] = "Impresora redirigida (sesion RDP/Terminal Services)"
+            p["_ghost_reason"] = "Impresora redirigida (sesión RDP/Terminal Services)"
             p["_auto_candidate"] = True
             ghosts.append(p)
     return ghosts
@@ -177,10 +177,10 @@ def ghost_printers_menu() -> None:
 
     if review_only:
         console.print(
-            "\n[bold yellow]Las siguientes impresoras coinciden con un patron "
-            "ambiguo (sufijo numerico) y NO se ofrecen para borrado en bloque. "
+            "\n[bold yellow]Las siguientes impresoras coinciden con un patrón "
+            "ambiguo (sufijo numérico) y NO se ofrecen para borrado en bloque. "
             "Si quieres eliminarlas, hazlo manualmente desde el Panel de "
-            "Control / Configuracion de impresoras:[/bold yellow]"
+            "Control / Configuración de impresoras:[/bold yellow]"
         )
         for g in review_only:
             console.print(f"  [yellow]-[/yellow] {escape(g.get('Name', ''))}")
@@ -200,12 +200,12 @@ def ghost_printers_menu() -> None:
         )
 
     selection = Prompt.ask(
-        "\n[bold]Selecciona los numeros a eliminar[/bold] "
-        "(separados por coma, ej: 1,3 - vacio para cancelar)",
+        "\n[bold]Selecciona los números a eliminar[/bold] "
+        "(separados por coma, ej: 1,3 - vacío para cancelar)",
         default="",
     ).strip()
     if not selection:
-        console.print("[dim]Operacion cancelada.[/dim]")
+        console.print("[dim]Operación cancelada.[/dim]")
         return
 
     chosen_indexes = set()
@@ -218,7 +218,7 @@ def ghost_printers_menu() -> None:
             chosen_indexes.add(idx)
 
     if not chosen_indexes:
-        console.print("[red]No se selecciono ninguna impresora valida.[/red]")
+        console.print("[red]No se seleccionó ninguna impresora válida.[/red]")
         return
 
     to_remove = [candidates[i - 1] for i in sorted(chosen_indexes)]
@@ -227,7 +227,7 @@ def ghost_printers_menu() -> None:
     for g in to_remove:
         name = g.get("Name", "")
         confirm = Prompt.ask(
-            f"[bold]Eliminar '{escape(name)}'?[/bold]",
+            f"[bold]¿Eliminar '{escape(name)}'?[/bold]",
             choices=["s", "n"], default="n",
         )
         if confirm != "s":

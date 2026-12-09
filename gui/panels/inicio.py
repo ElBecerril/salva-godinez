@@ -17,7 +17,7 @@ from gui.iconos import ICONO_CATEGORIA, NOMBRE_CORTO, chip, iconos_de
 
 # Nombres propios, sin acentos: no depender del locale de Windows (en una PC
 # en ingles strftime diria "Tuesday").
-_DIAS = ("LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO")
+_DIAS = ("LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO")
 _MESES = ("ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO",
           "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE")
 
@@ -28,11 +28,11 @@ _TARJETAS = {
     "USB, WiFi y Red": "Quitar virus, respaldar y ver claves WiFi",
     "Limpieza y mantenimiento": "Liberar espacio y ver datos del equipo",
     "PDF": "Unir, dividir, comprimir, proteger y convertir PDF",
-    "Calculadoras y herramientas": "Finiquito, sueldo neto, contrasenas e imagenes",
+    "Calculadoras y herramientas": "Finiquito, sueldo neto, contraseñas e imágenes",
 }
 
 _TIP = (
-    "La impresora \"no hace nada\"? Casi siempre es la fila trabada. "
+    "¿La impresora \"no hace nada\"? Casi siempre es la fila trabada. "
     "Usa Destrabar impresora antes de reiniciar."
 )
 
@@ -55,7 +55,7 @@ class PanelInicio(ttk.Frame):
     # ------------------------------------------------------------------
 
     def _franja(self) -> None:
-        franja = tk.Frame(self, bg=theme.BG_SIDEBAR, padx=24, pady=18)
+        franja = tk.Frame(self, bg=theme.BG_SIDEBAR, padx=24, pady=14)
         franja.pack(fill="x")
 
         taza = self._iconos.get("taza_grande")
@@ -69,8 +69,8 @@ class PanelInicio(ttk.Frame):
             font=("Segoe UI", 9, "bold"), anchor="w",
         ).pack(fill="x")
         titulo = tk.Label(
-            textos, text="Buenos dias. Que se descompuso hoy?", bg=theme.BG_SIDEBAR,
-            fg="#ffffff", font=("Segoe UI", 18, "bold"), anchor="w", justify="left",
+            textos, text="Buenos días. ¿Qué se descompuso hoy?", bg=theme.BG_SIDEBAR,
+            fg="#ffffff", font=("Segoe UI", 16, "bold"), anchor="w", justify="left",
         )
         titulo.pack(fill="x", pady=(4, 0))
         ajustar_wraplength(titulo, textos)

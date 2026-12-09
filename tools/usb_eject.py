@@ -44,7 +44,7 @@ def _drive_still_present(drive: str) -> bool | None:
 
     Antes solo miraba el tipo de unidad: en una memoria USB expulsada con
     exito la letra sigue ahi (tipo removible, sin medio), asi que SIEMPRE
-    contestaba "sigue presente" y la app decia "no la retires todavia" despues
+    contestaba "sigue presente" y la app decia "no la retires todavía" despues
     de haberla expulsado bien.
     """
     try:
@@ -191,11 +191,11 @@ def usb_eject_menu() -> None:
         drive = drives[int(choice) - 1]
 
     confirm = Prompt.ask(
-        f"[bold]Expulsar {drive} ?[/bold]",
+        f"[bold]¿Expulsar {drive}?[/bold]",
         choices=["s", "n"], default="n",
     )
     if confirm != "s":
-        console.print("[dim]Operacion cancelada.[/dim]")
+        console.print("[dim]Operación cancelada.[/dim]")
         return
 
     with console.status(f"[bold green]Expulsando {drive}..."):
@@ -205,7 +205,7 @@ def usb_eject_menu() -> None:
     ejected_drive = result["drive"]
 
     if status == "no_windows":
-        console.print("[red]La expulsion segura solo esta disponible en Windows.[/red]")
+        console.print("[red]La expulsión segura solo está disponible en Windows.[/red]")
     elif status == "open_error":
         console.print(f"[red]Error del sistema al abrir {ejected_drive}: {result['error']}[/red]")
     elif status == "access_denied":
@@ -215,7 +215,7 @@ def usb_eject_menu() -> None:
         )
     elif status == "in_use":
         console.print(
-            f"[red]No se pudo expulsar {ejected_drive}: la unidad esta en uso.[/red]\n"
+            f"[red]No se pudo expulsar {ejected_drive}: la unidad está en uso.[/red]\n"
             "[dim]Cierra los archivos o programas que la usen e intenta de nuevo.[/dim]"
         )
     elif status == "ejected":
@@ -223,13 +223,13 @@ def usb_eject_menu() -> None:
         console.print("[dim]Ya puedes retirar el dispositivo de forma segura.[/dim]")
     elif status == "unverified":
         console.print(
-            f"\n[yellow]Se expulso {ejected_drive}, pero no fue posible verificar en este "
-            "sistema si la unidad realmente se solto. Verifica manualmente (p. ej. "
+            f"\n[yellow]Se expulsó {ejected_drive}, pero no fue posible verificar en este "
+            "sistema si la unidad realmente se soltó. Verifica manualmente (p. ej. "
             "en el explorador de archivos) antes de retirar el dispositivo.[/yellow]"
         )
     else:  # still_present
         console.print(
-            f"\n[yellow]Se envio el comando de expulsion para {ejected_drive}, pero la unidad "
-            "todavia aparece en el sistema. Puede que siga en uso. No la retires "
-            "todavia; verifica manualmente.[/yellow]"
+            f"\n[yellow]Se envió el comando de expulsión para {ejected_drive}, pero la unidad "
+            "todavía aparece en el sistema. Puede que siga en uso. No la retires "
+            "todavía; verifica manualmente.[/yellow]"
         )

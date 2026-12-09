@@ -28,8 +28,8 @@ class PanelImpresorasDuplicadas(ToolPanel):
     TITULO = "Quitar impresoras duplicadas"
     DESCRIPCION = (
         "Busca impresoras 'fantasma': copias duplicadas (ej. 'HP Copia 2') "
-        "o impresoras redirigidas de una sesion remota. Nada se borra hasta "
-        "que tu lo marques y lo confirmes."
+        "o impresoras redirigidas de una sesión remota. Nada se borra hasta "
+        "que tú lo marques y lo confirmes."
     )
 
     def build(self) -> None:
@@ -50,7 +50,7 @@ class PanelImpresorasDuplicadas(ToolPanel):
         self._estado = EstadoLabel(self.body)
         self._estado.pack(anchor="w", pady=(14, 0))
         self._estado.info(
-            "Todavia no he revisado nada. Dale a 'Buscar impresoras' cuando "
+            "Todavía no he revisado nada. Dale a 'Buscar impresoras' cuando "
             "quieras."
         )
 
@@ -83,7 +83,7 @@ class PanelImpresorasDuplicadas(ToolPanel):
                     "nuevo."
                 )
             else:
-                self._estado.alerta("Algo salio mal al buscar impresoras.")
+                self._estado.alerta("Algo salió mal al buscar impresoras.")
             return
 
         printers = resultado
@@ -94,13 +94,13 @@ class PanelImpresorasDuplicadas(ToolPanel):
         ghosts = _identify_ghosts(printers)
         if not ghosts:
             self._estado.exito(
-                f"Revise {len(printers)} impresora(s) y no encontre "
+                f"Revisé {len(printers)} impresora(s) y no encontre "
                 "ninguna duplicada."
             )
             return
 
         self._estado.info(
-            f"Encontre {len(ghosts)} impresora(s) que parecen duplicadas."
+            f"Encontré {len(ghosts)} impresora(s) que parecen duplicadas."
         )
         self._pintar(ghosts)
 
@@ -124,8 +124,8 @@ class PanelImpresorasDuplicadas(ToolPanel):
             ttk.Label(
                 self._zona,
                 text=(
-                    "Estos nombres podrian ser duplicados, pero no es "
-                    "seguro: revisalos tu y borralos desde Configuracion de "
+                    "Estos nombres podrían ser duplicados, pero no es "
+                    "seguro: revísalos tú y bórralos desde Configuración de "
                     "Windows si de verdad sobran."
                 ),
                 style="Subtitle.TLabel",
@@ -187,7 +187,7 @@ class PanelImpresorasDuplicadas(ToolPanel):
 
         marcadas = [nombre for nombre, v in self._vars.items() if v.get()]
         if not marcadas:
-            self._estado.info("No marcaste nada, asi que no toque nada.")
+            self._estado.info("No marcaste nada, así que no toqué nada.")
             return
 
         if not self.confirmar_destructivo(
@@ -195,9 +195,9 @@ class PanelImpresorasDuplicadas(ToolPanel):
             f"Vas a eliminar {len(marcadas)} impresora(s):\n\n"
             + "\n".join(f"- {n}" for n in marcadas)
             + "\n\nEsto no se puede deshacer: para volver a tenerlas hay que "
-            "instalarlas de nuevo.\n\nSeguro que quieres eliminarlas?",
+            "instalarlas de nuevo.\n\n¿Seguro que quieres eliminarlas?",
         ):
-            self._estado.info("No se elimino ninguna impresora.")
+            self._estado.info("No se eliminó ninguna impresora.")
             return
 
         self._eliminando = True
@@ -222,10 +222,10 @@ class PanelImpresorasDuplicadas(ToolPanel):
             self._btn_eliminar.configure(state="normal")
 
         if not ok:
-            self._estado.alerta("Algo salio mal al eliminar las impresoras.")
+            self._estado.alerta("Algo salió mal al eliminar las impresoras.")
             self.error(
                 "No se pudo completar",
-                "Ocurrio un error inesperado al eliminar las impresoras.",
+                "Ocurrió un error inesperado al eliminar las impresoras.",
             )
             return
 

@@ -18,9 +18,9 @@ from tools._file_helpers import safe_output_path as _safe_output_path
 # los ve "iguales" a otra celda vacia aunque los archivos sean distintos.
 # Mismo aviso que usa excel_consolidator.py para load_workbook(data_only=True).
 DATA_ONLY_WARNING = (
-    "Si alguno de los dos archivos tiene formulas y nunca fue abierto/"
+    "Si alguno de los dos archivos tiene fórmulas y nunca fue abierto/"
     "recalculado en Excel antes de esto, esas celdas pueden leerse como "
-    "vacias y el resultado 'identico' puede ser enganoso."
+    "vacías y el resultado 'idéntico' puede ser engañoso."
 )
 
 
@@ -42,8 +42,8 @@ def compare_sheets(ws1, ws2) -> list[dict]:
                 cell_ref = ws1.cell(row=row, column=col).coordinate
                 diffs.append({
                     "celda": cell_ref,
-                    "v1": str(v1) if v1 is not None else "(vacio)",
-                    "v2": str(v2) if v2 is not None else "(vacio)",
+                    "v1": str(v1) if v1 is not None else "(vacío)",
+                    "v2": str(v2) if v2 is not None else "(vacío)",
                 })
     return diffs
 
@@ -85,7 +85,7 @@ def compare_files(path1: str, path2: str) -> dict:
         "sheets_only_v1": sorted(names1 - names2),
         "sheets_only_v2": sorted(names2 - names1),
         # Cuantas hojas tienen en comun: sirve para distinguir "las hojas
-        # comunes son identicas" de "no hay ninguna hoja en comun", que se
+        # comunes son identicas" de "no hay ninguna hoja en común", que se
         # veian iguales cuando no habia diferencias.
         "common_count": len(names1 & names2),
         "common_diffs": {},
@@ -150,7 +150,7 @@ def comparator_menu() -> None:
         if result.get("error"):
             console.print(
                 f"[red]No se pudo abrir uno de los archivos Excel "
-                f"(corrupto, extension incorrecta o formato invalido): {escape(str(result['error']))}[/red]"
+                f"(corrupto, extensión incorrecta o formato inválido): {escape(str(result['error']))}[/red]"
             )
         return
 
@@ -169,9 +169,9 @@ def comparator_menu() -> None:
 
         if total_diffs == 0:
             if result.get("common_count", 0) == 0:
-                console.print("\n[bold green]Los dos archivos no tienen ninguna hoja en comun.[/bold green]")
+                console.print("\n[bold green]Los dos archivos no tienen ninguna hoja en común.[/bold green]")
             else:
-                console.print("\n[bold green]Los archivos son identicos en las hojas comunes.[/bold green]")
+                console.print("\n[bold green]Los archivos son idénticos en las hojas comunes.[/bold green]")
                 console.print(f"[yellow]Aviso:[/yellow] {DATA_ONLY_WARNING}")
             return
 
@@ -187,13 +187,13 @@ def comparator_menu() -> None:
                 table.add_row(escape(diff["celda"]), escape(diff["v1"]), escape(diff["v2"]))
 
             if len(diffs) > 30:
-                table.add_row("...", f"+{len(diffs) - 30} mas", "")
+                table.add_row("...", f"+{len(diffs) - 30} más", "")
 
             console.print(table)
 
         # Ofrecer generar reporte
         gen_report = Prompt.ask(
-            "\n[bold]Generar reporte con diferencias marcadas?[/bold]",
+            "\n[bold]¿Generar reporte con diferencias marcadas?[/bold]",
             choices=["s", "n"], default="s",
         )
         if gen_report == "s":
@@ -207,7 +207,7 @@ def comparator_menu() -> None:
             if os.path.abspath(output) in (os.path.abspath(path1), os.path.abspath(path2)):
                 console.print(
                     "[red]La ruta del reporte no puede ser igual a ninguno de los "
-                    "archivos originales (se perderian formulas/datos). Elige otra ruta.[/red]"
+                    "archivos originales (se perderían fórmulas/datos). Elige otra ruta.[/red]"
                 )
                 return
             output = _safe_output_path(output)
@@ -217,7 +217,7 @@ def comparator_menu() -> None:
                 console.print(f"\n[bold green]Reporte guardado: {escape(output)}[/bold green]")
             except OSError as e:
                 console.print(
-                    f"[red]No se pudo guardar el reporte (revisa que no este abierto en "
+                    f"[red]No se pudo guardar el reporte (revisa que no esté abierto en "
                     f"Excel o bloqueado por OneDrive): {escape(str(e))}[/red]"
                 )
     finally:

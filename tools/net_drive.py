@@ -148,7 +148,7 @@ def _map_new_drive() -> None:
 
     letter = Prompt.ask("[bold]Letra de unidad[/bold] (ej: Z)").strip().upper()
     if not letter or not letter[0].isalpha():
-        console.print("[red]Letra de unidad invalida.[/red]")
+        console.print("[red]Letra de unidad inválida.[/red]")
         return
     letter = letter[0] + ":"
 
@@ -158,7 +158,7 @@ def _map_new_drive() -> None:
         return
 
     use_creds = Prompt.ask(
-        "[bold]Requiere credenciales?[/bold]",
+        "[bold]¿Requiere credenciales?[/bold]",
         choices=["s", "n"], default="n",
     )
 
@@ -172,7 +172,7 @@ def _map_new_drive() -> None:
         # La contrasena ('*') debe ir inmediatamente despues de la ruta remota,
         # antes de los switches.
         args = [letter, remote, "*", f"/user:{user}", "/persistent:yes"]
-        console.print("[dim]net use te pedira la contrasena directamente.[/dim]")
+        console.print("[dim]net use te pedirá la contraseña directamente.[/dim]")
 
     try:
         # Cuando se usa '*', net use necesita interaccion directa con la consola
@@ -227,7 +227,7 @@ def _disconnect_drive() -> None:
         choices=["s", "n"], default="s",
     )
     if confirm != "s":
-        console.print("[dim]Operacion cancelada.[/dim]")
+        console.print("[dim]Operación cancelada.[/dim]")
         return
 
     try:
@@ -255,7 +255,7 @@ def net_drive_menu() -> None:
             "  [bold]3[/bold] - Desconectar una carpeta\n"
             "  [bold]0[/bold] - Volver"
         )
-        choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+        choice = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
         if choice == "1":
             _show_mapped_drives()
@@ -266,4 +266,4 @@ def net_drive_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")

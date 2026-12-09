@@ -353,8 +353,8 @@ def _choose_downloads(file_list: list[str]) -> list[str]:
     table = Table(title="Descargas antiguas encontradas")
     table.add_column("#", style="bold cyan", width=4, justify="right")
     table.add_column("Archivo", style="bold white", max_width=50)
-    table.add_column("Tamano", justify="right", style="yellow")
-    table.add_column("Ultima vez usado", style="dim")
+    table.add_column("Tamaño", justify="right", style="yellow")
+    table.add_column("Última vez usado", style="dim")
 
     for i, filepath in enumerate(file_list, 1):
         try:
@@ -369,18 +369,18 @@ def _choose_downloads(file_list: list[str]) -> list[str]:
     console.print()
     console.print(table)
     console.print(
-        "[dim]Se mandan a la Papelera de reciclaje, asi que puedes "
+        "[dim]Se mandan a la Papelera de reciclaje, así que puedes "
         "recuperarlos si te arrepientes.[/dim]"
     )
 
     choice = Prompt.ask(
-        "[bold]Cuales mandas a la papelera? (numeros separados por coma, "
+        "[bold]¿Cuáles mandas a la papelera? (números separados por coma, "
         "'todos', o Enter para cancelar)[/bold]",
         default="",
     ).strip().lower()
 
     if not choice:
-        console.print("[yellow]No se toco ninguna descarga.[/yellow]")
+        console.print("[yellow]No se tocó ninguna descarga.[/yellow]")
         return []
 
     if choice == "todos":
@@ -389,12 +389,12 @@ def _choose_downloads(file_list: list[str]) -> list[str]:
     try:
         indices = {int(x.strip()) - 1 for x in choice.split(",")}
     except ValueError:
-        console.print("[red]Entrada invalida. No se toco ninguna descarga.[/red]")
+        console.print("[red]Entrada inválida. No se tocó ninguna descarga.[/red]")
         return []
 
     chosen = [file_list[i] for i in sorted(indices) if 0 <= i < len(file_list)]
     if not chosen:
-        console.print("[yellow]Ningun numero valido. No se toco nada.[/yellow]")
+        console.print("[yellow]Ningún número válido. No se toco nada.[/yellow]")
     return chosen
 
 
@@ -418,9 +418,9 @@ def disk_cleaner_menu() -> None:
     # Tabla resumen
     table = Table(title="Espacio recuperable")
     table.add_column("#", style="bold cyan", width=4, justify="right")
-    table.add_column("Categoria", style="bold")
+    table.add_column("Categoría", style="bold")
     table.add_column("Archivos", justify="right")
-    table.add_column("Tamano", justify="right", style="yellow")
+    table.add_column("Tamaño", justify="right", style="yellow")
 
     categories = []
 
@@ -429,14 +429,14 @@ def disk_cleaner_menu() -> None:
         table.add_row(str(len(categories)), "Archivos temporales", str(temp_count), format_size(temp_size))
 
     if update_count > 0:
-        categories.append(("Cache de Windows Update", update_count, update_size, "update"))
-        table.add_row(str(len(categories)), "Cache de Windows Update", str(update_count), format_size(update_size))
+        categories.append(("Caché de Windows Update", update_count, update_size, "update"))
+        table.add_row(str(len(categories)), "Caché de Windows Update", str(update_count), format_size(update_size))
     elif not is_admin():
-        table.add_row("-", "Cache de Windows Update", "-", "[dim](requiere admin)[/dim]")
+        table.add_row("-", "Caché de Windows Update", "-", "[dim](requiere admin)[/dim]")
 
     if dl_count > 0:
-        categories.append((f"Descargas antiguas (>{OLD_DOWNLOAD_DAYS} dias)", dl_count, dl_size, "downloads"))
-        table.add_row(str(len(categories)), f"Descargas antiguas (>{OLD_DOWNLOAD_DAYS} dias)", str(dl_count), format_size(dl_size))
+        categories.append((f"Descargas antiguas (>{OLD_DOWNLOAD_DAYS} días)", dl_count, dl_size, "downloads"))
+        table.add_row(str(len(categories)), f"Descargas antiguas (>{OLD_DOWNLOAD_DAYS} días)", str(dl_count), format_size(dl_size))
 
     categories.append(("Papelera de reciclaje", recycle_count, recycle_size, "recycle"))
     if recycle_count > 0:
@@ -457,12 +457,12 @@ def disk_cleaner_menu() -> None:
     # nada, para evitar que un usuario apurado borre todo por accidente
     # (incluida la papelera, que es irreversible).
     to_clean = Prompt.ask(
-        "[bold]Numeros a limpiar (separados por coma, o 'todos')[/bold]",
+        "[bold]Números a limpiar (separados por coma, o 'todos')[/bold]",
         default="",
     ).strip().lower()
 
     if not to_clean:
-        console.print("[yellow]No se selecciono nada. Cancelado.[/yellow]")
+        console.print("[yellow]No se seleccionó nada. Cancelado.[/yellow]")
         return
 
     if to_clean == "todos":
@@ -471,7 +471,7 @@ def disk_cleaner_menu() -> None:
         try:
             selected = {int(x.strip()) - 1 for x in to_clean.split(",")}
         except ValueError:
-            console.print("[red]Entrada invalida.[/red]")
+            console.print("[red]Entrada inválida.[/red]")
             return
 
     # Vaciar la papelera es lo UNICO verdaderamente irreversible que queda:
@@ -492,7 +492,7 @@ def disk_cleaner_menu() -> None:
         for pname in permanent_names:
             console.print(f"  - {pname}")
         proceed_permanent = Confirm.ask(
-            "[bold red]Confirmas el borrado permanente de lo anterior?[/bold red]",
+            "[bold red]¿Confirmas el borrado permanente de lo anterior?[/bold red]",
             default=False,
         )
         if not proceed_permanent:
@@ -500,7 +500,7 @@ def disk_cleaner_menu() -> None:
                 idx for idx in selected
                 if 0 <= idx < len(categories) and categories[idx][3] != "recycle"
             }
-            console.print("[yellow]Se omitio el vaciado de la papelera.[/yellow]")
+            console.print("[yellow]Se omitió el vaciado de la papelera.[/yellow]")
 
     # Traducir la seleccion por numeros a decisiones. El ORDEN de ejecucion y
     # que cuenta como liberado NO se deciden aqui: eso vive en
@@ -533,11 +533,11 @@ def disk_cleaner_menu() -> None:
         console.print("  [green]Papelera vaciada.[/green]")
     if resultado["papelera_fallo"]:
         # Distinguir los dos casos opuestos: si _query_recycle_bin habia
-        # reportado archivos, es que fallo el vaciado; si no, ya estaba vacia.
+        # reportado archivos, es que fallo el vaciado; si no, ya estaba vacía.
         if recycle_count > 0:
             console.print("  [yellow]No se pudo vaciar la papelera.[/yellow]")
         else:
-            console.print("  [dim]La papelera ya estaba vacia.[/dim]")
+            console.print("  [dim]La papelera ya estaba vacía.[/dim]")
     if resultado["descargas_movidas"]:
         console.print(
             f"  [green]{resultado['descargas_movidas']} archivo(s) movido(s) a la "
@@ -545,16 +545,16 @@ def disk_cleaner_menu() -> None:
         )
     if resultado["descargas_fallaron"]:
         console.print(
-            "  [yellow]No se pudo mover a la Papelera; no se borro "
+            "  [yellow]No se pudo mover a la Papelera; no se borró "
             "nada para no perder tus archivos.[/yellow]"
         )
 
-    console.print(f"\n[bold green]Limpieza completada![/bold green]")
+    console.print(f"\n[bold green]¡Limpieza completada![/bold green]")
     console.print(f"  Archivos limpiados: [bold]{resultado['limpiados']}[/bold]")
     console.print(f"  Espacio liberado: [bold]{format_size(resultado['liberado'])}[/bold]")
     if resultado["a_papelera"]:
         console.print(
             f"  En la Papelera: [bold]{format_size(resultado['a_papelera'])}[/bold] "
-            f"[dim](todavia ocupan disco; se liberan al vaciar la papelera, "
+            f"[dim](todavía ocupan disco; se liberan al vaciar la papelera, "
             f"pero mientras tanto puedes recuperarlos)[/dim]"
         )

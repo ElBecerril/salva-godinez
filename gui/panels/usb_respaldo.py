@@ -48,7 +48,7 @@ class PanelUsbRespaldo(ToolPanel):
         self._btn_detectar.pack(side="left")
 
         self._btn_calcular = ttk.Button(
-            fila_unidad, text="Ver que se va a respaldar", style="Accent.TButton",
+            fila_unidad, text="Ver qué se va a respaldar", style="Accent.TButton",
             command=self._calcular, state="disabled",
         )
         self._btn_calcular.pack(side="left", padx=(10, 0))
@@ -89,7 +89,7 @@ class PanelUsbRespaldo(ToolPanel):
             self._var_drive.set("")
             self._btn_calcular.configure(state="disabled")
             self._estado.alerta(
-                "No se detecto ninguna USB conectada. Conecta una y dale a "
+                "No se detectó ninguna USB conectada. Conecta una y dale a "
                 "Actualizar lista."
             )
             return
@@ -97,7 +97,7 @@ class PanelUsbRespaldo(ToolPanel):
         if self._var_drive.get() not in self._drives:
             self._var_drive.set(self._drives[0])
         self._btn_calcular.configure(state="normal")
-        self._estado.info("Elige la unidad destino y dale a 'Ver que se va a respaldar'.")
+        self._estado.info("Elige la unidad destino y dale a 'Ver qué se va a respaldar'.")
 
     # ------------------------------------------------------------------
     # Calculo previo
@@ -122,7 +122,7 @@ class PanelUsbRespaldo(ToolPanel):
         self._btn_respaldar.configure(state="disabled")
         self._btn_detectar.configure(state="disabled")
         self._combo.configure(state="disabled")
-        self._estado.info("Calculando cuanto se va a respaldar...")
+        self._estado.info("Calculando cuánto se va a respaldar...")
 
         def trabajo():
             return _calculate_backup_size(self._valid_sources)
@@ -135,7 +135,7 @@ class PanelUsbRespaldo(ToolPanel):
         self._btn_calcular.configure(state="normal" if self._drives else "disabled")
 
         if not ok:
-            self._estado.alerta("No se pudo calcular el tamano del respaldo. Intenta de nuevo.")
+            self._estado.alerta("No se pudo calcular el tamaño del respaldo. Intenta de nuevo.")
             return
 
         total_bytes, file_count = resultado
@@ -155,7 +155,7 @@ class PanelUsbRespaldo(ToolPanel):
         filas = [
             ("Carpetas de origen", ", ".join(os.path.basename(s) for s in self._valid_sources)),
             ("Archivos a copiar", str(file_count)),
-            ("Tamano total", format_size(total_bytes)),
+            ("Tamaño total", format_size(total_bytes)),
             ("Espacio libre en la USB", format_size(free)),
         ]
         for etiqueta, valor in filas:
@@ -191,7 +191,7 @@ class PanelUsbRespaldo(ToolPanel):
         if not messagebox.askyesno(
             "Iniciar respaldo",
             f"Se va a copiar a:\n\n{dest_base}\n\nEsto puede tardar varios "
-            "minutos dependiendo de cuantos archivos tengas. Continuar?",
+            "minutos dependiendo de cuántos archivos tengas. ¿Continuar?",
             parent=self,
         ):
             return
@@ -236,7 +236,7 @@ class PanelUsbRespaldo(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "Algo fallo durante el respaldo. Puede que la USB se haya "
+                "Algo falló durante el respaldo. Puede que la USB se haya "
                 "desconectado a la mitad. Revisa la unidad antes de retirarla."
             )
             return
@@ -244,10 +244,10 @@ class PanelUsbRespaldo(ToolPanel):
         copied, skipped, failed = resultado
         partes = [f"Listo: {copied} archivo(s) copiados."]
         if skipped:
-            partes.append(f"{skipped} sin cambios (ya estaban al dia).")
+            partes.append(f"{skipped} sin cambios (ya estaban al día).")
         if failed:
             partes.append(f"{len(failed)} no se pudieron copiar.")
-        partes.append(f"Ubicacion: {dest_base}")
+        partes.append(f"Ubicación: {dest_base}")
 
         if failed:
             self._estado.alerta(" ".join(partes))
