@@ -27,7 +27,8 @@ _TARJETAS = {
     "Impresoras": "Destrabar la cola, probar y compartir en red",
     "USB, WiFi y Red": "Quitar virus, respaldar y ver claves WiFi",
     "Limpieza y mantenimiento": "Liberar espacio y ver datos del equipo",
-    "Calculadoras y herramientas": "Finiquito, sueldo neto, PDF e imagenes",
+    "PDF": "Unir, dividir, comprimir, proteger y convertir PDF",
+    "Calculadoras y herramientas": "Finiquito, sueldo neto, contrasenas e imagenes",
 }
 
 _TIP = (
@@ -81,7 +82,7 @@ class PanelInicio(ttk.Frame):
 
     def _tarjetas(self, categorias) -> None:
         rejilla = ttk.Frame(self, style="Panel.TFrame")
-        rejilla.pack(fill="both", expand=True, pady=(16, 0))
+        rejilla.pack(fill="both", expand=True, pady=(10, 0))
         for col in range(3):
             rejilla.columnconfigure(col, weight=1, uniform="tarjeta")
 
@@ -102,18 +103,61 @@ class PanelInicio(ttk.Frame):
         rejilla.bind("<Configure>", _reajustar, add="+")
 
         celdas = [(t, c) for t, c in categorias if c and t in _TARJETAS]
+        # La seccion PDF va destacada, a todo lo ancho y arriba de las demas.
+        for titulo_cat, clases in celdas:
+            if titulo_cat == "PDF":
+                self._estrella(rejilla, clases[0], ICONO_CATEGORIA.get(titulo_cat))
+        celdas = [(t, c) for t, c in celdas if t != "PDF"]
         for i, (titulo_cat, clases) in enumerate(celdas):
             titulo, desc = NOMBRE_CORTO.get(titulo_cat, titulo_cat), _TARJETAS[titulo_cat]
-            self._tarjeta(rejilla, i, titulo, desc, ICONO_CATEGORIA.get(titulo_cat), clases[0])
-        self._tip(rejilla, len(celdas))
+            self._tarjeta(rejilla, i + 3, titulo, desc, ICONO_CATEGORIA.get(titulo_cat), clases[0])
+        self._tip(rejilla, len(celdas) + 3)
+
+    def _estrella(self, rejilla, destino, icono) -> None:
+        tarjeta = tk.Frame(
+            rejilla, bg=theme.ACCENT_SUAVE, padx=16, pady=10, cursor="hand2",
+            highlightthickness=2, highlightbackground=theme.ACCENT,
+            highlightcolor=theme.ACCENT, takefocus=1,
+        )
+        tarjeta.grid(row=0, column=0, columnspan=3, sticky="nsew", padx=6, pady=4)
+        partes = []
+        imagen = self._iconos.get(f"cat_{icono}") if icono else None
+        if imagen is not None:
+            caja = chip(tarjeta, imagen, theme.BG_CAMPO)
+            caja.pack(side="left", padx=(0, 14))
+            partes += [caja, *caja.winfo_children()]
+        textos = tk.Frame(tarjeta, bg=theme.ACCENT_SUAVE)
+        textos.pack(side="left", fill="x", expand=True)
+        partes.append(textos)
+        titulo = tk.Label(
+            textos, text="Tus PDF, sin subirlos a internet", bg=theme.ACCENT_SUAVE,
+            fg=theme.FG, font=("Segoe UI", 13, "bold"), anchor="w", justify="left",
+        )
+        titulo.pack(fill="x")
+        detalle = tk.Label(
+            textos, text=_TARJETAS["PDF"], bg=theme.ACCENT_SUAVE, fg=theme.FG_SOFT,
+            font=("Segoe UI", 9), anchor="w", justify="left",
+        )
+        detalle.pack(fill="x", pady=(2, 0))
+        partes += [titulo, detalle]
+        ajustar_wraplength(detalle, textos)
+
+        def _ir(_e=None):
+            tarjeta.focus_set()
+            self._navegar(destino)
+
+        for w in [tarjeta, *partes]:
+            w.bind("<Button-1>", _ir)
+        tarjeta.bind("<Return>", _ir)
+        tarjeta.bind("<space>", _ir)
 
     def _tarjeta(self, rejilla, i, titulo, desc, icono, destino) -> None:
         tarjeta = tk.Frame(
-            rejilla, bg=theme.BG_CAMPO, padx=16, pady=14, cursor="hand2",
+            rejilla, bg=theme.BG_CAMPO, padx=16, pady=9, cursor="hand2",
             highlightthickness=2, highlightbackground=theme.BORDER,
             highlightcolor=theme.ACCENT, takefocus=1,
         )
-        tarjeta.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=6)
+        tarjeta.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=4)
 
         imagen = self._iconos.get(f"cat_{icono}") if icono else None
         partes = []
@@ -125,7 +169,7 @@ class PanelInicio(ttk.Frame):
             tarjeta, text=titulo, bg=theme.BG_CAMPO, fg=theme.FG,
             font=("Segoe UI", 12, "bold"), anchor="w", justify="left",
         )
-        nombre.pack(fill="x", pady=(8, 2))
+        nombre.pack(fill="x", pady=(5, 1))
         partes.append(nombre)
         # A 900x560 "Calculadoras y mas" no cabe en una linea.
         self._textos.append(nombre)
@@ -149,10 +193,10 @@ class PanelInicio(ttk.Frame):
 
     def _tip(self, rejilla, i) -> None:
         tip = tk.Frame(
-            rejilla, bg=theme.TIP_BG, padx=16, pady=14,
+            rejilla, bg=theme.TIP_BG, padx=16, pady=9,
             highlightthickness=1, highlightbackground=theme.TIP_BORDE,
         )
-        tip.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=6)
+        tip.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=4)
         tk.Label(
             tip, text="TIP GODIN", bg=theme.TIP_BG, fg=theme.TIP_TITULO,
             font=("Segoe UI", 8, "bold"), anchor="w",

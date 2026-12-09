@@ -144,8 +144,8 @@ for tam, geometria in (("normal", "1120x720+20+20"), ("minimo", "900x560+20+20")
     y1 = app.winfo_rooty() + app.winfo_height()
     tarjetas = [w for w in hijos(inicio) if isinstance(w, tk.Frame)
                 and str(w.cget("cursor")) == "hand2"]
-    if len(tarjetas) != 5:
-        problemas.append(f"{len(tarjetas)} tarjetas (se esperaban 5)")
+    if len(tarjetas) != 6:
+        problemas.append(f"{len(tarjetas)} tarjetas (se esperaban 6)")
     for w in hijos(inicio):
         if w.winfo_ismapped() and w.winfo_rooty() + w.winfo_height() > y1 + 1:
             problemas.append(f"{type(w).__name__} '{texto_de(w)}' se sale por abajo")
@@ -155,7 +155,7 @@ for tam, geometria in (("normal", "1120x720+20+20"), ("minimo", "900x560+20+20")
             problemas.append(f"Label '{texto_de(w)}' cortado")
     check(f"PanelInicio ({tam}): cabe y tiene sus tarjetas", not problemas, "; ".join(problemas[:4]))
     if tam == "minimo" and tarjetas:
-        tarjetas[1].event_generate("<Button-1>")
+        tarjetas[2].event_generate("<Button-1>")
         app.update()
         check("tarjeta de Inicio navega a su categoria",
               getattr(app._panel_actual, "CATEGORIA", "") == "Impresoras",

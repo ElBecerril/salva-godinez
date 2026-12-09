@@ -28,6 +28,7 @@ ICONO_CATEGORIA = {
     "Impresoras": "impresoras",
     "USB, WiFi y Red": "red",
     "Limpieza y mantenimiento": "limpieza",
+    "PDF": "pdf",
     "Calculadoras y herramientas": "calculadoras",
 }
 
@@ -39,6 +40,7 @@ NOMBRE_CORTO = {
     "Impresoras": "Impresoras",
     "USB, WiFi y Red": "USB, WiFi y red",
     "Limpieza y mantenimiento": "Limpieza",
+    "PDF": "PDF",
     "Calculadoras y herramientas": "Calculadoras y mas",
 }
 

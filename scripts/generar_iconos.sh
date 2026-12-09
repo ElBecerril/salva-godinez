@@ -17,7 +17,7 @@ render() {  # render <svg> <color> <px> <salida>
     sed "s/COLOR/$2/g" "svg/$1.svg" | rsvg-convert -w "$3" -h "$3" -o "$4"
 }
 
-for nombre in archivos impresoras red limpieza calculadoras; do
+for nombre in archivos impresoras red limpieza calculadoras pdf; do
     render "$nombre" "$SIDEBAR" 16 "sb_$nombre.png"
     render "$nombre" "$SIDEBAR" 32 "sb_$nombre@2x.png"
     render "$nombre" "$CARAMELO" 24 "cat_$nombre.png"
