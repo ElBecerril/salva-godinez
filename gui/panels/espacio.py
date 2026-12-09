@@ -341,7 +341,7 @@ class PanelEspacio(ToolPanel):
         ]
         if res["a_papelera"]:
             partes.append(
-                f"Otros {format_size(res['a_papelera'])} están en la Papelera: todavia "
+                f"Otros {format_size(res['a_papelera'])} están en la Papelera: todavía "
                 "ocupan disco y se liberan al vaciarla, pero mientras tanto puedes "
                 "recuperarlos."
             )

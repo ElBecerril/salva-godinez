@@ -317,7 +317,7 @@ def _detect_fake_usb(drive: str, reported_size: int = 0) -> dict:
             return {
                 "authentic": True,
                 "detail": (
-                    f"Sin indicios de falsificación en la prueba rapida "
+                    f"Sin indicios de falsificación en la prueba rápida "
                     f"({len(offsets)} punto(s) verificado(s) — no concluyente)"
                 ),
             }
