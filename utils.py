@@ -1,5 +1,6 @@
 """Funciones utilitarias compartidas entre searchers y tools."""
 
+import atexit
 import ctypes
 import os
 import string
@@ -39,8 +40,15 @@ def asegurar_consola_texto() -> None:
         # La salida va en UTF-8 (con tildes): la consola debe interpretarla asi.
         # Sin esto, en cmd con cp850/cp437 (lo normal en Windows en espanol)
         # las tildes salian como "Ã³".
+        # La pagina de codigos es de la consola, no del proceso: si no se
+        # restaura al salir, la cmd del usuario se queda en 65001.
+        cp_salida, cp_entrada = kernel32.GetConsoleOutputCP(), kernel32.GetConsoleCP()
         kernel32.SetConsoleOutputCP(65001)
         kernel32.SetConsoleCP(65001)
+        if cp_salida:
+            atexit.register(kernel32.SetConsoleOutputCP, cp_salida)
+        if cp_entrada:
+            atexit.register(kernel32.SetConsoleCP, cp_entrada)
         # Respetar redirecciones (> archivo, | tuberia): solo se reconecta un
         # flujo si no existe (el .exe de ventana no tiene) o es la consola.
         def _es_consola(flujo) -> bool:
