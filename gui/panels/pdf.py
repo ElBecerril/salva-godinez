@@ -147,7 +147,7 @@ class PanelPdf(ToolPanel):
         self._lista = tk.Listbox(
             col_lista, height=len(self.OPERACIONES), width=28,
             exportselection=False, activestyle="none",
-            bg="#ffffff", fg=theme.FG, font=theme.FONT_BASE,
+            bg=theme.BG_CAMPO, fg=theme.FG, font=theme.FONT_BASE,
             selectbackground=theme.ACCENT, selectforeground="#ffffff",
             borderwidth=1, relief="solid", highlightthickness=0,
         )
@@ -316,7 +316,7 @@ class PanelPdf(ToolPanel):
 
         lb = tk.Listbox(
             lista_frame, height=8, exportselection=False,
-            bg="#ffffff", fg=theme.FG, borderwidth=1, relief="solid",
+            bg=theme.BG_CAMPO, fg=theme.FG, borderwidth=1, relief="solid",
         )
         lb.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(lista_frame, orient="vertical", command=lb.yview)
@@ -1014,7 +1014,7 @@ class PanelPdf(ToolPanel):
 
         lb = tk.Listbox(
             lista_frame, height=8, exportselection=False,
-            bg="#ffffff", fg=theme.FG, borderwidth=1, relief="solid",
+            bg=theme.BG_CAMPO, fg=theme.FG, borderwidth=1, relief="solid",
         )
         lb.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(lista_frame, orient="vertical", command=lb.yview)

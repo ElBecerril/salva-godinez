@@ -10,6 +10,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 from gui import theme
+from gui.iconos import ICONO_CATEGORIA, NOMBRE_CORTO, chip, iconos_de
 
 
 def ajustar_wraplength(etiqueta: ttk.Label, contenedor: tk.Misc, margen: int = 0) -> None:
@@ -41,6 +42,7 @@ class ToolPanel(ttk.Frame):
 
     TITULO = "Herramienta"
     DESCRIPCION = ""
+    CATEGORIA = ""  # la asigna gui/app.py; ver _cabecera
 
     def __init__(self, master: tk.Misc) -> None:
         super().__init__(master, style="Panel.TFrame", padding=(28, 22))
@@ -51,7 +53,24 @@ class ToolPanel(ttk.Frame):
         self.build()
 
     def _cabecera(self) -> None:
-        ttk.Label(self, text=self.TITULO, style="Title.TLabel").pack(anchor="w")
+        # Icono de la categoria + su nombre arriba del titulo. CATEGORIA la
+        # asigna gui/app.py desde CATEGORIAS; un panel suelto (tests) no la
+        # tiene y se dibuja solo con el titulo.
+        fila = ttk.Frame(self, style="Panel.TFrame")
+        fila.pack(anchor="w", fill="x")
+        icono = None
+        if self.CATEGORIA:
+            icono = iconos_de(self).get(f"cat_{ICONO_CATEGORIA.get(self.CATEGORIA, '')}")
+        if icono is not None:
+            chip(fila, icono, theme.ACCENT_SUAVE, relleno=12).pack(side="left", padx=(0, 14))
+        textos = ttk.Frame(fila, style="Panel.TFrame")
+        textos.pack(side="left", fill="x", expand=True)
+        if self.CATEGORIA:
+            ttk.Label(
+                textos, text=NOMBRE_CORTO.get(self.CATEGORIA, self.CATEGORIA),
+                style="Subtitle.TLabel",
+            ).pack(anchor="w")
+        ttk.Label(textos, text=self.TITULO, style="Title.TLabel").pack(anchor="w")
         if not self.DESCRIPCION:
             return
 
@@ -211,20 +230,32 @@ class ToolPanel(ttk.Frame):
 
 
 class EstadoLabel(ttk.Label):
-    """Etiqueta de estado que cambia de color segun el tipo de mensaje."""
+    """Mensaje de estado en un recuadro de color segun el tipo (info/exito/alerta).
+
+    Solo cambia el ESTILO (fondo + padding), nunca `foreground=` directo: un
+    color puesto en el widget le gana al del estilo y quedaria pegado. Vacio
+    vuelve a Panel.TLabel sin padding, para no pintar una caja de color vacia.
+    """
 
     def __init__(self, master: tk.Misc) -> None:
         super().__init__(master, text="", style="Panel.TLabel", wraplength=760, justify="left")
-        ajustar_wraplength(self, master)
+        # El padding del recuadro se come ancho: el texto se parte antes.
+        ajustar_wraplength(self, master, margen=2 * theme.ESTADO_PADDING[0] + 4)
+
+    def _mostrar(self, texto: str, estilo: str) -> None:
+        if not texto:
+            self.limpiar()
+            return
+        self.configure(text=texto, style=estilo)
 
     def info(self, texto: str) -> None:
-        self.configure(text=texto, foreground=theme.FG_SOFT)
+        self._mostrar(texto, "EstadoInfo.TLabel")
 
     def exito(self, texto: str) -> None:
-        self.configure(text=texto, foreground=theme.OK)
+        self._mostrar(texto, "EstadoOk.TLabel")
 
     def alerta(self, texto: str) -> None:
-        self.configure(text=texto, foreground=theme.DANGER)
+        self._mostrar(texto, "EstadoAlerta.TLabel")
 
     def limpiar(self) -> None:
-        self.configure(text="")
+        self.configure(text="", style="Panel.TLabel")

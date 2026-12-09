@@ -148,6 +148,64 @@ for w in hijos(pdf._form_frame):
         problemas.append(f"{type(w).__name__} '{texto_de(w)}' fuera de la ventana")
 check("Editar PDF > Agregar paginas (minimo)", not problemas, "; ".join(problemas[:4]))
 
+# Pantalla de Inicio (no es herramienta: sin controles ttk, navega con
+# tarjetas). Debe ser la que abre, caber entera a 900x560 y llevar a su
+# categoria al hacer click.
+from gui.panels.inicio import PanelInicio, fecha_hoy  # noqa: E402
+import datetime  # noqa: E402
+
+check("fecha de Inicio sin locale",
+      fecha_hoy(datetime.date(2026, 12, 8)) == "MARTES, 8 DE DICIEMBRE",
+      fecha_hoy(datetime.date(2026, 12, 8)))
+for tam, geometria in (("normal", "1120x720+20+20"), ("minimo", "900x560+20+20")):
+    app.geometry(geometria)
+    app._mostrar(PanelInicio)
+    app.update()
+    inicio = app._panel_actual
+    problemas = []
+    if not isinstance(inicio, PanelInicio):
+        problemas.append(f"panel actual = {type(inicio).__name__}")
+    y1 = app.winfo_rooty() + app.winfo_height()
+    tarjetas = [w for w in hijos(inicio) if isinstance(w, tk.Frame)
+                and str(w.cget("cursor")) == "hand2"]
+    if len(tarjetas) != 6:
+        problemas.append(f"{len(tarjetas)} tarjetas (se esperaban 6)")
+    for w in hijos(inicio):
+        if w.winfo_ismapped() and w.winfo_rooty() + w.winfo_height() > y1 + 1:
+            problemas.append(f"{type(w).__name__} '{texto_de(w)}' se sale por abajo")
+            break
+        if isinstance(w, tk.Label) and w.winfo_reqwidth() > w.winfo_width() + 1 \
+                and str(w.cget("wraplength")) in ("0", ""):
+            problemas.append(f"Label '{texto_de(w)}' cortado")
+    check(f"PanelInicio ({tam}): cabe y tiene sus tarjetas", not problemas, "; ".join(problemas[:4]))
+    if tam == "minimo" and tarjetas:
+        tarjetas[2].event_generate("<Button-1>")
+        app.update()
+        check("tarjeta de Inicio navega a su categoria",
+              getattr(app._panel_actual, "CATEGORIA", "") == "Impresoras",
+              type(app._panel_actual).__name__)
+
+# EstadoLabel: recuadro de color solo con texto; vacio no pinta caja.
+from gui.base import EstadoLabel  # noqa: E402
+from gui.iconos import iconos_de  # noqa: E402
+
+est = EstadoLabel(app.contenido)
+check("EstadoLabel arranca sin recuadro", str(est.cget("style")) == "Panel.TLabel")
+est.exito("Listo")
+check("EstadoLabel.exito usa el recuadro verde", str(est.cget("style")) == "EstadoOk.TLabel")
+est.alerta("")
+check("EstadoLabel con texto vacio no pinta caja", str(est.cget("style")) == "Panel.TLabel")
+est.info("Algo")
+est.limpiar()
+check("EstadoLabel.limpiar quita el recuadro",
+      str(est.cget("style")) == "Panel.TLabel" and not str(est.cget("text")))
+est.destroy()
+
+iconos = iconos_de(app)
+check("icono que existe carga", iconos.get("logo") is not None)
+check("icono faltante devuelve None (no truena)", iconos.get("no_existe_xyz") is None)
+check("cache de iconos vive en la raiz", iconos_de(app.contenido) is iconos)
+
 # Navegar dos veces al mismo panel (cache) y volver no debe fallar ni perder estado.
 try:
     app._mostrar(paneles[3]); app._mostrar(paneles[3]); app._mostrar(paneles[0]); app.update()

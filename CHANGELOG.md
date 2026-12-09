@@ -5,6 +5,11 @@ Todos los cambios notables del proyecto se documentan aqui.
 ## [2.10.0] - sin publicar (en beta)
 
 ### Agregado
+- **Pantalla de Inicio**: saludo con la fecha, tarjetas por categoria que llevan
+  a sus herramientas y un tip. Es lo primero que se ve al abrir la GUI.
+- **PDF tiene su propia seccion** en la barra lateral y en Inicio, con una
+  tarjeta destacada ("Tus PDF, sin subirlos a internet"). Antes estaba dentro de
+  Calculadoras.
 - **Editar PDF: Agregar paginas.** Inserta otros PDF o fotos (JPG, PNG, BMP,
   WEBP) al principio, al final o despues de la pagina que elijas. Guarda una
   copia; si un archivo a agregar esta danado o tiene contrasena, avisa cual es y
@@ -14,7 +19,17 @@ Todos los cambios notables del proyecto se documentan aqui.
   ventana, o una carpeta completa en modo texto. Un archivo que falla no detiene
   a los demas y nunca se sobrescriben PDF existentes.
 
+### Cambiado
+- **Interfaz grafica renovada** en azul petroleo (el diseno que eligio la
+  gente en la encuesta): fondo claro, barra lateral oscura con logo, boton de
+  Inicio fijo arriba e iconos por categoria. Cada herramienta muestra el icono y
+  el nombre de su categoria arriba del titulo.
+- Los mensajes de estado (listo / aviso / error) ahora van en un recuadro de
+  color en vez de solo cambiar el color del texto.
+
 ### Corregido
+- **La ventana ya muestra el icono de la tacita** en la barra de titulo y en la
+  de tareas. Antes salia la pluma por defecto de Tkinter.
 - Las descripciones de Editar PDF ya no se cortan con la ventana chica.
 - Las imagenes en gris de 16 bits ya no salen casi blancas al pasarlas a PDF.
 
