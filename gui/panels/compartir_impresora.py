@@ -54,22 +54,24 @@ class PanelCompartirImpresora(ToolPanel):
 
         ttk.Label(acciones, text="Nombre en red:", style="Panel.TLabel").pack(side="left")
         self._var_share_name = tk.StringVar()
-        self._campo_share_name = ttk.Entry(
-            acciones, textvariable=self._var_share_name, width=20,
+        # Botones primero y a la derecha: en ventana chica cede el campo, no
+        # el texto de los botones ("Dejar de compartir" se cortaba).
+        self._btn_dejar = ttk.Button(
+            acciones, text="Dejar de compartir", style="Accent.TButton",
+            command=self._dejar_de_compartir, state="disabled",
         )
-        self._campo_share_name.pack(side="left", padx=(6, 12))
+        self._btn_dejar.pack(side="right", padx=(8, 0))
 
         self._btn_compartir = ttk.Button(
             acciones, text="Compartir", style="Accent.TButton",
             command=self._compartir, state="disabled",
         )
-        self._btn_compartir.pack(side="left")
+        self._btn_compartir.pack(side="right")
 
-        self._btn_dejar = ttk.Button(
-            acciones, text="Dejar de compartir", style="Accent.TButton",
-            command=self._dejar_de_compartir, state="disabled",
+        self._campo_share_name = ttk.Entry(
+            acciones, textvariable=self._var_share_name, width=20,
         )
-        self._btn_dejar.pack(side="left", padx=(8, 0))
+        self._campo_share_name.pack(side="left", padx=(6, 12), fill="x", expand=True)
 
         # --- Tabla -----------------------------------------------------
         tabla_frame = ttk.Frame(self.body, style="Panel.TFrame")

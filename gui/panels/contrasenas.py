@@ -45,15 +45,15 @@ class PanelContrasenas(ToolPanel):
         resultado.pack(anchor="w", pady=(14, 0), fill="x")
 
         self._var_password = tk.StringVar()
-        self._campo_password = ttk.Entry(
-            resultado, textvariable=self._var_password, width=42,
-            font=("Consolas", 14), state="readonly",
-        )
-        self._campo_password.pack(side="left")
-
+        # Boton primero y a la derecha; el campo se estira y cede espacio.
         ttk.Button(
             resultado, text="Copiar", command=self._copiar,
-        ).pack(side="left", padx=(10, 0))
+        ).pack(side="right", padx=(10, 0))
+        self._campo_password = ttk.Entry(
+            resultado, textvariable=self._var_password, width=30,
+            font=("Consolas", 14), state="readonly",
+        )
+        self._campo_password.pack(side="left", fill="x", expand=True)
 
     # ------------------------------------------------------------------
 

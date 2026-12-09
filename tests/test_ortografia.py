@@ -74,6 +74,18 @@ for ruta in archivos():
                     f"{os.path.relpath(ruta, RAIZ)}:{tok.start[0]}: '{m.group(0)}' en {cuerpo[:60]!r}"
                 )
 
+# La landing (HTML): se revisa el texto visible, sin etiquetas ni estilos.
+ruta_html = os.path.join(RAIZ, "docs", "index.html")
+if os.path.isfile(ruta_html):
+    with open(ruta_html, encoding="utf-8") as fh:
+        html = fh.read()
+    html = re.sub(r"<(style|script)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    visible = re.sub(r"<[^>]+>", " ", html)
+    for m in PATRON.finditer(visible):
+        if m.group(0).lower() not in EXCEPCIONES:
+            ctx = visible[max(0, m.start() - 25): m.end() + 25].replace("\n", " ")
+            problemas.append(f"docs/index.html: '{m.group(0)}' en {ctx!r}")
+
 for p in problemas:
     print("[FAIL]", p)
 if not problemas:

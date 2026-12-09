@@ -101,12 +101,14 @@ class PanelUnirExcel(ToolPanel):
         fila_salida.pack(fill="x", pady=(10, 0))
         ttk.Label(fila_salida, text="Archivo de salida:", style="Panel.TLabel").pack(side="left")
         self._var_salida_archivos = tk.StringVar()
-        ttk.Entry(
-            fila_salida, textvariable=self._var_salida_archivos, state="readonly", width=48,
-        ).pack(side="left", padx=(8, 8))
+        # El boton va primero y a la derecha: si la ventana es chica, quien se
+        # encoge es el campo (que se estira), no el texto del boton.
         ttk.Button(
             fila_salida, text="Elegir...", command=self._elegir_salida_archivos,
-        ).pack(side="left")
+        ).pack(side="right")
+        ttk.Entry(
+            fila_salida, textvariable=self._var_salida_archivos, state="readonly",
+        ).pack(side="left", padx=(8, 8), fill="x", expand=True)
 
         self._btn_unir_archivos = ttk.Button(
             marco, text="Unir archivos", style="Accent.TButton",
@@ -248,13 +250,13 @@ class PanelUnirExcel(ToolPanel):
         fila_salida.pack(fill="x", pady=(10, 0))
         ttk.Label(fila_salida, text="Archivo de salida:", style="Panel.TLabel").pack(side="left")
         self._var_salida_hojas = tk.StringVar()
-        ttk.Entry(
-            fila_salida, textvariable=self._var_salida_hojas, state="readonly", width=48,
-        ).pack(side="left", padx=(8, 8))
         self._btn_elegir_salida_hojas = ttk.Button(
             fila_salida, text="Elegir...", command=self._elegir_salida_hojas, state="disabled",
         )
-        self._btn_elegir_salida_hojas.pack(side="left")
+        self._btn_elegir_salida_hojas.pack(side="right")
+        ttk.Entry(
+            fila_salida, textvariable=self._var_salida_hojas, state="readonly",
+        ).pack(side="left", padx=(8, 8), fill="x", expand=True)
 
         self._var_encabezado = tk.BooleanVar(value=True)
         ttk.Checkbutton(

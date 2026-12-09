@@ -108,10 +108,10 @@ footer{text-align:center;padding:30px 0 50px;font-size:.9rem;color:#4d6169;borde
 
 <section>
 <h2>Cómo verificar el hash</h2>
-<p>1) Abre la página de la <a href="https://github.com/ElBecerril/salva-godinez/releases/latest">ultima release</a> y copia el SHA-256 de las notas. 2) Abre PowerShell en la carpeta donde bajaste el archivo y corre:</p>
+<p>1) Abre la página de la <a href="https://github.com/ElBecerril/salva-godinez/releases/latest">última release</a> y copia el SHA-256 de las notas. 2) Abre PowerShell en la carpeta donde bajaste el archivo y corre:</p>
 <pre><code>Get-FileHash .\SalvaGodinez.exe -Algorithm SHA256</code></pre>
 <p>Si el código que sale es igual al de las notas, el archivo es el original.</p>
-<p>Para verificar la firma (opcional, requiere <a href="https://jedisct1.github.io/minisign/">minisign</a> y bajar tambien <code>SalvaGodinez.exe.minisig</code>):</p>
+<p>Para verificar la firma (opcional, requiere <a href="https://jedisct1.github.io/minisign/">minisign</a> y bajar también <code>SalvaGodinez.exe.minisig</code>):</p>
 <pre><code>minisign -Vm SalvaGodinez.exe -P RWQwK6GtS+MRF6SeD1s+jwKuGr9dv6nXhN3uhmzyM21fxZPtCFmjD7K4</code></pre>
 <p>El actualizador integrado hace esta misma verificación solo antes de instalar una versión nueva.</p>
 </section>

@@ -199,7 +199,9 @@ def office_to_pdf_do(path: str, output: str | None = None, overwrite: bool = Fal
     if out_dir and not os.path.isdir(out_dir):
         return {"ok": False, "error": "convert_error", "detail": f"No existe la carpeta {out_dir}"}
 
-    ps = _build_ps_script(app, in_path, output)
+    # Sin esto, PowerShell escribe en la pagina de codigos de la consola y los
+    # mensajes de Office con acentos llegan con caracteres de reemplazo.
+    ps = "[Console]::OutputEncoding = [Text.Encoding]::UTF8\n" + _build_ps_script(app, in_path, output)
 
     try:
         result = subprocess.run(

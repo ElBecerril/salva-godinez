@@ -47,14 +47,18 @@ Cada archivo de `tests/` es un script (no usa pytest):
 ```powershell
 Get-ChildItem tests\test_*.py | ForEach-Object { Write-Host "== $($_.Name)"; python $_.FullName 2>&1 | Select-String "FAIL|RESULTADO|Error" }
 ```
-- Esperado en Linux: todo verde salvo 3 fallos preexistentes de `test_gui_layout`
-  (PanelUnirExcel, PanelCompartirImpresora, PanelContrasenas a tamaño mínimo) y que
-  `test_file_unlocker`, `test_net_drive` y `test_wifi_passwords` **no corren en Linux**.
-  **En Windows esos tres SÍ deben correr**: son los que más cambiaron de texto. Reporta
-  cualquier FAIL con la línea exacta.
+- Esperado en Linux: **todo verde**. (`test_gui_layout` tenía 3 fallos de botones cortados a
+  tamaño mínimo — Unir Excel "Elegir...", Compartir impresora "Dejar de compartir", Contraseñas
+  "Copiar" — que se arreglaron en esta rama dejando que el campo de texto ceda espacio.)
+  `test_file_unlocker`, `test_net_drive` y `test_wifi_passwords` **no corren en Linux**
+  (usan `subprocess.CREATE_NO_WINDOW`). **En Windows esos tres SÍ deben correr**: son los que
+  más cambiaron de texto. Reporta cualquier FAIL con la línea exacta.
 - `test_gui_layout` en Windows (Segoe UI real): reporta TODOS sus fallos, no solo los 3 de
   arriba. Pruébalo también con escala de pantalla 100 %, 125 % y 150 %.
 - Corre `python tests\test_ortografia.py`.
+- **Confirma en pantalla** que los 3 paneles arreglados ya no cortan su botón a 900x560, a
+  100/125/150 % de escala: Unir Excel ("Elegir..." en las dos pestañas), Compartir impresora
+  ("Dejar de compartir") y Generar contraseñas ("Copiar").
 
 ## Fase 2: ejecutar desde código y desde el .exe
 1. `python main.py` (ventana) y `python main.py --consola` (modo texto).
@@ -62,6 +66,9 @@ Get-ChildItem tests\test_*.py | ForEach-Object { Write-Host "== $($_.Name)"; pyt
    comando de PyInstaller con `SalvaGodinez.spec`. Verifica que el .exe **incluya los iconos**
    (`gui/assets/*.png` y `SalvaGodinez.ico`): ábrelo y comprueba que la barra lateral y el
    Inicio muestran sus iconos y que la ventana trae la tacita, no la pluma de Tk.
+   **Si los PNG no entran al .exe la app abre SIN iconos y sin avisar** (ninguna prueba lo
+   detecta): revisa los iconos de la barra lateral, los de las tarjetas de Inicio y que
+   se vean nítidos a 150 % (variantes @2x).
 3. Abre el .exe en una PC/usuario sin Python si puedes. Anota si SmartScreen o el antivirus
    lo marcan.
 
@@ -81,6 +88,9 @@ Casos a forzar:
   contra edición, muy grande, con formularios, escaneado, con nombre ñ. Unir/dividir/rotar/
   agregar páginas (con PDF y con fotos JPG/PNG/WEBP, una de celular rotada), PDF a Word, PDF a
   imágenes. Un PDF malo en medio de un lote no debe tumbar el resto. Nunca debe pisar el original.
+  Para **Agregar páginas con fotos** prueba también: JPG de celular con orientación EXIF girada
+  (agregada junto a una página vecina rotada 90°), PNG con transparencia, imágenes en CMYK y en
+  escala de grises de 16 bits, y una foto enorme.
 - **Office a PDF por lote**: con Office instalado; sin Office; archivo protegido con contraseña
   (no debe colgarse); archivo abierto en Word; lote de 10 mezclando .docx/.xlsx/.pptx.
 - **Sin permisos de administrador** vs. como administrador (las herramientas `admin` deben
@@ -92,6 +102,8 @@ Casos a forzar:
   verifica algunos resultados a mano.
 - Actualizador: la app compara contra la última release de GitHub (v2.9.5). Con
   `__version__ = 2.10.0` no debe ofrecer "actualizar" a la 2.9.5. Anota qué avisa.
+- Mensajes de error de Office (Word/Excel abiertos o protegidos) con acentos: deben verse bien,
+  sin `�`. (Se agregó `[Console]::OutputEncoding = UTF8` al script de PowerShell; confirma.)
 
 ## Fase 4: modo texto (`--consola`)
 Recorre TODOS los menús. Prueba en **cmd.exe**, **PowerShell 5.1** y **Windows Terminal**.
