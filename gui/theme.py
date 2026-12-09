@@ -13,43 +13,43 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
-# Paleta "cafe calido" (v2.10). Se eligio por votacion entre 3 maquetas: la
-# fria/turquesa "se sentia como si te presionara", esta "da un efecto
-# relajante". Importa: quien abre la app ya llega estresado (impresora trabada,
-# Excel perdido). Sigue la regla de contraste alto: texto oscuro sobre crema.
-BG = "#f8f1e7"          # fondo de ventana (crema)
-BG_PANEL = "#f8f1e7"    # fondo del area de contenido
-BG_CAMPO = "#fffdf9"    # fondo de campos, listas y tarjetas
-BG_SIDEBAR = "#2e1f17"  # barra lateral (espresso)
-BG_SIDEBAR_ACTIVO = "#4a3326"  # item seleccionado / hover de la barra
-FG = "#2a1c15"          # texto principal
-FG_SOFT = "#6b5546"     # texto secundario
-FG_SIDEBAR = "#e3d3c4"  # texto de la barra lateral
-FG_SIDEBAR_TITULO = "#e0a66f"  # encabezados de categoria en la barra
-FG_SIDEBAR_SUAVE = "#a88a72"   # version y notas de la barra
-ACCENT = "#8a4512"      # caramelo: accion principal
-ACCENT_ACTIVO = "#6b350d"
-ACCENT_SUAVE = "#f3e1cd"  # fondo de iconos/chips
+# Paleta azul petroleo (v2.10). Se eligio por votacion en Instagram y Facebook
+# entre la maqueta azul y la de cafe, con el orden invertido en la 2a ronda para
+# descartar sesgo de posicion: gano el azul (~67%). Sigue la regla de contraste
+# alto: texto oscuro sobre fondo claro.
+BG = "#f3f7f8"          # fondo de ventana (gris azulado claro)
+BG_PANEL = "#f3f7f8"    # fondo del area de contenido
+BG_CAMPO = "#ffffff"    # fondo de campos, listas y tarjetas
+BG_SIDEBAR = "#0f3a44"  # barra lateral (petroleo)
+BG_SIDEBAR_ACTIVO = "#16525f"  # item seleccionado / hover de la barra
+FG = "#13232a"          # texto principal
+FG_SOFT = "#4d6169"     # texto secundario
+FG_SIDEBAR = "#c9dde1"  # texto de la barra lateral
+FG_SIDEBAR_TITULO = "#9fd3de"  # encabezados de categoria en la barra
+FG_SIDEBAR_SUAVE = "#8fb3bb"   # version y notas de la barra
+ACCENT = "#0b6577"      # petroleo medio: accion principal
+ACCENT_ACTIVO = "#084e5c"
+ACCENT_SUAVE = "#e1f3f6"  # fondo de iconos/chips
 ACCENT_TEXT = "#ffffff"
 MARCA = "#1597b4"       # turquesa de la tacita. SOLO decoracion (logo): con
                         # texto blanco no llega al contraste minimo.
 DANGER = "#b3261e"      # rojo: solo para acciones que borran
 OK = "#1d6b35"          # verde: solo para confirmaciones de exito
-BORDER = "#eadccb"
-BOTON = "#efe3d4"        # boton normal (secundario)
-BOTON_ACTIVO = "#e4d3bf"
-BOTON_INACTIVO = "#f3ebe1"
+BORDER = "#d9e3e6"
+BOTON = "#e1ebee"        # boton normal (secundario)
+BOTON_ACTIVO = "#cfdde1"
+BOTON_INACTIVO = "#edf3f4"
 
 # Recuadros de estado (EstadoLabel): fondo suave + texto oscuro del mismo tono.
-ESTADO_INFO = ("#f1e6d8", "#4a3a30")
+ESTADO_INFO = ("#e1f3f6", "#0b4f5d")
 ESTADO_OK = ("#e4f1e6", "#1d4d27")
 ESTADO_ALERTA = ("#fbe3df", "#8c1d17")
 ESTADO_PADDING = (12, 8)
 
 # Tarjeta de "tip" en Inicio: turquesa muy suave, el unico guino a la marca
 # fuera del logo.
-TIP_BG = "#e9f6f9"
-TIP_BORDE = "#c4e6ee"
+TIP_BG = "#e1f3f6"
+TIP_BORDE = "#b8dde5"
 TIP_TITULO = "#0b6577"
 TIP_FG = "#13323a"
 
@@ -133,8 +133,8 @@ def apply_theme(root: tk.Misc) -> ttk.Style:
     )
     style.map(
         "Accent.TButton",
-        background=[("active", ACCENT_ACTIVO), ("disabled", "#cfae94")],
-        foreground=[("disabled", "#f7eee5")],
+        background=[("active", ACCENT_ACTIVO), ("disabled", "#9cc3cb")],
+        foreground=[("disabled", "#eef7f9")],
     )
 
     # Rojo: reservado para lo que borra. Que se vea distinto no es decoracion,

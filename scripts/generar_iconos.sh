@@ -9,9 +9,9 @@
 set -eu
 cd "$(dirname "$0")/../gui/assets"
 
-SIDEBAR="#e0a66f"   # theme.FG_SIDEBAR_TITULO
-SIDEBAR_TXT="#e3d3c4"  # theme.FG_SIDEBAR
-CARAMELO="#8a4512"  # theme.ACCENT
+SIDEBAR="#9fd3de"   # theme.FG_SIDEBAR_TITULO
+SIDEBAR_TXT="#c9dde1"  # theme.FG_SIDEBAR
+ACENTO="#0b6577"  # theme.ACCENT
 
 render() {  # render <svg> <color> <px> <salida>
     sed "s/COLOR/$2/g" "svg/$1.svg" | rsvg-convert -w "$3" -h "$3" -o "$4"
@@ -20,8 +20,8 @@ render() {  # render <svg> <color> <px> <salida>
 for nombre in archivos impresoras red limpieza calculadoras pdf; do
     render "$nombre" "$SIDEBAR" 16 "sb_$nombre.png"
     render "$nombre" "$SIDEBAR" 32 "sb_$nombre@2x.png"
-    render "$nombre" "$CARAMELO" 24 "cat_$nombre.png"
-    render "$nombre" "$CARAMELO" 48 "cat_$nombre@2x.png"
+    render "$nombre" "$ACENTO" 24 "cat_$nombre.png"
+    render "$nombre" "$ACENTO" 48 "cat_$nombre@2x.png"
 done
 render inicio "$SIDEBAR_TXT" 16 sb_inicio.png
 render inicio "$SIDEBAR_TXT" 32 sb_inicio@2x.png

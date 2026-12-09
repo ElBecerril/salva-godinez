@@ -1,7 +1,7 @@
 """Pantalla de bienvenida: lo primero que se ve al abrir la GUI.
 
 No es una herramienta (no hereda de ToolPanel ni va en CATEGORIAS). Saluda,
-baja el estres ("aqui se arregla") y lleva a cada categoria con una tarjeta.
+saluda sin estres y lleva a cada categoria con una tarjeta.
 
 Para navegar recibe un callback desde la App. NO importa gui.app: eso seria un
 import circular (app importa los paneles).
@@ -68,12 +68,14 @@ class PanelInicio(ttk.Frame):
             textos, text=fecha_hoy(), bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR_TITULO,
             font=("Segoe UI", 9, "bold"), anchor="w",
         ).pack(fill="x")
-        tk.Label(
-            textos, text="Sirvete un cafe. Aqui se arregla.", bg=theme.BG_SIDEBAR,
-            fg="#ffffff", font=("Segoe UI", 18, "bold"), anchor="w",
-        ).pack(fill="x", pady=(4, 0))
+        titulo = tk.Label(
+            textos, text="Buenos dias. Que se descompuso hoy?", bg=theme.BG_SIDEBAR,
+            fg="#ffffff", font=("Segoe UI", 18, "bold"), anchor="w", justify="left",
+        )
+        titulo.pack(fill="x", pady=(4, 0))
+        ajustar_wraplength(titulo, textos)
         sub = tk.Label(
-            textos, text="Elige un tema abajo. Nada se borra sin preguntarte primero.",
+            textos, text="Elige un tema y te llevamos a la herramienta. Nada se borra sin preguntarte.",
             bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR, font=("Segoe UI", 10),
             anchor="w", justify="left",
         )
