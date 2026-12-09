@@ -4,6 +4,11 @@ Todos los cambios notables del proyecto se documentan aqui.
 
 ## [2.10.0] - sin publicar
 
+### Seguridad
+- Un nombre de archivo con comillas tipográficas (“ ” ‘ ’) podía ejecutar
+  comandos de PowerShell, por ejemplo al convertir Office a PDF. Ya se escapan.
+- pypdf 6.21.4 (corrige vulnerabilidades de 6.21.2).
+
 ### Agregado
 - **Pantalla de Inicio**: saludo con la fecha, tarjetas por categoría que llevan
   a sus herramientas y un tip que cambia cada día. Es lo primero que se ve al
@@ -33,6 +38,8 @@ Todos los cambios notables del proyecto se documentan aqui.
   acentos.
 
 ### Corregido
+- El modo texto muestra bien las tildes, respeta las redirecciones y al salir
+  deja la consola con la página de códigos que tenía.
 - **La ventana ya muestra el ícono de la tacita** en la barra de título y en la
   de tareas. Antes salía la pluma por defecto de Tkinter.
 - Las descripciones de Editar PDF ya no se cortan con la ventana chica.
