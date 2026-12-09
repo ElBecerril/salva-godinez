@@ -6,7 +6,8 @@ Todos los cambios notables del proyecto se documentan aqui.
 
 ### Agregado
 - **Pantalla de Inicio**: saludo con la fecha, tarjetas por categoría que llevan
-  a sus herramientas y un tip. Es lo primero que se ve al abrir la GUI.
+  a sus herramientas y un tip que cambia cada día. Es lo primero que se ve al
+  abrir la GUI. Tono más cercano, y algún detalle escondido.
 - **PDF tiene su propia sección** en la barra lateral y en Inicio, con una
   tarjeta destacada ("Tus PDF, sin subirlos a internet"). Antes estaba dentro de
   Calculadoras.

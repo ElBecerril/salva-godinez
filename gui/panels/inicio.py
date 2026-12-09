@@ -9,6 +9,7 @@ import circular (app importa los paneles).
 
 import datetime
 import tkinter as tk
+from tkinter import messagebox
 from tkinter import ttk
 
 from gui import theme
@@ -31,10 +32,40 @@ _TARJETAS = {
     "Calculadoras y herramientas": "Finiquito, sueldo neto, contraseñas e imágenes",
 }
 
-_TIP = (
-    "¿La impresora \"no hace nada\"? Casi siempre es la fila trabada. "
-    "Usa Destrabar impresora antes de reiniciar."
+# Saludo por dia de la semana (suave, sin chistes pesados). Cortos: la franja
+# se ve apretada a 900x560.
+_SALUDOS = (
+    "Lunes: a destrabar la semana. ¿Qué se descompuso?",
+    "Martes tranquilo. ¿Qué se descompuso?",
+    "A media semana. ¿Qué se descompuso?",
+    "Jueves, ya casi. ¿Qué se descompuso?",
+    "¡Viernes! Dejemos todo listo. ¿Qué se descompuso?",
+    "Sábado de guardia. ¿Qué se descompuso?",
+    "Domingo, ¿en serio? Va, ¿qué se descompuso?",
 )
+
+# Un tip distinto cada dia (rota por fecha, no al azar: no cambia mientras la
+# ventana esta abierta).
+_TIPS = (
+    "¿La impresora \"no hace nada\"? Casi siempre es la fila trabada. "
+    "Usa Destrabar impresora antes de reiniciar.",
+    "¿Word se cerró sin guardar? Prueba Recuperar archivos perdidos: a veces la "
+    "autorrecuperación te salva el día.",
+    "¿PDF pesadísimo para el correo? Editar PDF lo comprime antes de enviarlo.",
+    "¿Un archivo \"está en uso\" y no lo puedes borrar? Desbloquear archivo en uso te dice quién lo tiene.",
+    "¿Se quedó sin espacio el disco? Liberar espacio en disco te muestra qué pesa más.",
+    "Antes de formatear una USB, respalda. Después de quitarle el virus, también. ;)",
+    "Los PDF con contraseña se protegen (y desprotegen) desde Editar PDF.",
+)
+_TIP = _TIPS[0]
+
+
+def saludo_hoy(hoy: datetime.date | None = None) -> str:
+    return _SALUDOS[(hoy or datetime.date.today()).weekday()]
+
+
+def tip_hoy(hoy: datetime.date | None = None) -> str:
+    return _TIPS[(hoy or datetime.date.today()).toordinal() % len(_TIPS)]
 
 
 def fecha_hoy(hoy: datetime.date | None = None) -> str:
@@ -60,7 +91,11 @@ class PanelInicio(ttk.Frame):
 
         taza = self._iconos.get("taza_grande")
         if taza is not None:
-            tk.Label(franja, image=taza, bg=theme.BG_SIDEBAR).pack(side="right", padx=(16, 0))
+            lbl_taza = tk.Label(franja, image=taza, bg=theme.BG_SIDEBAR)
+            lbl_taza.pack(side="right", padx=(16, 0))
+            # Easter egg: 7 clics rapidos a la tacita.
+            self._clics_taza = 0
+            lbl_taza.bind("<Button-1>", self._clic_taza)
 
         textos = tk.Frame(franja, bg=theme.BG_SIDEBAR)
         textos.pack(side="left", fill="x", expand=True)
@@ -69,7 +104,7 @@ class PanelInicio(ttk.Frame):
             font=("Segoe UI", 9, "bold"), anchor="w",
         ).pack(fill="x")
         titulo = tk.Label(
-            textos, text="Buenos días. ¿Qué se descompuso hoy?", bg=theme.BG_SIDEBAR,
+            textos, text=saludo_hoy(), bg=theme.BG_SIDEBAR,
             fg="#ffffff", font=("Segoe UI", 16, "bold"), anchor="w", justify="left",
         )
         titulo.pack(fill="x", pady=(4, 0))
@@ -81,6 +116,17 @@ class PanelInicio(ttk.Frame):
         )
         sub.pack(fill="x", pady=(4, 0))
         ajustar_wraplength(sub, textos)
+
+    def _clic_taza(self, _evento=None) -> None:
+        self._clics_taza += 1
+        if self._clics_taza >= 7:
+            self._clics_taza = 0
+            self.after(0, lambda: messagebox.showinfo(
+                "Pausa de café",
+                "Tomate 5 minutos, que el equipo no se va a arreglar más rápido "
+                "por estar mirándolo. Gracias por usar SalvaGodinez.",
+                parent=self,
+            ))
 
     def _tarjetas(self, categorias) -> None:
         rejilla = ttk.Frame(self, style="Panel.TFrame")
@@ -204,7 +250,7 @@ class PanelInicio(ttk.Frame):
             font=("Segoe UI", 8, "bold"), anchor="w",
         ).pack(fill="x")
         texto = tk.Label(
-            tip, text=_TIP, bg=theme.TIP_BG, fg=theme.TIP_FG,
+            tip, text=tip_hoy(), bg=theme.TIP_BG, fg=theme.TIP_FG,
             font=("Segoe UI", 9), anchor="w", justify="left",
         )
         texto.pack(fill="x", pady=(4, 0))
