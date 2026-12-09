@@ -2,6 +2,26 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
+## [Sin publicar] - rama feat/gui-estilo-cafe (va con 2.10.0)
+
+### Corregido
+- **La ventana ya muestra el icono de la tacita** en la barra de titulo y en la
+  de tareas. Antes salia la pluma por defecto de Tkinter.
+
+### Cambiado
+- **Interfaz grafica con estilo "cafe calido"**: barra lateral espresso, fondo
+  crema y acentos caramelo, mas relajante que el azul/gris de antes.
+- Los mensajes de estado (listo / aviso / error) ahora van en un recuadro de
+  color en vez de solo cambiar el color del texto.
+- La barra lateral lleva el logo, un boton de Inicio fijo arriba e iconos por
+  categoria.
+- Cada herramienta muestra el icono y el nombre de su categoria arriba del
+  titulo.
+
+### Agregado
+- **Pantalla de Inicio**: saludo con la fecha, tarjetas por categoria que
+  llevan a sus herramientas y un tip. Es lo primero que se ve al abrir la GUI.
+
 ## [2.9.5] - 2026-12-03
 
 ### Corregido

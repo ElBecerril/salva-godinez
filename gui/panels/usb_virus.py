@@ -15,6 +15,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
+from gui import theme
 from gui.base import EstadoLabel, ToolPanel
 from tools import get_removable_drives
 from tools.usb_disinfect import clean_usb, scan_usb, unhide_folders
@@ -164,7 +165,7 @@ class PanelUsbVirus(ToolPanel):
         lienzo_frame = ttk.Frame(self._zona, style="Panel.TFrame")
         lienzo_frame.pack(fill="both", expand=True)
 
-        lienzo = tk.Canvas(lienzo_frame, bg="#ffffff", highlightthickness=0)
+        lienzo = tk.Canvas(lienzo_frame, bg=theme.BG_CAMPO, highlightthickness=0)
         scroll = ttk.Scrollbar(lienzo_frame, orient="vertical", command=lienzo.yview)
         interior = ttk.Frame(lienzo, style="Panel.TFrame")
         interior.bind("<Configure>", lambda e: lienzo.configure(scrollregion=lienzo.bbox("all")))

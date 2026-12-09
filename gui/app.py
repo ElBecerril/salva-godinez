@@ -4,10 +4,13 @@ Es la interfaz que abre por default desde v2.5.0, con las 23 herramientas. El
 modo texto (main.py) sigue disponible como fallback y desde el menu de la GUI.
 """
 
+import functools
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from gui import theme
+from gui.iconos import ICONO_CATEGORIA, NOMBRE_CORTO, iconos_de
+from gui.panels.inicio import PanelInicio
 from gui.panels.carpetas_red import PanelCarpetasRed
 from gui.panels.comparar_excel import PanelCompararExcel
 from gui.panels.compartir_impresora import PanelCompartirImpresora
@@ -58,6 +61,14 @@ CATEGORIAS: list[tuple[str, list]] = [
 ]
 
 
+# Cada pantalla sabe en que categoria vive (su cabecera muestra el icono y el
+# nombre). Se asigna aqui y no en cada panel para que CATEGORIAS siga siendo la
+# unica fuente de verdad.
+for _titulo, _clases in CATEGORIAS:
+    for _clase in _clases:
+        _clase.CATEGORIA = _titulo
+
+
 def _todos_los_paneles() -> list:
     return [clase for _, clases in CATEGORIAS for clase in clases]
 
@@ -74,6 +85,13 @@ class App(tk.Tk):
         self._panel_actual: ttk.Frame | None = None
         self._cache: dict[type, ttk.Frame] = {}
         self._botones: dict[type, ttk.Button] = {}
+        # Pantallas que no se construyen solo con clase(master): Inicio necesita
+        # con que navegar.
+        self._fabricas = {
+            PanelInicio: functools.partial(
+                PanelInicio, navegar=self._mostrar, categorias=CATEGORIAS,
+            ),
+        }
 
         # Trabajos destructivos vivos. Los paneles lo suben y bajan via
         # run_async(destructivo=True); aqui solo se consulta al cerrar.
@@ -85,7 +103,7 @@ class App(tk.Tk):
         self.salida = "salir"
 
         self._construir()
-        self._mostrar(_todos_los_paneles()[0])
+        self._mostrar(PanelInicio)
 
         # Aviso de origen (una vez por version) + revision de actualizaciones,
         # ya como ventanas. Van con after() para que la ventana principal se
@@ -201,14 +219,31 @@ class App(tk.Tk):
 
         # OJO: los widgets tk clasicos (no ttk) NO aceptan pady como tupla en
         # el constructor; el espaciado asimetrico va en el pack().
+        iconos = iconos_de(self)
+        marca = tk.Frame(sidebar, bg=theme.BG_SIDEBAR)
+        marca.pack(fill="x", padx=20, pady=(20, 4))
+        logo = iconos.get("logo")
+        if logo is not None:
+            tk.Label(marca, image=logo, bg=theme.BG_SIDEBAR).pack(side="left", padx=(0, 10))
+        nombres = tk.Frame(marca, bg=theme.BG_SIDEBAR)
+        nombres.pack(side="left", fill="x")
         tk.Label(
-            sidebar, text="SalvaGodinez", bg=theme.BG_SIDEBAR, fg="#ffffff",
-            font=("Segoe UI", 15, "bold"), anchor="w", padx=20,
-        ).pack(fill="x", pady=(22, 2))
+            nombres, text="SalvaGodinez", bg=theme.BG_SIDEBAR, fg="#ffffff",
+            font=("Segoe UI", 13, "bold"), anchor="w",
+        ).pack(fill="x")
+        # El lema va abajo, a todo el ancho: al lado del logo no cabe.
         tk.Label(
             sidebar, text="La navaja suiza de la oficina", bg=theme.BG_SIDEBAR,
-            fg=theme.FG_SIDEBAR, font=("Segoe UI", 9), anchor="w", padx=20,
-        ).pack(fill="x", pady=(0, 18))
+            fg=theme.FG_SIDEBAR_SUAVE, font=("Segoe UI", 8), anchor="w", padx=20,
+        ).pack(fill="x", pady=(0, 14))
+
+        # Inicio va fijo arriba, fuera del area con scroll: es la salida a la
+        # portada y no debe perderse al bajar por la lista.
+        self._botones[PanelInicio] = self._boton_sidebar(
+            sidebar, "Inicio", lambda: self._mostrar(PanelInicio),
+            imagen=iconos.get("sb_inicio"),
+        )
+        self._botones[PanelInicio].pack(fill="x", pady=(0, 4))
 
         # Lo del fondo se empaqueta ANTES: si no, la lista (que expande) se come
         # el espacio y el boton de volver al modo texto queda fuera de la vista.
@@ -223,7 +258,7 @@ class App(tk.Tk):
         # La barra se empaqueta PRIMERO para que se reserve su ancho. Si se
         # empaqueta despues del lienzo, este ya ocupo todo y la barra queda
         # fuera de la vista: hay scroll, pero invisible.
-        barra = ttk.Scrollbar(area, orient="vertical")
+        barra = ttk.Scrollbar(area, orient="vertical", style="Sidebar.Vertical.TScrollbar")
         barra.pack(side="right", fill="y")
 
         lienzo = tk.Canvas(area, bg=theme.BG_SIDEBAR, highlightthickness=0)
@@ -251,20 +286,15 @@ class App(tk.Tk):
         for titulo, clases in CATEGORIAS:
             if not clases:
                 continue
+            icono = iconos.get(f"sb_{ICONO_CATEGORIA.get(titulo, '')}")
             tk.Label(
-                lista, text=titulo.upper(), bg=theme.BG_SIDEBAR, fg="#6b7488",
+                lista, text=(" " if icono else "") + NOMBRE_CORTO.get(titulo, titulo).upper(), bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR_TITULO,
                 font=("Segoe UI", 8, "bold"), anchor="w", padx=20,
+                image=icono or "", compound="left",
             ).pack(fill="x", pady=(14, 4))
 
             for clase in clases:
-                b = tk.Button(
-                    lista, text=clase.TITULO, anchor="w", padx=20, pady=8,
-                    bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR, bd=0,
-                    activebackground="#2b3242", activeforeground="#ffffff",
-                    highlightthickness=0, font=("Segoe UI", 10), cursor="hand2",
-                    wraplength=200, justify="left",
-                    command=lambda c=clase: self._mostrar(c),
-                )
+                b = self._boton_sidebar(lista, clase.TITULO, lambda c=clase: self._mostrar(c))
                 b.pack(fill="x")
                 self._botones[clase] = b
                 _con_rueda.append(b)
@@ -272,23 +302,44 @@ class App(tk.Tk):
         if self._version:
             tk.Label(
                 sidebar, text=f"v{self._version}", bg=theme.BG_SIDEBAR,
-                fg="#6b7488", font=("Segoe UI", 9), anchor="w", padx=20,
+                fg=theme.FG_SIDEBAR_SUAVE, font=("Segoe UI", 9), anchor="w", padx=20,
             ).pack(in_=self._pie_sidebar, side="bottom", fill="x", pady=(0, 14))
 
         # Puerta de regreso al menu de texto. Va al fondo de la barra porque no
         # es una herramienta; es cambiar de modo.
-        tk.Button(
-            sidebar, text="Volver al modo texto", anchor="w", padx=20, pady=8,
-            bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR, bd=0,
-            activebackground="#2b3242", activeforeground="#ffffff",
-            highlightthickness=0, font=("Segoe UI", 10), cursor="hand2",
-            command=self._volver_a_consola,
+        self._boton_sidebar(
+            sidebar, "Volver al modo texto", self._volver_a_consola,
         ).pack(in_=self._pie_sidebar, side="bottom", fill="x", pady=(0, 4))
 
         self._conectar_rueda(lienzo, _con_rueda + [etiqueta for etiqueta in lista.winfo_children()])
 
         self.contenido = ttk.Frame(contenedor, style="Panel.TFrame")
         self.contenido.pack(side="left", fill="both", expand=True)
+
+    def _asomar_en_sidebar(self, boton) -> None:
+        """Desplaza la lista de la barra para que `boton` quede a la vista."""
+        lienzo = self._lienzo_sidebar
+        lienzo.update_idletasks()
+        region = lienzo.bbox("all")
+        if not region:
+            return
+        alto_total = region[3] - region[1]
+        y, alto_vista = boton.winfo_y(), lienzo.winfo_height()
+        visible_desde = lienzo.canvasy(0)
+        if alto_total <= alto_vista or visible_desde <= y <= visible_desde + alto_vista - boton.winfo_height():
+            return
+        lienzo.yview_moveto(max(y - 40, 0) / alto_total)
+
+    def _boton_sidebar(self, master, texto, comando, imagen=None) -> tk.Button:
+        """Boton plano de la barra lateral (herramientas, Inicio, modo texto)."""
+        return tk.Button(
+            master, text=(" " + texto) if imagen else texto, anchor="w", padx=20, pady=8,
+            bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR, bd=0,
+            activebackground=theme.BG_SIDEBAR_ACTIVO, activeforeground="#ffffff",
+            highlightthickness=0, font=("Segoe UI", 10), cursor="hand2",
+            wraplength=200, justify="left", command=comando,
+            image=imagen or "", compound="left",
+        )
 
     def _mostrar(self, clase) -> None:
         if self._panel_actual is not None:
@@ -298,16 +349,22 @@ class App(tk.Tk):
         # que el usuario ya habia escrito o buscado.
         panel = self._cache.get(clase)
         if panel is None:
-            panel = clase(self.contenido)
+            panel = self._fabricas.get(clase, clase)(self.contenido)
             self._cache[clase] = panel
 
         panel.pack(fill="both", expand=True)
         self._panel_actual = panel
 
+        # Si se llego desde una tarjeta de Inicio, la herramienta puede estar
+        # abajo en la lista: se desplaza para que se vea donde estas.
+        boton = self._botones.get(clase)
+        if boton is not None and boton.master is not self._lienzo_sidebar.master:
+            self._asomar_en_sidebar(boton)
+
         for c, boton in self._botones.items():
             activo = c is clase
             boton.configure(
-                bg="#2b3242" if activo else theme.BG_SIDEBAR,
+                bg=theme.BG_SIDEBAR_ACTIVO if activo else theme.BG_SIDEBAR,
                 fg="#ffffff" if activo else theme.FG_SIDEBAR,
             )
 

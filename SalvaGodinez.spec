@@ -27,7 +27,11 @@ a = Analysis(
     # icono al archivo .exe; la ventana de la GUI lo carga en tiempo de
     # ejecucion desde sys._MEIPASS (ver gui/theme.aplicar_icono).
     datas=collect_data_files('certifi') + pymupdf_datas + docx_datas
-          + [('SalvaGodinez.ico', '.')],
+          + [('SalvaGodinez.ico', '.')]
+          # Iconos PNG de la GUI (gui/iconos.py). collect_submodules('gui')
+          # solo junta .py: sin esto la GUI abre sin iconos. Los .svg fuente
+          # no hacen falta en el .exe.
+          + [('gui/assets/*.png', 'gui/assets')],
     # main.py importa la GUI de forma perezosa (solo con --gui), asi que el
     # analisis estatico de PyInstaller podria no arrastrar el paquete entero.
     # Se recolecta TODO `gui` en vez de listar pantalla por pantalla: son 23 y
