@@ -20,7 +20,15 @@ head -12 CHANGELOG.md | grep -q "sin publicar" && mal "CHANGELOG todavia dice 's
 
 echo "== 2. Estado de git"
 [ -z "$(git status --porcelain)" ] && ok "arbol limpio" || mal "hay cambios sin commitear"
-git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && mal "el tag $TAG ya existe local" || ok "tag $TAG libre (local)"
+if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+  if [ "${RELEASE_CHECK_PREPUSH:-}" = "1" ]; then
+    # Desde el hook pre-push el tag local YA existe (es lo que se va a empujar):
+    # lo que importa es que apunte al HEAD que se esta chequeando.
+    [ "$(git rev-list -n1 "refs/tags/$TAG")" = "$(git rev-parse HEAD)" ] && ok "tag $TAG local apunta a HEAD" || mal "el tag $TAG local NO apunta a HEAD (se chequearia un arbol distinto al que sale)"
+  else
+    mal "el tag $TAG ya existe local"
+  fi
+else ok "tag $TAG libre (local)"; fi
 git fetch -q origin 2>/dev/null
 [ -z "$(git ls-remote --tags origin "refs/tags/$TAG" 2>/dev/null)" ] && ok "tag $TAG libre (remoto)" || mal "el tag $TAG YA existe en el remoto (nunca se sobrescribe un release)"
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master 2>/dev/null)" ] && ok "HEAD == origin/master" || aviso "HEAD no es origin/master: el tag deberia ir sobre master ya fusionado"

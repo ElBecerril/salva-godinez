@@ -6,7 +6,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [[ "$remote_ref" =~ ^refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
     tag="${BASH_REMATCH[1]}"
     echo "Tag $tag detectado: corriendo scripts/release_check.sh antes de dejarlo salir..." >&2
-    if ! "$(git rev-parse --show-toplevel)/scripts/release_check.sh" "$tag" >&2; then
+    if ! RELEASE_CHECK_PREPUSH=1 "$(git rev-parse --show-toplevel)/scripts/release_check.sh" "$tag" >&2; then
       echo "" >&2
       echo "PUSH BLOQUEADO: el tag $tag no paso el chequeo de release." >&2
       exit 1
