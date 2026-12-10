@@ -29,7 +29,8 @@ python tests/test_pdf_open.py
 ```
 
 Las pruebas de la interfaz (`test_gui_*.py`) necesitan una pantalla. Algunas
-pruebas (`test_file_unlocker`, `test_net_drive`, `test_wifi_passwords`) solo
+pruebas (`test_file_unlocker`, `test_net_drive`, `test_ps_escape`,
+`test_wifi_passwords`) solo
 corren en Windows.
 
 ## Estilo

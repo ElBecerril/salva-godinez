@@ -21,11 +21,13 @@ Herramientas para resolver los problemas más comunes del godinez: archivos perd
 
 [![GitHub Release](https://img.shields.io/github/v/release/ElBecerril/salva-godinez)](https://github.com/ElBecerril/salva-godinez/releases/latest)
 
+**[Página del proyecto y descarga](https://elbecerril.github.io/salva-godinez/)**
+
 ## Módulos
 
 ### Recuperar y arreglar archivos (Word/Excel)
 
-- **Recuperar archivos perdidos** - Búsqueda automática de archivos temporales (.asd, .tmp, .xlb) de Word, Excel y PowerPoint tras cierres inesperados
+- **Recuperar archivos perdidos** - Busca archivos de Word, Excel y PowerPoint en la papelera, los temporales y de autorrecuperación, lo reciente de Windows, el disco y las copias de seguridad de Windows
 - **Quitar espacios que rompen fórmulas** - Eliminación de espacios dobles o invisibles que rompen las fórmulas de Excel
 - **Unir varios Excel en uno** - Unir varias hojas o archivos de Excel en uno solo de forma automática
 - **Comparar dos archivos de Excel** - Comparar dos versiones de un archivo y marcar las diferencias celda por celda
@@ -83,7 +85,7 @@ Herramientas para resolver los problemas más comunes del godinez: archivos perd
 | Imágenes a PDF | Convierte JPG, PNG, BMP o WEBP en un PDF |
 | PDF a imágenes | Cada página a PNG o JPG |
 | PDF a Word | Pasa el texto a un `.docx` editable (sin imágenes ni formato; no sirve para escaneos) |
-| Word/Excel/PowerPoint a PDF | Usa el Office instalado, así que el formato queda exacto (necesita Office) |
+| Word/Excel/PowerPoint a PDF | Uno o varios a la vez (en modo texto, una carpeta completa). Usa el Office instalado, así que el formato queda exacto (necesita Office) |
 | Proteger / desproteger | Pone o quita la contraseña |
 | Ver / limpiar metadatos | Muestra y borra autor, título, fechas, etc. |
 
@@ -142,7 +144,7 @@ python main.py --consola    # menus de texto
 
 | # | Categoría | Herramientas |
 |---|-----------|--------------|
-| 1 | Recuperar y arreglar archivos (Word/Excel) | Recuperar archivos perdidos, Quitar espacios en celdas, Unir Excel, Comparar Excel, Desbloquear archivo |
+| 1 | Recuperar y arreglar archivos (Word/Excel) | Recuperar archivos perdidos, Quitar espacios que rompen fórmulas, Unir Excel, Comparar Excel, Desbloquear archivo |
 | 2 | Arreglar impresoras | Destrabar impresora `admin`, Quitar duplicadas `admin`, Probar conexión, Compartir en red `admin` |
 | 3 | USB, WiFi y Red | Quitar virus USB, Revisar USB, Respaldar a USB, Ver claves WiFi `admin`, Expulsar USB, Conectar carpetas de red |
 | 4 | Limpieza y mantenimiento | Ver datos del equipo, Liberar espacio `admin` |
@@ -177,7 +179,7 @@ python main.py --consola    # menus de texto
 ## Troubleshooting
 
 **"Se requieren permisos de administrador"**
-Clic derecho en la terminal o acceso directo > "Ejecutar como administrador". Las herramientas marcadas con `admin` necesitan esto para funcionar completamente.
+Clic derecho en `SalvaGodinez.exe` (o en la terminal, si lo corres desde el código) > "Ejecutar como administrador". Las herramientas marcadas con `admin` necesitan esto para funcionar completamente.
 
 **No encuentra archivos que sé que existen**
 El buscador omite carpetas del sistema (`$Recycle.Bin`, `Windows`, `Recovery`). Si el archivo está en una USB, asegúrate de que esté conectada antes de buscar.
@@ -240,8 +242,13 @@ exigen la GPL y la AGPL.
 - [x] Versión visible en banner
 - [x] Editor de PDF expandido (rotar, eliminar, reordenar, extraer texto, imágenes a PDF, PDF a imágenes, PDF a Word, Word/Excel/PowerPoint a PDF, proteger/desproteger, metadatos)
 
+### Fase 5 - Interfaz
+- [x] Interfaz de ventanas con pantalla de Inicio
+- [x] Agregar páginas a un PDF desde otros PDF o fotos
+- [x] Word/Excel/PowerPoint a PDF por lote
+
 ### En veremos
-- Transformador de Texto (cuando haya GUI)
+- Transformador de Texto
 - Compresor PDF (dependencia Ghostscript)
 - OCR Básico (dependencia Tesseract)
 
