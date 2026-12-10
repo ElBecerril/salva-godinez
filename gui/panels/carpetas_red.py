@@ -115,6 +115,7 @@ class PanelCarpetasRed(ToolPanel):
         scroll_y.pack(side="left", fill="y")
 
         self._tabla.bind("<<TreeviewSelect>>", self._on_seleccion)
+        tabla_frame.lower(nueva)  # Tab sigue el orden visual: tabla y luego formulario
 
         self._actualizar()
 

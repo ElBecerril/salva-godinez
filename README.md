@@ -52,12 +52,18 @@ Herramientas para resolver los problemas más comunes del godinez: archivos perd
 - **Ver datos del equipo (nombre e IP)** - Muestra rápida del nombre del equipo y la dirección IP (datos que siempre pide el área de Sistemas)
 - **Liberar espacio en disco** `admin` - Limpiar temporales, caché de Windows Update y descargas viejas para liberar disco
 
-### Calculadoras y herramientas
+### PDF
 
 - **Editar PDF** - 13 operaciones sobre PDF (ver la tabla de abajo); nunca se sobrescribe el original
+
+### Imágenes
+
+- **Convertir imágenes (JPG, PNG, etc.)** - Convertir imágenes entre PNG, JPG, BMP, WEBP e ICO con barra de progreso
+
+### Calculadoras y herramientas
+
 - **Generar contraseñas seguras** - Crear contraseñas seguras y copiarlas al portapapeles
 - **Calcular finiquito y prestaciones** - Estimación de aguinaldo, vacaciones, finiquito y liquidación según la LFT
-- **Convertir imágenes (JPG, PNG, etc.)** - Convertir imágenes entre PNG, JPG, BMP, WEBP e ICO con barra de progreso
 - **Calcular sueldo neto** - Desglose de deducciones IMSS e ISR para calcular el sueldo neto mensual
 - **Retenciones de honorarios** - Cálculo de retenciones para Honorarios y régimen RESICO
 
@@ -68,7 +74,7 @@ Herramientas para resolver los problemas más comunes del godinez: archivos perd
 | Operación | Qué hace |
 |-----------|----------|
 | Unir PDFs | Junta varios PDF en uno, en el orden de la lista |
-| Agregar páginas (beta) | Inserta otros PDF o fotos donde elijas |
+| Agregar páginas | Inserta otros PDF o fotos donde elijas |
 | Dividir PDF | Separa en páginas sueltas o saca un rango |
 | Rotar páginas | Gira todas o algunas páginas |
 | Eliminar páginas | Quita las páginas que indiques (por ejemplo `1,3-5`) |

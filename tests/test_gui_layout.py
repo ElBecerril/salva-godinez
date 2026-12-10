@@ -108,8 +108,12 @@ for tam, geometria in (("normal", None), ("minimo", "900x560+20+20")):
         for w in hijos(panel):
             if not w.winfo_ismapped():
                 # Empaquetado pero sin lugar: Tk lo esconde en silencio.
-                if isinstance(w, CONTROLES) and w.winfo_manager() == "pack" \
-                        and w.master.winfo_ismapped():
+                # Se mira el ancestro mas alto sin mostrar: puede faltar el
+                # bloque entero. pack_forget deja el manager vacio y no cuenta.
+                raiz = w
+                while raiz.master is not panel and not raiz.master.winfo_ismapped():
+                    raiz = raiz.master
+                if isinstance(w, CONTROLES) and raiz.winfo_manager() == "pack":
                     problemas.append(f"{type(w).__name__} '{texto_de(w)}' no cabe (oculto)")
                 continue
             # Lo que vive en un Canvas con scroll puede quedar fuera a proposito.
@@ -151,6 +155,26 @@ for w in hijos(pdf._form_frame):
     elif w.winfo_rooty() + w.winfo_height() > app.winfo_rooty() + app.winfo_height() + 1:
         problemas.append(f"{type(w).__name__} '{texto_de(w)}' fuera de la ventana")
 check("Editar PDF > Agregar paginas (minimo)", not problemas, "; ".join(problemas[:4]))
+
+# "Unir hojas" es el otro modo de Unir Excel: el recorrido solo ve el primero.
+from gui.panels.unir_excel import PanelUnirExcel  # noqa: E402
+
+app._mostrar(PanelUnirExcel)
+unir = app._panel_actual
+unir._var_modo.set("hojas")
+unir._cambiar_modo()
+app.update()
+problemas = []
+for w in hijos(unir._frame_hojas):
+    if not isinstance(w, CONTROLES + CON_TEXTO):
+        continue
+    if not w.winfo_ismapped():
+        problemas.append(f"{type(w).__name__} '{texto_de(w)}' no se ve")
+    elif w.winfo_rooty() + w.winfo_height() > app.winfo_rooty() + app.winfo_height() + 1:
+        problemas.append(f"{type(w).__name__} '{texto_de(w)}' fuera de la ventana")
+    elif isinstance(w, CON_TEXTO) and w.winfo_reqwidth() > w.winfo_width() + 1:
+        problemas.append(f"{type(w).__name__} '{texto_de(w)}' cortado")
+check("Unir Excel > Unir hojas (minimo)", not problemas, "; ".join(problemas[:4]))
 
 # Pantalla de Inicio (no es herramienta: sin controles ttk, navega con
 # tarjetas). Debe ser la que abre, caber entera a 900x560 y llevar a su

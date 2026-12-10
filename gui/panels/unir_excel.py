@@ -117,6 +117,9 @@ class PanelUnirExcel(ToolPanel):
         self._lista_archivos.pack(side="left", fill="both", expand=True)
         scroll.pack(side="left", fill="y")
         self._lista_archivos.bind("<<TreeviewSelect>>", self._on_seleccion_archivos)
+        # Tab sigue el orden visual: lista, salida y al final el boton.
+        lista_frame.lower(fila_salida)
+        self._btn_unir_archivos.lift(fila_salida)
 
         return marco
 
@@ -263,8 +266,7 @@ class PanelUnirExcel(ToolPanel):
         self._var_encabezado = tk.BooleanVar(value=True)
         ttk.Checkbutton(
             marco, variable=self._var_encabezado,
-            text="Todas las hojas tienen una fila de encabezado (se descarta la "
-                 "repetida en la hoja 2 en adelante)",
+            text="Las hojas tienen encabezado (se deja solo el primero)",
         ).pack(anchor="w", pady=(12, 0))
 
         ttk.Label(

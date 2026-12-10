@@ -161,15 +161,18 @@ class PanelInicio(ttk.Frame):
             titulo, desc = NOMBRE_CORTO.get(titulo_cat, titulo_cat), _TARJETAS[titulo_cat]
             self._tarjeta(rejilla, i + 3, titulo, desc, ICONO_CATEGORIA.get(titulo_cat), clases[0])
         self._tip(rejilla, len(celdas) + 3)
-        self.bind("<Configure>", self._acomodar_tip, add="+")
+        # Los textos se vuelven a partir DESPUES del <Configure>, por eso se
+        # mide en diferido y tambien cuando cambia la rejilla.
+        for w in (self, rejilla):
+            w.bind("<Configure>", lambda _e: self.after_idle(self._acomodar_tip), add="+")
 
-    def _acomodar_tip(self, evento) -> None:
+    def _acomodar_tip(self) -> None:
         """El tip es adorno: si no cabe completo se quita, no se corta."""
         alto_tip = self._caja_tip.winfo_reqheight() + 8
         necesario = self.winfo_reqheight()
         if not self._caja_tip.winfo_manager():
             necesario += alto_tip
-        if necesario > evento.height:
+        if necesario > self.winfo_height():
             self._caja_tip.grid_remove()
         else:
             self._caja_tip.grid()
@@ -268,4 +271,4 @@ class PanelInicio(ttk.Frame):
             font=("Segoe UI", 9), anchor="w", justify="left",
         )
         texto.pack(side="left", fill="x", expand=True)
-        ajustar_wraplength(texto, texto)
+        ajustar_wraplength(texto, texto, margen=8)
