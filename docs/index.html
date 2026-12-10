@@ -37,6 +37,10 @@ code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
 pre{background:#0f3a44;color:#e1f3f6;padding:14px;border-radius:8px;overflow-x:auto}
 code{background:#e1f3f6;padding:1px 5px;border-radius:4px}
 pre code{background:none;padding:0}
+.cta{text-align:center;margin:24px 0 0}
+.meta{margin-top:0}
+summary{cursor:pointer;font-weight:700;color:var(--ac)}
+.copiar{display:block;margin:-6px 0 14px auto;border:1px solid var(--bd);background:var(--card);color:var(--ac);border-radius:8px;padding:6px 14px;font:600 .85rem system-ui,sans-serif;cursor:pointer}
 footer{text-align:center;padding:30px 0 50px;font-size:.9rem;color:#4d6169;border-top:1px solid var(--bd)}
 @media(max-width:520px){.star{flex-direction:column;align-items:flex-start}h1{font-size:2rem}.btn{font-size:1.1rem;padding:16px 24px}}
 </style>
@@ -49,11 +53,12 @@ footer{text-align:center;padding:30px 0 50px;font-size:.9rem;color:#4d6169;borde
 <p class="sub">La navaja suiza para sobrevivir la oficina</p>
 <a class="btn" href="https://github.com/ElBecerril/salva-godinez/releases/latest/download/SalvaGodinez.exe">Descargar para Windows</a>
 <p class="small">Gratis, sin instalación: lo bajas y lo abres. Es un solo archivo .exe.</p>
+<p class="small meta">Windows 10 y 11 &middot; unos 50 MB &middot; <a href="https://github.com/ElBecerril/salva-godinez/blob/master/CHANGELOG.md">Qué hay de nuevo</a> &middot; <a href="https://github.com/ElBecerril/salva-godinez/issues">Reportar un problema</a></p>
 </header>
 
 <section>
 <h2>Qué hace</h2>
-<p>Un programa con ventanas y botones que resuelve los problemas más comunes de la oficina: archivos perdidos, impresoras trabadas, USB infectadas, PDF imposibles y más. Son 23 herramientas en 6 categorías.</p>
+<p>Un programa con ventanas y botones que resuelve los problemas más comunes de la oficina: archivos perdidos, impresoras trabadas, USB infectadas, PDF imposibles y más. Son 23 herramientas en 7 categorías.</p>
 <div class="star">
 <div class="ico">PDF</div>
 <div>
@@ -67,7 +72,7 @@ footer{text-align:center;padding:30px 0 50px;font-size:.9rem;color:#4d6169;borde
 <div class="card"><h3>Archivos de Word y Excel</h3><ul>
 <li>Recuperar archivos perdidos tras un cierre inesperado</li>
 <li>Quitar espacios que rompen fórmulas</li>
-<li>Unir varios Excel en uno</li>
+<li>Unir varios archivos de Excel en uno</li>
 <li>Comparar dos archivos de Excel</li>
 <li>Desbloquear un archivo en uso</li></ul></div>
 <div class="card"><h3>Impresoras</h3><ul>
@@ -91,9 +96,11 @@ footer{text-align:center;padding:30px 0 50px;font-size:.9rem;color:#4d6169;borde
 <li>Generar contraseñas seguras</li>
 <li>Calcular finiquito y prestaciones</li>
 <li>Calcular sueldo neto</li>
-<li>Retenciones de honorarios y RESICO</li></ul></div>
+<li>Retenciones de honorarios y RESICO</li></ul>
+<p class="small" style="margin-bottom:0">Los cálculos son con las reglas de México.</p></div>
 </div>
 <p class="small">Algunas herramientas necesitan abrir el programa como administrador; la app te avisa cuando es el caso.</p>
+<p class="cta"><a class="btn" href="https://github.com/ElBecerril/salva-godinez/releases/latest/download/SalvaGodinez.exe">Descargar para Windows</a></p>
 </section>
 
 <section id="peligroso">
@@ -108,18 +115,34 @@ footer{text-align:center;padding:30px 0 50px;font-size:.9rem;color:#4d6169;borde
 </section>
 
 <section>
-<h2>Cómo verificar el hash</h2>
+<details>
+<summary>Verificación avanzada (SHA-256 y firma), para quien quiera comprobarlo</summary>
 <p>1) Abre la página de la <a href="https://github.com/ElBecerril/salva-godinez/releases/latest">última release</a> y copia el SHA-256 de las notas. 2) Abre PowerShell en la carpeta donde bajaste el archivo y corre:</p>
 <pre><code>Get-FileHash .\SalvaGodinez.exe -Algorithm SHA256</code></pre>
 <p>Si el código que sale es igual al de las notas, el archivo es el original.</p>
-<p>Para verificar la firma (opcional, requiere <a href="https://jedisct1.github.io/minisign/">minisign</a> y bajar también <code>SalvaGodinez.exe.minisig</code>):</p>
+<p>Para verificar la firma (opcional, requiere <a href="https://jedisct1.github.io/minisign/">minisign</a> y bajar también <a href="https://github.com/ElBecerril/salva-godinez/releases/latest/download/SalvaGodinez.exe.minisig"><code>SalvaGodinez.exe.minisig</code></a>):</p>
 <pre><code>minisign -Vm SalvaGodinez.exe -P RWQwK6GtS+MRF6SeD1s+jwKuGr9dv6nXhN3uhmzyM21fxZPtCFmjD7K4</code></pre>
 <p>El actualizador integrado hace esta misma verificación solo antes de instalar una versión nueva.</p>
+</details>
 </section>
 
 <footer>
 <p><a href="https://github.com/ElBecerril/salva-godinez">Código y releases en GitHub</a> &middot; Hecho por El_Becerril &middot; Licencia en el repositorio</p>
 </footer>
 </div>
+<script>
+// Boton de copiar en cada bloque de comandos (solo si el navegador lo permite).
+if (navigator.clipboard) document.querySelectorAll("pre").forEach(function (pre) {
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "copiar"; b.textContent = "Copiar";
+  b.onclick = function () {
+    navigator.clipboard.writeText(pre.textContent.trim()).then(function () {
+      b.textContent = "Copiado";
+      setTimeout(function () { b.textContent = "Copiar"; }, 1500);
+    });
+  };
+  pre.after(b);
+});
+</script>
 </body>
 </html>
