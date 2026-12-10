@@ -2,7 +2,7 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
-## [2.10.0] - sin publicar
+## [2.10.0] - 2026-12-10
 
 ### Seguridad
 - Un nombre de archivo con comillas tipográficas (“ ” ‘ ’) podía ejecutar
