@@ -1,5 +1,5 @@
 rich==14.3.2
-pypdf==6.21.2
+pypdf==6.21.4
 openpyxl==3.1.5
 Pillow==13.0.0
 # CA bundle para verificar HTTPS del auto-updater desde el .exe congelado:

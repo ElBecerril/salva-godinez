@@ -101,7 +101,7 @@ def search_temp_files(name_filter: str = "") -> list[dict]:
                             "fecha": datetime.fromtimestamp(stat.st_mtime).strftime(
                                 "%Y-%m-%d %H:%M"
                             ),
-                            "origen": "Autorecuperacion / Temp",
+                            "origen": "Autorrecuperación / Temp",
                         })
                     except OSError:
                         continue

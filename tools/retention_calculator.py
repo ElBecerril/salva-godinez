@@ -14,7 +14,7 @@ from utils import console
 # --- Logica (sin UI) ---
 
 def calculate_honorarios(subtotal: float) -> dict:
-    """Calcula retenciones para pagos por Honorarios (persona fisica).
+    """Calcula retenciones para pagos por Honorarios (persona física).
 
     Returns:
         dict con subtotal, iva, isr_retenido, iva_retenido, total
@@ -66,7 +66,7 @@ def calculate_resico(income: float) -> dict:
 # --- Interfaz de consola ---
 
 def _option_honorarios() -> None:
-    """Calculo de retenciones para pagos por Honorarios (persona fisica)."""
+    """Calculo de retenciones para pagos por Honorarios (persona física)."""
     console.print("\n[bold cyan]Retenciones por Honorarios[/bold cyan]\n")
 
     subtotal = _ask_float("[bold]Subtotal (monto antes de impuestos)[/bold]")
@@ -102,7 +102,7 @@ def _option_resico() -> None:
     TASA FIJA sobre el INGRESO TOTAL segun el rango en el que cae, no una
     cuota fija mas un porcentaje sobre el excedente.
     """
-    console.print("\n[bold cyan]ISR RESICO Personas Fisicas[/bold cyan]\n")
+    console.print("\n[bold cyan]ISR RESICO Personas Físicas[/bold cyan]\n")
 
     income = _ask_float("[bold]Ingreso mensual[/bold]")
     if not income:
@@ -110,7 +110,7 @@ def _option_resico() -> None:
 
     result = calculate_resico(income)
     if "error" in result:
-        console.print(f"[red]No se encontro el rango fiscal para ese monto: {result['error']}[/red]")
+        console.print(f"[red]No se encontró el rango fiscal para ese monto: {result['error']}[/red]")
         return
 
     lim_inf = result["lim_inf"]
@@ -132,7 +132,7 @@ def _option_resico() -> None:
     table.add_row("", "")
     table.add_row("[bold]ISR a pagar[/bold]", f"[red]{_fmt(isr_total)}[/red]")
     table.add_row("Tasa efectiva", f"{tasa_efectiva:.2f}%")
-    table.add_row("[bold green]Neto despues de ISR[/bold green]", f"[bold green]{_fmt(neto)}[/bold green]")
+    table.add_row("[bold green]Neto después de ISR[/bold green]", f"[bold green]{_fmt(neto)}[/bold green]")
 
     console.print(table)
     console.print(DISCLAIMER)
@@ -143,14 +143,14 @@ def retention_calculator_menu() -> None:
     while True:
         console.print(
             Panel(
-                "[bold]1[/bold] - Honorarios (persona fisica)\n"
-                "[bold]2[/bold] - RESICO (personas fisicas)\n"
+                "[bold]1[/bold] - Honorarios (persona física)\n"
+                "[bold]2[/bold] - RESICO (personas físicas)\n"
                 "[bold]0[/bold] - Volver",
                 title="[bold yellow]Retenciones de Honorarios[/bold yellow]",
                 box=box.ROUNDED,
             )
         )
-        choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+        choice = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
         if choice == "1":
             _option_honorarios()
@@ -159,7 +159,7 @@ def retention_calculator_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("1", "2"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")

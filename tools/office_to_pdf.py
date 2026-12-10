@@ -31,7 +31,7 @@ import os
 import subprocess
 
 from rich.markup import escape
-from rich.prompt import Prompt
+from rich.prompt import Confirm, Prompt
 
 from utils import console, ps_escape
 from tools.pdf_tools import _safe_output_path
@@ -199,7 +199,9 @@ def office_to_pdf_do(path: str, output: str | None = None, overwrite: bool = Fal
     if out_dir and not os.path.isdir(out_dir):
         return {"ok": False, "error": "convert_error", "detail": f"No existe la carpeta {out_dir}"}
 
-    ps = _build_ps_script(app, in_path, output)
+    # Sin esto, PowerShell escribe en la pagina de codigos de la consola y los
+    # mensajes de Office con acentos llegan con caracteres de reemplazo.
+    ps = "[Console]::OutputEncoding = [Text.Encoding]::UTF8\n" + _build_ps_script(app, in_path, output)
 
     try:
         result = subprocess.run(
@@ -222,7 +224,7 @@ def office_to_pdf_do(path: str, output: str | None = None, overwrite: bool = Fal
             return {"ok": True, "output": output}
         return {
             "ok": False, "error": "convert_error",
-            "detail": "Office reporto exito pero no se genero el PDF",
+            "detail": "Office reportó éxito pero no se generó el PDF",
         }
 
     for linea in salida.splitlines():
@@ -230,8 +232,78 @@ def office_to_pdf_do(path: str, output: str | None = None, overwrite: bool = Fal
             detalle = linea[len("SG_ERR:"):].strip()
             return {"ok": False, "error": _classify_error(detalle, app), "detail": detalle}
 
-    detalle = salida or (result.stderr or "").strip() or "PowerShell no devolvio nada"
+    detalle = salida or (result.stderr or "").strip() or "PowerShell no devolvió nada"
     return {"ok": False, "error": _classify_error(detalle, app), "detail": detalle}
+
+
+# ============================================================
+# --- Conversion por lote ---
+# ============================================================
+
+# Al convertir una carpeta entera no se toman .txt ni .csv: suelen ser datos o
+# notas sueltas que nadie pidio pasar a PDF. Eligiendolos a mano si se pueden.
+_EXTS_CARPETA = SUPPORTED_EXTS - {".txt", ".csv"}
+
+# Errores que se repetirian en todos los archivos: no tiene caso seguir.
+_ERRORES_FATALES = {"no_office", "not_windows"}
+
+
+def list_office_files(folder: str) -> list[str]:
+    """Documentos de Office de una carpeta (sin subcarpetas), ordenados.
+
+    Ignora los "~$nombre.docx", que son los archivos de bloqueo que Office crea
+    mientras un documento esta abierto.
+    """
+    rutas = []
+    for nombre in sorted(os.listdir(folder), key=str.lower):
+        if nombre.startswith("~$"):
+            continue
+        if os.path.splitext(nombre)[1].lower() not in _EXTS_CARPETA:
+            continue
+        ruta = os.path.join(folder, nombre)
+        if os.path.isfile(ruta):
+            rutas.append(ruta)
+    return rutas
+
+
+def office_to_pdf_batch_do(paths: list[str], out_dir: str | None = None,
+                           progress=None) -> dict:
+    """Convierte varios documentos a PDF, uno tras otro. Sin UI.
+
+    Cada PDF queda junto a su original, o en `out_dir` si se indica. Nunca
+    sobrescribe: si el nombre ya existe (incluido "informe.doc" junto a
+    "informe.docx") se agrega un sufijo numerico. Un archivo que falla no
+    detiene a los demas, salvo que el error sea de la computadora (sin Office).
+
+    `progress(indice, total, ruta)` se llama antes de convertir cada archivo.
+
+    Retorna {"done": [pdfs creados], "failed": [(ruta, resultado)],
+    "skipped": [rutas sin intentar], "fatal": razon o None}.
+    """
+    done, failed = [], []
+    fatal = None
+    total = len(paths)
+    intentados = 0
+
+    for indice, path in enumerate(paths, 1):
+        if progress:
+            progress(indice, total, path)
+        output = None
+        if out_dir:
+            base = os.path.splitext(os.path.basename(path))[0]
+            output = os.path.join(out_dir, base + ".pdf")
+        res = office_to_pdf_do(path, output, overwrite=False)
+        intentados = indice
+        if res["ok"]:
+            done.append(res["output"])
+            continue
+        failed.append((path, res))
+        if res.get("error") in _ERRORES_FATALES:
+            fatal = res["error"]
+            break
+
+    return {"done": done, "failed": failed, "skipped": list(paths[intentados:]),
+            "fatal": fatal}
 
 
 # ============================================================
@@ -243,16 +315,16 @@ ERROR_MENSAJES = {
     "unsupported": "Ese tipo de archivo no se puede convertir. Sirve para Word "
                    "(.doc/.docx/.rtf/.odt), Excel (.xls/.xlsx/.csv) y "
                    "PowerPoint (.ppt/.pptx).",
-    "not_found": "No encontre ese archivo. Revisa la ruta.",
-    "not_windows": "Esta funcion necesita Windows con Office instalado.",
-    "no_office": "No encontre Microsoft Office instalado en esta computadora. "
-                 "Esta funcion usa el Word/Excel/PowerPoint que ya tienes para "
+    "not_found": "No encontré ese archivo. Revisa la ruta.",
+    "not_windows": "Esta función necesita Windows con Office instalado.",
+    "no_office": "No encontré Microsoft Office instalado en esta computadora. "
+                 "Esta función usa el Word/Excel/PowerPoint que ya tienes para "
                  "generar el PDF con el formato exacto.",
-    "password": "El archivo esta protegido con contrasena. Abrelo en Office, "
-                "quitale la proteccion y vuelve a intentar.",
-    "in_use": "El archivo esta abierto en otro programa. Cierralo y vuelve a "
+    "password": "El archivo está protegido con contraseña. Ábrelo en Office, "
+                "quítale la protección y vuelve a intentar.",
+    "in_use": "El archivo está abierto en otro programa. Ciérralo y vuelve a "
               "intentar.",
-    "timeout": "Office tardo demasiado y se cancelo la conversion. Si el "
+    "timeout": "Office tardó demasiado y se canceló la conversión. Si el "
                "documento es muy grande, intenta cerrando otros programas.",
     "convert_error": "No se pudo convertir el archivo.",
 }
@@ -273,17 +345,25 @@ def office_to_pdf_menu() -> None:
     """Interfaz de consola: convertir documentos de Office a PDF."""
     console.print("\n[bold cyan]Convertir Word/Excel/PowerPoint a PDF[/bold cyan]\n")
     console.print(
-        "[dim]Usa el Office instalado en esta computadora, asi que el PDF "
-        "queda con el formato exacto del documento.[/dim]\n"
+        "[dim]Usa el Office instalado en esta computadora, así que el PDF "
+        "queda con el formato exacto del documento.\n"
+        "Si indicas una carpeta se convierten todos sus documentos (sin "
+        "subcarpetas, ni .txt/.csv).[/dim]\n"
     )
 
-    entrada = Prompt.ask("[bold]Ruta del archivo (o Enter para cancelar)[/bold]", default="").strip()
+    entrada = Prompt.ask(
+        "[bold]Ruta del archivo o carpeta (o Enter para cancelar)[/bold]", default=""
+    ).strip()
     if not entrada:
         console.print("[yellow]Cancelado.[/yellow]")
         return
 
     # Comillas: la gente pega rutas con comillas desde el Explorador.
     path = entrada.strip('"').strip("'")
+
+    if os.path.isdir(path):
+        _convertir_carpeta(path)
+        return
 
     ext = os.path.splitext(path)[1].lower()
     if not get_app_for_extension(ext):
@@ -301,3 +381,42 @@ def office_to_pdf_menu() -> None:
         console.print(f"\n[bold green]Listo. PDF creado:[/bold green] {escape(res['output'])}")
     else:
         _print_error(res)
+
+
+def _convertir_carpeta(folder: str) -> None:
+    """Consola: convierte todos los documentos de una carpeta."""
+    try:
+        rutas = list_office_files(folder)
+    except OSError as e:
+        console.print(f"\n[bold red]No pude leer esa carpeta: {escape(str(e))}[/bold red]")
+        return
+    if not rutas:
+        console.print("\n[yellow]No encontré documentos de Office en esa carpeta.[/yellow]")
+        return
+
+    console.print(f"\nDocumentos encontrados: [bold]{len(rutas)}[/bold]")
+    for ruta in rutas:
+        console.print(f"  [dim]{escape(os.path.basename(ruta))}[/dim]")
+    if not Confirm.ask("\n[bold]¿Convertirlos a PDF?[/bold]", default=True):
+        console.print("[yellow]Cancelado.[/yellow]")
+        return
+
+    with console.status("[bold green]Convirtiendo con Office...") as status:
+        def avance(indice, total, ruta) -> None:
+            status.update(
+                f"[bold green]Convirtiendo {indice} de {total}:[/bold green] "
+                f"{escape(os.path.basename(ruta))}"
+            )
+
+        res = office_to_pdf_batch_do(rutas, progress=avance)
+
+    if res["fatal"]:
+        _print_error(res["failed"][-1][1])
+    console.print(f"\n[bold green]PDF creados: {len(res['done'])} de {len(rutas)}[/bold green]")
+    for pdf in res["done"]:
+        console.print(f"  {escape(pdf)}")
+    if res["failed"] and not res["fatal"]:
+        console.print("\n[bold red]No se pudieron convertir:[/bold red]")
+        for ruta, fallo in res["failed"]:
+            motivo = ERROR_MENSAJES.get(fallo.get("error"), ERROR_MENSAJES["convert_error"])
+            console.print(f"  {escape(os.path.basename(ruta))}: {motivo}")

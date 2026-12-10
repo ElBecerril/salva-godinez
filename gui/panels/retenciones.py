@@ -17,23 +17,23 @@ from tools.retention_calculator import calculate_honorarios, calculate_resico
 _DISCLAIMER_TEXTO = re.sub(r"\[/?[a-z]+\]", "", DISCLAIMER)
 
 _OPCIONES = (
-    ("honorarios", "Honorarios (persona fisica)"),
-    ("resico", "RESICO (personas fisicas)"),
+    ("honorarios", "Honorarios (persona física)"),
+    ("resico", "RESICO (personas físicas)"),
 )
 
 
 class PanelRetenciones(ToolPanel):
     TITULO = "Retenciones de honorarios"
     DESCRIPCION = (
-        "Calcula las retenciones de un pago por honorarios (persona fisica) "
-        "o el ISR de RESICO segun el ingreso mensual."
+        "Calcula las retenciones de un pago por honorarios (persona física) "
+        "o el ISR de RESICO según el ingreso mensual."
     )
 
     def build(self) -> None:
         opciones = ttk.Frame(self.body, style="Panel.TFrame")
         opciones.pack(fill="x")
 
-        ttk.Label(opciones, text="Calculo:", style="Panel.TLabel").pack(side="left")
+        ttk.Label(opciones, text="Cálculo:", style="Panel.TLabel").pack(side="left")
 
         self._var_calculo = tk.StringVar(value=_OPCIONES[0][0])
         for valor, etiqueta in _OPCIONES:
@@ -115,13 +115,13 @@ class PanelRetenciones(ToolPanel):
         try:
             monto = float(texto)
         except ValueError:
-            self._estado.alerta("Escribe un numero, por ejemplo 15000")
+            self._estado.alerta("Escribe un número, por ejemplo 15000")
             return
 
         # float() acepta "nan" e "inf": no son montos y llegaban a la tabla como
         # "$nan"/"$inf" con el cartel de "Calculo listo".
         if not math.isfinite(monto) or monto <= 0:
-            self._estado.alerta("Escribe un numero, por ejemplo 15000")
+            self._estado.alerta("Escribe un número, por ejemplo 15000")
             return
 
         if self._var_calculo.get() == "honorarios":
@@ -144,7 +144,7 @@ class PanelRetenciones(ToolPanel):
         self._fila("Total en factura (subtotal + IVA)", fmt(subtotal + iva))
 
         self._total_label.configure(text=f"Total a recibir: {fmt(total)}")
-        self._estado.exito("Calculo listo.")
+        self._estado.exito("Cálculo listo.")
 
     def _mostrar_resico(self, income: float) -> None:
         result = calculate_resico(income)
@@ -168,7 +168,7 @@ class PanelRetenciones(ToolPanel):
         self._fila(f"Tasa fija del rango ({tasa:.2%})", fmt(isr_total))
         self._fila("ISR a pagar", fmt(isr_total), negrita=True)
         self._fila("Tasa efectiva", f"{tasa_efectiva:.2f}%")
-        self._fila("Neto despues de ISR", fmt(neto), negrita=True)
+        self._fila("Neto después de ISR", fmt(neto), negrita=True)
 
-        self._total_label.configure(text=f"Neto despues de ISR: {fmt(neto)}")
-        self._estado.exito("Calculo listo.")
+        self._total_label.configure(text=f"Neto después de ISR: {fmt(neto)}")
+        self._estado.exito("Cálculo listo.")

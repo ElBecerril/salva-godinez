@@ -1,5 +1,6 @@
 """Funciones utilitarias compartidas entre searchers y tools."""
 
+import atexit
 import ctypes
 import os
 import string
@@ -36,9 +37,28 @@ def asegurar_consola_texto() -> None:
         ATTACH_PARENT_PROCESS = -1  # ctypes lo pasa como DWORD 0xFFFFFFFF
         if not kernel32.AttachConsole(ATTACH_PARENT_PROCESS):
             kernel32.AllocConsole()
-        sys.stdout = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
-        sys.stderr = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
-        sys.stdin = open("CONIN$", "r", encoding="utf-8", errors="replace")
+        # La salida va en UTF-8 (con tildes): la consola debe interpretarla asi.
+        # Sin esto, en cmd con cp850/cp437 (lo normal en Windows en espanol)
+        # las tildes salian como "Ã³".
+        # La pagina de codigos es de la consola, no del proceso: si no se
+        # restaura al salir, la cmd del usuario se queda en 65001.
+        cp_salida, cp_entrada = kernel32.GetConsoleOutputCP(), kernel32.GetConsoleCP()
+        kernel32.SetConsoleOutputCP(65001)
+        kernel32.SetConsoleCP(65001)
+        if cp_salida:
+            atexit.register(kernel32.SetConsoleOutputCP, cp_salida)
+        if cp_entrada:
+            atexit.register(kernel32.SetConsoleCP, cp_entrada)
+        # Respetar redirecciones (> archivo, | tuberia): solo se reconecta un
+        # flujo si no existe (el .exe de ventana no tiene) o es la consola.
+        def _es_consola(flujo) -> bool:
+            return flujo is None or (hasattr(flujo, "isatty") and flujo.isatty())
+        if _es_consola(sys.stdout):
+            sys.stdout = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
+        if _es_consola(sys.stderr):
+            sys.stderr = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
+        if _es_consola(sys.stdin):
+            sys.stdin = open("CONIN$", "r", encoding="utf-8", errors="replace")
     except OSError:
         # Si algo falla al montar la consola, el modo texto no imprimira, pero
         # la app no debe tumbarse por eso.
@@ -54,6 +74,11 @@ def ps_escape(value: str) -> str:
     value = value.replace("`", "``")
     value = value.replace('"', '`"')
     value = value.replace("$", "`$")
+    # PowerShell trata como comillas las tipograficas (U+201C/D/E/F para dobles,
+    # U+2018/9/A/B para simples). Un nombre de archivo con una de ellas cerraba
+    # la cadena y permitia inyectar comandos. Windows las permite en nombres.
+    for ch in "“”„‟‘’‚‛":
+        value = value.replace(ch, "`" + ch)
     return value
 
 
@@ -144,7 +169,7 @@ def get_openpyxl():
         return openpyxl
     except ImportError:
         console.print(
-            "[bold red]openpyxl no esta instalado.[/bold red]\n"
+            "[bold red]openpyxl no está instalado.[/bold red]\n"
             "[dim]Ejecuta: pip install openpyxl[/dim]"
         )
         return None

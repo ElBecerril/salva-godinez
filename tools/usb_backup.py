@@ -118,7 +118,7 @@ def _copy_files(
 
 def usb_backup_menu() -> None:
     """Menu de respaldo rapido a USB."""
-    console.print("\n[bold cyan]Respaldo Rapido a USB[/bold cyan]\n")
+    console.print("\n[bold cyan]Respaldo Rápido a USB[/bold cyan]\n")
 
     drives = get_removable_drives()
     if not drives:
@@ -144,7 +144,7 @@ def usb_backup_menu() -> None:
         console.print("[red]No se encontraron las carpetas de origen (Desktop, Documents).[/red]")
         return
 
-    with console.status("[bold green]Calculando tamano del respaldo..."):
+    with console.status("[bold green]Calculando tamaño del respaldo..."):
         total_bytes, file_count = _calculate_backup_size(valid_sources)
 
     # Verificar espacio disponible
@@ -159,7 +159,7 @@ def usb_backup_menu() -> None:
     table.add_column("")
     table.add_row("Carpetas de origen", ", ".join(os.path.basename(s) for s in valid_sources))
     table.add_row("Archivos a copiar", str(file_count))
-    table.add_row("Tamano total", format_size(total_bytes))
+    table.add_row("Tamaño total", format_size(total_bytes))
     table.add_row("Espacio libre en USB", format_size(free))
     console.print(table)
 
@@ -175,7 +175,7 @@ def usb_backup_menu() -> None:
     console.print(f"\n[dim]Destino: {dest_base}[/dim]")
 
     confirm = Prompt.ask(
-        "[bold]Iniciar respaldo?[/bold]",
+        "[bold]¿Iniciar respaldo?[/bold]",
         choices=["s", "n"], default="s",
     )
     if confirm != "s":
@@ -197,7 +197,7 @@ def usb_backup_menu() -> None:
     if failed:
         console.print(f"\n[bold yellow]Respaldo completado con errores.[/bold yellow]")
     else:
-        console.print(f"\n[bold green]Respaldo completado![/bold green]")
+        console.print(f"\n[bold green]¡Respaldo completado![/bold green]")
     console.print(f"  Archivos copiados: [bold]{copied}[/bold]")
     if skipped:
         console.print(f"  Archivos sin cambios (omitidos): [dim]{skipped}[/dim]")
@@ -208,5 +208,5 @@ def usb_backup_menu() -> None:
                 f"    [red]{escape(os.path.basename(src_file))}: {escape(str(error))}[/red]"
             )
         if len(failed) > 10:
-            console.print(f"    [dim]... y {len(failed) - 10} archivo(s) mas[/dim]")
-    console.print(f"  Ubicacion: [bold]{dest_base}[/bold]")
+            console.print(f"    [dim]... y {len(failed) - 10} archivo(s) más[/dim]")
+    console.print(f"  Ubicación: [bold]{dest_base}[/bold]")

@@ -35,7 +35,7 @@ corren en Windows.
 ## Estilo
 
 - Sigue el estilo del código existente; no reformatees archivos enteros de más.
-- Los textos de la interfaz y los comentarios van en **español sin acentos**.
+- Los textos de la interfaz van en **español correcto, con tildes y eñes** ("contraseña", "configuración", "¿Qué pasó?"). `tests/test_ortografia.py` avisa si se cuela una palabra sin tilde. Los comentarios pueden ir sin acentos.
 - Un PR = un objetivo. Cambios sin relación, en PRs separados.
 
 ## Antes de proponer una feature grande

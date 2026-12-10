@@ -226,16 +226,16 @@ def consolidator_menu() -> None:
             box=box.ROUNDED,
         )
     )
-    mode = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    mode = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
     if mode == "1":
         console.print("\n[bold cyan]Unir archivos Excel[/bold cyan]")
-        console.print("[dim]Ingresa las rutas de los archivos (vacio para terminar):[/dim]\n")
+        console.print("[dim]Ingresa las rutas de los archivos (vacío para terminar):[/dim]\n")
 
         paths = []
         while True:
             path = Prompt.ask(
-                f"  [bold]Archivo {len(paths) + 1}[/bold] (vacio para terminar)",
+                f"  [bold]Archivo {len(paths) + 1}[/bold] (vacío para terminar)",
                 default="",
             ).strip().strip('"')
             if not path:
@@ -258,8 +258,8 @@ def consolidator_menu() -> None:
         ).strip().strip('"')
 
         console.print(
-            "[yellow]Aviso:[/yellow] las formulas de los archivos de origen se convierten "
-            "a sus valores actuales. Si algun archivo no fue abierto/recalculado en Excel "
+            "[yellow]Aviso:[/yellow] las fórmulas de los archivos de origen se convierten "
+            "a sus valores actuales. Si algún archivo no fue abierto/recalculado en Excel "
             "antes de esto, esas celdas pueden llegar vacias."
         )
 
@@ -271,19 +271,19 @@ def consolidator_menu() -> None:
 
         if result["forced_xlsx"]:
             console.print(
-                "[yellow]El archivo de salida se genero como .xlsx: ninguno de los archivos "
-                "de origen tenia macros VBA, un .xlsm sin macros queda corrupto.[/yellow]"
+                "[yellow]El archivo de salida se generó como .xlsx: ninguno de los archivos "
+                "de origen tenía macros VBA, un .xlsm sin macros queda corrupto.[/yellow]"
             )
 
         if result["output_conflict"]:
             console.print(
                 "[red]La ruta de salida no puede ser igual a uno de los archivos de entrada "
-                "(se perderia el original). Elige otra ruta.[/red]"
+                "(se perdería el original). Elige otra ruta.[/red]"
             )
 
         if result["save_error"]:
             console.print(
-                f"[red]Error al guardar archivo (revisa que no este abierto o el espacio en disco): {escape(result['save_error'])}[/red]"
+                f"[red]Error al guardar archivo (revisa que no esté abierto o el espacio en disco): {escape(result['save_error'])}[/red]"
             )
 
         if result["sheets"]:
@@ -309,27 +309,27 @@ def consolidator_menu() -> None:
 
         console.print(
             "\n[yellow]Aviso:[/yellow] por defecto se asume que [bold]todas[/bold] las hojas "
-            "tienen encabezado, y se descartara la primera fila de la hoja 2 en adelante "
+            "tienen encabezado, y se descartará la primera fila de la hoja 2 en adelante "
             "(la de la primera hoja se conserva completa). Si alguna hoja NO trae encabezado, "
-            "esa fila de datos se perderia."
+            "esa fila de datos se perdería."
         )
         console.print(
-            "[yellow]Aviso:[/yellow] las formulas se convierten a sus valores actuales. Si el "
+            "[yellow]Aviso:[/yellow] las fórmulas se convierten a sus valores actuales. Si el "
             "archivo no fue abierto/recalculado en Excel antes de esto, esas celdas pueden "
             "llegar vacias."
         )
         has_header = Prompt.ask(
-            "[bold]Todas las hojas tienen fila de encabezado?[/bold]",
+            "[bold]¿Todas las hojas tienen fila de encabezado?[/bold]",
             choices=["s", "n"], default="s",
         )
         if has_header == "n":
-            console.print("[dim]Se conservaran todas las filas de todas las hojas.[/dim]")
+            console.print("[dim]Se conservarán todas las filas de todas las hojas.[/dim]")
         confirm = Prompt.ask(
-            "[bold]Continuar con la union de hojas?[/bold]",
+            "[bold]¿Continuar con la unión de hojas?[/bold]",
             choices=["s", "n"], default="s",
         )
         if confirm != "s":
-            console.print("[dim]Operacion cancelada.[/dim]")
+            console.print("[dim]Operación cancelada.[/dim]")
             return
 
         with console.status("[bold green]Uniendo hojas..."):
@@ -341,18 +341,18 @@ def consolidator_menu() -> None:
         if result["input_conflict"]:
             console.print(
                 "[red]La ruta de salida no puede ser igual al archivo de entrada "
-                "(se perderia el original). Elige otra ruta.[/red]"
+                "(se perdería el original). Elige otra ruta.[/red]"
             )
 
         if result["forced_xlsx"]:
             console.print(
-                "[yellow]El archivo de salida se genero como .xlsx: el resultado no tiene "
+                "[yellow]El archivo de salida se generó como .xlsx: el resultado no tiene "
                 "macros VBA, un .xlsm sin macros queda corrupto.[/yellow]"
             )
 
         if result["save_error"]:
             console.print(
-                f"[red]Error al guardar archivo (revisa que no este abierto o el espacio en disco): {escape(result['save_error'])}[/red]"
+                f"[red]Error al guardar archivo (revisa que no esté abierto o el espacio en disco): {escape(result['save_error'])}[/red]"
             )
 
         if result["rows"]:
@@ -361,4 +361,4 @@ def consolidator_menu() -> None:
     elif mode == "0":
         return
     else:
-        console.print("[red]Opcion no valida.[/red]")
+        console.print("[red]Opción no válida.[/red]")

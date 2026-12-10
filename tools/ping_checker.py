@@ -90,10 +90,10 @@ def ping_checker_menu() -> None:
         console.print("[red]Debes ingresar una IP o nombre.[/red]")
         return
     if host.startswith("-") or host.startswith("/"):
-        console.print("[red]Nombre de host invalido: no puede empezar con '-' o '/'.[/red]")
+        console.print("[red]Nombre de host inválido: no puede empezar con '-' o '/'.[/red]")
         return
     if not re.match(r"^[A-Za-z0-9.:_-]+$", host):
-        console.print("[red]Nombre de host o IP invalido.[/red]")
+        console.print("[red]Nombre de host o IP inválido.[/red]")
         return
 
     with console.status(f"[bold green]Haciendo ping a {host}..."):
@@ -105,19 +105,19 @@ def ping_checker_menu() -> None:
         console.print(f"\n[bold red]Sin respuesta de {host}[/bold red]")
 
     table = Table()
-    table.add_column("Metrica", style="bold")
+    table.add_column("Métrica", style="bold")
     table.add_column("Valor")
     table.add_row("Enviados", str(info["sent"]))
     table.add_row("Recibidos", str(info["received"]))
     table.add_row("Perdidos", str(info["lost"]))
-    table.add_row("Min (ms)", str(info["min_ms"]))
-    table.add_row("Max (ms)", str(info["max_ms"]))
+    table.add_row("Mín (ms)", str(info["min_ms"]))
+    table.add_row("Máx (ms)", str(info["max_ms"]))
     table.add_row("Promedio (ms)", str(info["avg_ms"]))
     console.print(table)
 
     # Ofrecer verificar puertos de impresora
     check_ports = Prompt.ask(
-        "\n[bold]Verificar puertos de impresora?[/bold]",
+        "\n[bold]¿Verificar puertos de impresora?[/bold]",
         choices=["s", "n"], default="n",
     )
     if check_ports == "s":

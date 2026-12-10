@@ -19,17 +19,17 @@ from tools.image_converter import (
 )
 
 _TIPOS_DIALOGO = [
-    ("Imagenes", " ".join(f"*{ext}" for ext in sorted(IMAGE_EXTENSIONS))),
+    ("Imágenes", " ".join(f"*{ext}" for ext in sorted(IMAGE_EXTENSIONS))),
     ("Todos los archivos", "*.*"),
 ]
 
 
 class PanelImagenes(ToolPanel):
-    TITULO = "Convertir imagenes"
+    TITULO = "Convertir imágenes"
     DESCRIPCION = (
-        "Convierte imagenes entre PNG, JPG, BMP, WEBP e ICO. Elige uno o "
+        "Convierte imágenes entre PNG, JPG, BMP, WEBP e ICO. Elige uno o "
         "varios archivos (o una carpeta completa), el formato destino y "
-        "donde guardar el resultado."
+        "dónde guardar el resultado."
     )
 
     def build(self) -> None:
@@ -45,7 +45,7 @@ class PanelImagenes(ToolPanel):
             origen, text="Elegir carpeta...", command=self._elegir_carpeta,
         ).pack(side="left", padx=(10, 0))
 
-        self._label_origen = ttk.Label(self.body, text="Ningun archivo seleccionado.", style="Panel.TLabel")
+        self._label_origen = ttk.Label(self.body, text="Ningún archivo seleccionado.", style="Panel.TLabel")
         self._label_origen.pack(anchor="w", pady=(8, 0))
 
         opciones = ttk.Frame(self.body, style="Panel.TFrame")
@@ -107,7 +107,7 @@ class PanelImagenes(ToolPanel):
 
     def _elegir_archivos(self) -> None:
         rutas = filedialog.askopenfilenames(
-            title="Elegir imagenes", filetypes=_TIPOS_DIALOGO, parent=self,
+            title="Elegir imágenes", filetypes=_TIPOS_DIALOGO, parent=self,
         )
         if not rutas:
             return
@@ -119,19 +119,19 @@ class PanelImagenes(ToolPanel):
             self._var_destino.set(os.path.dirname(self._archivos[0]) or ".")
 
     def _elegir_carpeta(self) -> None:
-        carpeta = filedialog.askdirectory(title="Elegir carpeta con imagenes", parent=self)
+        carpeta = filedialog.askdirectory(title="Elegir carpeta con imágenes", parent=self)
         if not carpeta:
             return
         collected = _collect_images(carpeta)
         if collected["error"]:
             self._estado.alerta(collected["error"])
             self._archivos = []
-            self._label_origen.configure(text="Ningun archivo seleccionado.")
+            self._label_origen.configure(text="Ningún archivo seleccionado.")
             return
         self._archivos = collected["images"]
         if not self._archivos:
-            self._estado.alerta("No se encontraron imagenes en esa carpeta.")
-            self._label_origen.configure(text="Ningun archivo seleccionado.")
+            self._estado.alerta("No se encontraron imágenes en esa carpeta.")
+            self._label_origen.configure(text="Ningún archivo seleccionado.")
             return
         self._estado.limpiar()
         self._label_origen.configure(
@@ -164,7 +164,7 @@ class PanelImagenes(ToolPanel):
 
         Image = _get_pillow()
         if not Image:
-            self._estado.alerta("Pillow no esta instalado. Ejecuta: pip install Pillow")
+            self._estado.alerta("Pillow no está instalado. Ejecuta: pip install Pillow")
             return
 
         try:

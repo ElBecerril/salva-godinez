@@ -1,6 +1,7 @@
 """Herramientas PDF: unir, dividir, rotar, eliminar, reordenar, extraer texto, convertir y mas."""
 
 import getpass
+import io
 import os
 
 from rich.markup import escape
@@ -112,8 +113,8 @@ def pdf_to_word_do(fitz, Document, path, output, overwrite=False):
 
 
 MENSAJE_NO_CRYPTO = (
-    "Este PDF usa cifrado AES y a esta version le falta el componente para "
-    "leerlo. Descarga la version mas reciente de SalvaGodinez."
+    "Este PDF usa cifrado AES y a esta versión le falta el componente para "
+    "leerlo. Descarga la versión más reciente de SalvaGodinez."
 )
 
 
@@ -234,18 +235,18 @@ def parse_page_selection(selection: str, total: int):
                 start, end = part.split("-")
                 start, end = int(start), int(end)
                 if start < 1 or end > total or start > end:
-                    return None, f"Rango invalido: {part}. El PDF tiene paginas 1-{total}."
+                    return None, f"Rango inválido: {part}. El PDF tiene páginas 1-{total}."
                 indices.update(range(start - 1, end))
             except ValueError:
-                return None, f"Formato invalido: {part}. Usa: inicio-fin (ej: 2-4)"
+                return None, f"Formato inválido: {part}. Usa: inicio-fin (ej: 2-4)"
         else:
             try:
                 num = int(part)
                 if num < 1 or num > total:
-                    return None, f"Pagina {num} fuera de rango. El PDF tiene paginas 1-{total}."
+                    return None, f"Página {num} fuera de rango. El PDF tiene páginas 1-{total}."
                 indices.add(num - 1)
             except ValueError:
-                return None, f"Formato invalido: {part}. Usa numeros separados por comas."
+                return None, f"Formato inválido: {part}. Usa números separados por comas."
     return indices, None
 
 
@@ -258,9 +259,9 @@ def parse_reorder(order_str: str, total: int):
     try:
         new_order = [int(x.strip()) for x in order_str.split(",")]
     except ValueError:
-        return None, "Formato invalido. Usa numeros separados por comas."
+        return None, "Formato inválido. Usa números separados por comas."
     if sorted(new_order) != list(range(1, total + 1)):
-        return None, f"Debes incluir todas las paginas (1-{total}) exactamente una vez."
+        return None, f"Debes incluir todas las páginas (1-{total}) exactamente una vez."
     return new_order, None
 
 
@@ -271,7 +272,7 @@ def parse_dpi(dpi_str: str):
         if dpi < 72 or dpi > 600:
             return None, "DPI debe estar entre 72 y 600."
     except ValueError:
-        return None, "DPI invalido."
+        return None, "DPI inválido."
     return dpi, None
 
 
@@ -282,13 +283,13 @@ def get_pdf_metadata_fields(meta):
     que tienen valor.
     """
     fields = [
-        ("Titulo", meta.title),
+        ("Título", meta.title),
         ("Autor", meta.author),
         ("Asunto", meta.subject),
         ("Creador", meta.creator),
         ("Productor", meta.producer),
-        ("Fecha creacion", str(meta.creation_date) if meta.creation_date else None),
-        ("Fecha modificacion", str(meta.modification_date) if meta.modification_date else None),
+        ("Fecha creación", str(meta.creation_date) if meta.creation_date else None),
+        ("Fecha modificación", str(meta.modification_date) if meta.modification_date else None),
     ]
     return [(label, value) for label, value in fields if value]
 
@@ -327,7 +328,7 @@ def merge_pdfs_do(paths, output, overwrite=False):
                 for page in reader.pages:
                     writer.add_page(page)
             except Exception as e:
-                warnings.append(f"PDF corrupto, cifrado o invalido: {os.path.basename(path)} — {e}")
+                warnings.append(f"PDF corrupto, cifrado o inválido: {os.path.basename(path)} — {e}")
                 continue
 
         if len(writer.pages) == 0:
@@ -457,7 +458,7 @@ def extract_text_do(pypdf, reader, path):
         for i, page in enumerate(reader.pages, 1):
             page_text = page.extract_text()
             if page_text:
-                text_parts.append(f"--- Pagina {i} ---\n{page_text}")
+                text_parts.append(f"--- Página {i} ---\n{page_text}")
 
         if not text_parts:
             return {"ok": False, "error": "no_text"}
@@ -476,25 +477,173 @@ def extract_text_do(pypdf, reader, path):
         return {"ok": False, "error": "extract_error", "detail": str(e)}
 
 
+def _a_rgb(Image, img):
+    """Devuelve la imagen en RGB (lo que admite un PDF), cerrando la anterior."""
+    if img.mode == "RGB":
+        return img
+    # Escaneos en gris de 16 bits: convert() recorta a 255 y salen casi blancos.
+    if img.mode.startswith("I;16"):
+        gris = img.convert("I").point(lambda v: v * (1 / 256)).convert("L")
+        img.close()
+        img = gris
+    # RGBA/P/LA → RGB sobre fondo blanco para no dejar transparencias en negro.
+    if img.mode in ("RGBA", "P", "LA"):
+        background = Image.new("RGB", img.size, (255, 255, 255))
+        if img.mode == "P":
+            img = img.convert("RGBA")
+        background.paste(img, mask=img.split()[-1] if "A" in img.mode else None)
+        img.close()
+        return background
+    converted = img.convert("RGB")
+    img.close()
+    return converted
+
+
+# ============================================================
+# --- Agregar paginas ---
+# ============================================================
+
+EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+_CARTA = (612.0, 792.0)  # puntos
+
+
+def parse_insert_position(modo: str, pagina_str: str, total: int):
+    """Traduce donde insertar a "cuantas paginas del original van antes".
+
+    modo: "inicio" | "final" | "despues" (usa pagina_str).
+    Retorna (posicion, error): posicion entre 0 y total.
+    """
+    if modo == "inicio":
+        return 0, None
+    if modo == "final":
+        return total, None
+    try:
+        num = int(pagina_str.strip())
+    except ValueError:
+        return None, "Escribe el número de página después de la cual van las nuevas."
+    if num < 1 or num > total:
+        return None, f"Página {num} fuera de rango. El PDF tiene páginas 1-{total}."
+    return num, None
+
+
+def _imagen_a_pagina(pypdf, Image, path, ancho, alto):
+    """Convierte una imagen en una pagina PDF que cabe en (ancho, alto) puntos.
+
+    Sin escalar, una foto de celular de 4000 px saldria como una pagina de
+    metro y medio junto a las hojas carta del original.
+    """
+    from PIL import ImageOps
+
+    with Image.open(path) as original:
+        # Las fotos de celular guardan el giro en EXIF en vez de rotar los pixeles.
+        img = _a_rgb(Image, ImageOps.exif_transpose(original))
+        buf = io.BytesIO()
+        try:
+            img.save(buf, "PDF")
+        finally:
+            img.close()
+    buf.seek(0)
+    page = pypdf.PdfReader(buf).pages[0]
+    w, h = float(page.mediabox.width), float(page.mediabox.height)
+    # Una imagen apaisada usa la hoja acostada.
+    if (w > h) != (ancho > alto):
+        ancho, alto = alto, ancho
+    page.scale_by(min(ancho / w, alto / h))
+    return page
+
+
+def _tamano_visible(page):
+    """(ancho, alto) de la pagina tal como se ve, contando su rotacion."""
+    w, h = float(page.mediabox.width), float(page.mediabox.height)
+    return (h, w) if page.rotation % 180 else (w, h)
+
+
+def insert_pages_do(pypdf, reader, path, sources, position):
+    """Inserta PDFs y/o imagenes (`sources`, en orden) dentro de un PDF abierto.
+
+    `position` es cuantas paginas del original quedan antes de lo nuevo (0 = al
+    principio). Guarda una copia. Si un archivo a agregar falla no se escribe
+    nada: un PDF al que le faltan hojas sin que se note es peor que un error.
+
+    Retorna {"ok": True, "output", "added", "total_pages"} o
+    {"ok": False, "error": "source_error", "source", "reason"} o
+    {"ok": False, "error": <detalle>}.
+    """
+    try:
+        writer = pypdf.PdfWriter(clone_from=reader)
+        total = len(writer.pages)
+        if total:
+            vecina = writer.pages[min(max(position - 1, 0), total - 1)]
+            ancho, alto = _tamano_visible(vecina)
+        else:
+            ancho, alto = _CARTA
+
+        index = position
+        for source in sources:
+            def fallo(reason):
+                return {"ok": False, "error": "source_error",
+                        "source": source, "reason": reason}
+
+            if not os.path.isfile(source):
+                return fallo("not_found")
+            ext = os.path.splitext(source)[1].lower()
+            try:
+                if ext == ".pdf":
+                    extra, error = _abrir_reader(pypdf, source)
+                    if error:
+                        return fallo(error["error"])
+                    # merge (y no pagina por pagina) para que los campos de
+                    # formulario de lo agregado sigan funcionando.
+                    antes = len(writer.pages)
+                    writer.merge(position=index, fileobj=extra, import_outline=False)
+                    index += len(writer.pages) - antes
+                elif ext in EXTENSIONES_IMAGEN:
+                    Image = _import_pillow()
+                    if not Image:
+                        return fallo("no_pillow")
+                    page = _imagen_a_pagina(pypdf, Image, source, ancho, alto)
+                    writer.insert_page(page, index)
+                    index += 1
+                else:
+                    return fallo("unsupported")
+            except Exception:  # noqa: BLE001 - pypdf/Pillow lanzan de todo
+                return fallo("corrupt")
+
+        base_name = os.path.splitext(path)[0]
+        output = _safe_output_path(f"{base_name}_con_paginas.pdf")
+        # Se escribe aparte y se renombra: con el disco lleno o la red caida no
+        # debe quedar un PDF a medias con cara de terminado.
+        temporal = output + ".tmp"
+        try:
+            with open(temporal, "wb") as f:
+                writer.write(f)
+            os.replace(temporal, output)
+        finally:
+            if os.path.exists(temporal):
+                os.remove(temporal)
+
+        return {"ok": True, "output": output, "added": index - position,
+                "total_pages": len(writer.pages)}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "error": str(e)}
+
+
+MENSAJES_FUENTE = {
+    "not_found": "no se encontró el archivo.",
+    "corrupt": "está dañado o no es un archivo válido.",
+    "encrypted": "está protegido con contraseña; quítasela primero.",
+    "no_crypto": "usa un cifrado que esta versión no puede abrir.",
+    "no_pillow": "falta la librería Pillow para leer imágenes.",
+    "unsupported": "no es un PDF ni una imagen JPG, PNG, BMP o WEBP.",
+}
+
+
 def images_to_pdf_do(Image, paths, output):
     """Convierte una lista de imagenes a un solo PDF."""
     images = []
     try:
         for p in paths:
-            img = Image.open(p)
-            # RGBA/P/LA → RGB para compatibilidad con PDF
-            if img.mode in ("RGBA", "P", "LA"):
-                background = Image.new("RGB", img.size, (255, 255, 255))
-                if img.mode == "P":
-                    img = img.convert("RGBA")
-                background.paste(img, mask=img.split()[-1] if "A" in img.mode else None)
-                img.close()
-                img = background
-            elif img.mode != "RGB":
-                converted = img.convert("RGB")
-                img.close()
-                img = converted
-            images.append(img)
+            images.append(_a_rgb(Image, Image.open(p)))
 
         if len(images) == 1:
             images[0].save(output, "PDF")
@@ -622,22 +771,22 @@ def clean_metadata_do(pypdf, reader, path):
 
 
 def _get_pypdf():
-    """Import lazy de pypdf para no crashear si no esta instalado."""
+    """Import lazy de pypdf para no crashear si no está instalado."""
     pypdf = _import_pypdf()
     if not pypdf:
         console.print(
-            "[bold red]pypdf no esta instalado.[/bold red]\n"
+            "[bold red]pypdf no está instalado.[/bold red]\n"
             "[dim]Ejecuta: pip install pypdf[/dim]"
         )
     return pypdf
 
 
 def _get_pillow():
-    """Import lazy de Pillow para no crashear si no esta instalado."""
+    """Import lazy de Pillow para no crashear si no está instalado."""
     Image = _import_pillow()
     if not Image:
         console.print(
-            "[bold red]Pillow no esta instalado.[/bold red]\n"
+            "[bold red]Pillow no está instalado.[/bold red]\n"
             "[dim]Ejecuta: pip install Pillow[/dim]"
         )
     return Image
@@ -648,9 +797,9 @@ def _get_pymupdf():
     fitz = _import_pymupdf()
     if not fitz:
         console.print(
-            "[bold red]PyMuPDF no esta instalado.[/bold red]\n"
+            "[bold red]PyMuPDF no está instalado.[/bold red]\n"
             "[dim]Ejecuta: pip install PyMuPDF[/dim]\n"
-            "[dim]Esta dependencia es opcional y solo se necesita para 'PDF a Imagenes'.[/dim]"
+            "[dim]Esta dependencia es opcional y solo se necesita para 'PDF a Imágenes'.[/dim]"
         )
     return fitz
 
@@ -670,9 +819,9 @@ def _open_pdf_reader(prompt_text="[bold]Ruta del PDF[/bold]"):
         if result["error"] == "not_found":
             console.print("[red]Archivo no encontrado.[/red]")
         elif result["error"] == "corrupt":
-            console.print(f"[red]Error al leer PDF (archivo corrupto o invalido): {escape(str(result['detail']))}[/red]")
+            console.print(f"[red]Error al leer PDF (archivo corrupto o inválido): {escape(str(result['detail']))}[/red]")
         elif result["error"] == "encrypted":
-            console.print("[red]El PDF esta protegido con contrasena y no se puede procesar.[/red]")
+            console.print("[red]El PDF está protegido con contraseña y no se puede procesar.[/red]")
         elif result["error"] == "no_crypto":
             console.print(f"[red]{MENSAJE_NO_CRYPTO}[/red]")
         else:
@@ -689,12 +838,12 @@ def merge_pdfs() -> None:
         return
 
     console.print("\n[bold cyan]Unir PDFs[/bold cyan]")
-    console.print("[dim]Agrega todos los PDFs que necesites, no hay limite.[/dim]")
-    console.print("[dim]Ingresa las rutas una por linea (linea vacia para terminar):[/dim]\n")
+    console.print("[dim]Agrega todos los PDFs que necesites, no hay límite.[/dim]")
+    console.print("[dim]Ingresa las rutas una por línea (línea vacía para terminar):[/dim]\n")
 
     paths = []
     while True:
-        path = Prompt.ask(f"  [bold]PDF {len(paths) + 1}[/bold] (vacio para terminar)", default="").strip().strip('"')
+        path = Prompt.ask(f"  [bold]PDF {len(paths) + 1}[/bold] (vacío para terminar)", default="").strip().strip('"')
         if not path:
             break
         if not os.path.isfile(path):
@@ -720,15 +869,15 @@ def merge_pdfs() -> None:
         if result["error"] == "same_as_input":
             console.print(
                 "[red]La ruta de salida no puede ser igual a uno de los PDFs de entrada "
-                "(se perderia el original). Elige otra ruta.[/red]"
+                "(se perdería el original). Elige otra ruta.[/red]"
             )
         elif result["error"] == "no_pages":
-            console.print("[red]No se pudieron leer paginas de ninguno de los PDFs.[/red]")
+            console.print("[red]No se pudieron leer páginas de ninguno de los PDFs.[/red]")
         elif result["error"] == "write_error":
             console.print(f"[red]Error al unir PDFs: {escape(str(result['detail']))}[/red]")
         return
 
-    console.print(f"\n[bold green]PDF unido creado: {escape(result['output'])} ({result['total_pages']} paginas)[/bold green]")
+    console.print(f"\n[bold green]PDF unido creado: {escape(result['output'])} ({result['total_pages']} páginas)[/bold green]")
 
 
 def split_pdf() -> None:
@@ -738,7 +887,7 @@ def split_pdf() -> None:
         return
 
     console.print("\n[bold cyan]Dividir PDF[/bold cyan]")
-    console.print("[dim]Separa un PDF en paginas individuales o extrae un rango especifico.[/dim]")
+    console.print("[dim]Separa un PDF en páginas individuales o extrae un rango específico.[/dim]")
 
     path = Prompt.ask("[bold]Ruta del PDF a dividir[/bold]").strip().strip('"')
 
@@ -747,11 +896,11 @@ def split_pdf() -> None:
         if open_result["error"] == "not_found":
             console.print("[red]Archivo no encontrado.[/red]")
         elif open_result["error"] == "corrupt":
-            console.print(f"[red]Error al leer PDF (archivo corrupto o invalido): {escape(str(open_result['detail']))}[/red]")
+            console.print(f"[red]Error al leer PDF (archivo corrupto o inválido): {escape(str(open_result['detail']))}[/red]")
         elif open_result["error"] == "encrypted":
             console.print(
-                "[red]El PDF esta protegido con contrasena. Usa primero la opcion "
-                "'Proteger/Desproteger PDF' para quitarle la proteccion.[/red]"
+                "[red]El PDF está protegido con contraseña. Usa primero la opción "
+                "'Proteger/Desproteger PDF' para quitarle la protección.[/red]"
             )
         elif open_result["error"] == "no_crypto":
             console.print(f"[red]{MENSAJE_NO_CRYPTO}[/red]")
@@ -760,7 +909,7 @@ def split_pdf() -> None:
         return
 
     pypdf, reader, total = open_result["pypdf"], open_result["reader"], open_result["total"]
-    console.print(f"[dim]El PDF tiene {total} paginas.[/dim]")
+    console.print(f"[dim]El PDF tiene {total} páginas.[/dim]")
 
     mode = Prompt.ask(
         "[bold]Modo[/bold]",
@@ -783,21 +932,21 @@ def split_pdf() -> None:
         if exec_result["error"] == "write_error":
             console.print(f"[red]Error al escribir archivo (revisa permisos o espacio en disco): {escape(str(exec_result['detail']))}[/red]")
         elif exec_result["error"] == "invalid_range":
-            console.print(f"[red]Rango invalido. El PDF tiene paginas 1-{total}.[/red]")
+            console.print(f"[red]Rango inválido. El PDF tiene páginas 1-{total}.[/red]")
         elif exec_result["error"] == "invalid_format":
-            console.print("[red]Formato invalido. Usa: inicio-fin (ej: 1-5)[/red]")
+            console.print("[red]Formato inválido. Usa: inicio-fin (ej: 1-5)[/red]")
         return
 
     if exec_result["mode"] == "individual":
         console.print(f"\n[bold green]{exec_result['total']} archivos creados en: {escape(exec_result['output_dir'])}[/bold green]")
     else:
-        console.print(f"\n[bold green]PDF creado: {escape(exec_result['output'])} ({exec_result['pages']} paginas)[/bold green]")
+        console.print(f"\n[bold green]PDF creado: {escape(exec_result['output'])} ({exec_result['pages']} páginas)[/bold green]")
 
 
 def rotate_pages() -> None:
     """Rota paginas de un PDF (90, 180 o 270 grados)."""
-    console.print("\n[bold cyan]Rotar Paginas[/bold cyan]")
-    console.print("[dim]Rota todas o algunas paginas de un PDF.[/dim]")
+    console.print("\n[bold cyan]Rotar Páginas[/bold cyan]")
+    console.print("[dim]Rota todas o algunas páginas de un PDF.[/dim]")
 
     result = _open_pdf_reader("[bold]Ruta del PDF a rotar[/bold]")
     if not result:
@@ -805,17 +954,17 @@ def rotate_pages() -> None:
     pypdf, reader, path = result
 
     total = len(reader.pages)
-    console.print(f"[dim]El PDF tiene {total} paginas.[/dim]")
+    console.print(f"[dim]El PDF tiene {total} páginas.[/dim]")
 
     angle = Prompt.ask(
-        "[bold]Angulo de rotacion[/bold]",
+        "[bold]Ángulo de rotación[/bold]",
         choices=["90", "180", "270"],
         default="90",
     )
     angle = int(angle)
 
     scope = Prompt.ask(
-        "[bold]Paginas a rotar[/bold] (todas / rango ej: 1,3,5 o 2-4)",
+        "[bold]Páginas a rotar[/bold] (todas / rango ej: 1,3,5 o 2-4)",
         default="todas",
     ).strip()
 
@@ -835,14 +984,14 @@ def rotate_pages() -> None:
 
     console.print(
         f"\n[bold green]PDF rotado creado: {escape(exec_result['output'])} "
-        f"({exec_result['rotated_count']} paginas rotadas {angle}°)[/bold green]"
+        f"({exec_result['rotated_count']} páginas rotadas {angle}°)[/bold green]"
     )
 
 
 def delete_pages() -> None:
     """Elimina paginas especificas de un PDF."""
-    console.print("\n[bold cyan]Eliminar Paginas[/bold cyan]")
-    console.print("[dim]Elimina paginas especificas de un PDF.[/dim]")
+    console.print("\n[bold cyan]Eliminar Páginas[/bold cyan]")
+    console.print("[dim]Elimina páginas específicas de un PDF.[/dim]")
 
     result = _open_pdf_reader("[bold]Ruta del PDF[/bold]")
     if not result:
@@ -850,10 +999,10 @@ def delete_pages() -> None:
     pypdf, reader, path = result
 
     total = len(reader.pages)
-    console.print(f"[dim]El PDF tiene {total} paginas.[/dim]")
+    console.print(f"[dim]El PDF tiene {total} páginas.[/dim]")
 
     selection = Prompt.ask(
-        "[bold]Paginas a eliminar[/bold] (ej: 1,3,5 o 2-4)",
+        "[bold]Páginas a eliminar[/bold] (ej: 1,3,5 o 2-4)",
     ).strip()
 
     indices, error = parse_page_selection(selection, total)
@@ -862,7 +1011,7 @@ def delete_pages() -> None:
         return
 
     if len(indices) >= total:
-        console.print("[red]No puedes eliminar todas las paginas del PDF.[/red]")
+        console.print("[red]No puedes eliminar todas las páginas del PDF.[/red]")
         return
 
     exec_result = delete_pages_do(pypdf, reader, path, indices)
@@ -872,14 +1021,14 @@ def delete_pages() -> None:
 
     console.print(
         f"\n[bold green]PDF creado: {escape(exec_result['output'])} "
-        f"({exec_result['deleted']} paginas eliminadas, {exec_result['remaining']} restantes)[/bold green]"
+        f"({exec_result['deleted']} páginas eliminadas, {exec_result['remaining']} restantes)[/bold green]"
     )
 
 
 def reorder_pages() -> None:
     """Reordena las paginas de un PDF."""
-    console.print("\n[bold cyan]Reordenar Paginas[/bold cyan]")
-    console.print("[dim]Cambia el orden de las paginas de un PDF.[/dim]")
+    console.print("\n[bold cyan]Reordenar Páginas[/bold cyan]")
+    console.print("[dim]Cambia el orden de las páginas de un PDF.[/dim]")
 
     result = _open_pdf_reader("[bold]Ruta del PDF[/bold]")
     if not result:
@@ -887,10 +1036,10 @@ def reorder_pages() -> None:
     pypdf, reader, path = result
 
     total = len(reader.pages)
-    console.print(f"[dim]El PDF tiene {total} paginas. Orden actual: {','.join(str(i) for i in range(1, total + 1))}[/dim]")
+    console.print(f"[dim]El PDF tiene {total} páginas. Orden actual: {','.join(str(i) for i in range(1, total + 1))}[/dim]")
 
     order_str = Prompt.ask(
-        f"[bold]Nuevo orden[/bold] (ej: 3,1,2,5,4 — debe incluir las {total} paginas)",
+        f"[bold]Nuevo orden[/bold] (ej: 3,1,2,5,4 — debe incluir las {total} páginas)",
     ).strip()
 
     new_order, error = parse_reorder(order_str, total)
@@ -917,7 +1066,7 @@ def extract_text() -> None:
     pypdf, reader, path = result
 
     total = len(reader.pages)
-    console.print(f"[dim]El PDF tiene {total} paginas.[/dim]")
+    console.print(f"[dim]El PDF tiene {total} páginas.[/dim]")
 
     exec_result = extract_text_do(pypdf, reader, path)
     if not exec_result["ok"]:
@@ -927,7 +1076,7 @@ def extract_text() -> None:
             console.print(f"[red]Error al extraer texto: {escape(str(exec_result['detail']))}[/red]")
         return
 
-    console.print(f"\n[bold green]Texto extraido: {escape(exec_result['output'])} ({exec_result['chars']:,} caracteres)[/bold green]")
+    console.print(f"\n[bold green]Texto extraído: {escape(exec_result['output'])} ({exec_result['chars']:,} caracteres)[/bold green]")
 
 
 def images_to_pdf() -> None:
@@ -936,14 +1085,14 @@ def images_to_pdf() -> None:
     if not Image:
         return
 
-    console.print("\n[bold cyan]Imagenes a PDF[/bold cyan]")
-    console.print("[dim]Convierte imagenes a un solo PDF. Formatos: JPG, PNG, BMP, WEBP.[/dim]")
-    console.print("[dim]Ingresa las rutas una por linea (linea vacia para terminar):[/dim]\n")
+    console.print("\n[bold cyan]Imágenes a PDF[/bold cyan]")
+    console.print("[dim]Convierte imágenes a un solo PDF. Formatos: JPG, PNG, BMP, WEBP.[/dim]")
+    console.print("[dim]Ingresa las rutas una por línea (línea vacía para terminar):[/dim]\n")
 
     valid_exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
     paths = []
     while True:
-        path = Prompt.ask(f"  [bold]Imagen {len(paths) + 1}[/bold] (vacio para terminar)", default="").strip().strip('"')
+        path = Prompt.ask(f"  [bold]Imagen {len(paths) + 1}[/bold] (vacío para terminar)", default="").strip().strip('"')
         if not path:
             break
         if not os.path.isfile(path):
@@ -956,21 +1105,21 @@ def images_to_pdf() -> None:
         paths.append(path)
 
     if not paths:
-        console.print("[yellow]No se agregaron imagenes.[/yellow]")
+        console.print("[yellow]No se agregaron imágenes.[/yellow]")
         return
 
     output = Prompt.ask(
         "[bold]Ruta del PDF de salida[/bold]",
-        default=os.path.join(os.path.dirname(paths[0]), "imagenes.pdf"),
+        default=os.path.join(os.path.dirname(paths[0]), "imágenes.pdf"),
     ).strip().strip('"')
     output = _safe_output_path(output)
 
     exec_result = images_to_pdf_do(Image, paths, output)
     if not exec_result["ok"]:
-        console.print(f"[red]Error al crear PDF (posible imagen invalida o demasiado grande): {escape(str(exec_result['error']))}[/red]")
+        console.print(f"[red]Error al crear PDF (posible imagen inválida o demasiado grande): {escape(str(exec_result['error']))}[/red]")
         return
 
-    console.print(f"\n[bold green]PDF creado: {escape(exec_result['output'])} ({exec_result['count']} imagenes)[/bold green]")
+    console.print(f"\n[bold green]PDF creado: {escape(exec_result['output'])} ({exec_result['count']} imágenes)[/bold green]")
 
 
 def pdf_to_images() -> None:
@@ -979,8 +1128,8 @@ def pdf_to_images() -> None:
     if not fitz:
         return
 
-    console.print("\n[bold cyan]PDF a Imagenes[/bold cyan]")
-    console.print("[dim]Convierte cada pagina de un PDF a imagen PNG o JPG.[/dim]")
+    console.print("\n[bold cyan]PDF a Imágenes[/bold cyan]")
+    console.print("[dim]Convierte cada página de un PDF a imagen PNG o JPG.[/dim]")
 
     path = Prompt.ask("[bold]Ruta del PDF[/bold]").strip().strip('"')
     if not os.path.isfile(path):
@@ -993,7 +1142,7 @@ def pdf_to_images() -> None:
         default="png",
     )
 
-    dpi_str = Prompt.ask("[bold]DPI[/bold] (resolucion)", default="150").strip()
+    dpi_str = Prompt.ask("[bold]DPI[/bold] (resolución)", default="150").strip()
     dpi, error = parse_dpi(dpi_str)
     if dpi is None:
         console.print(f"[red]{escape(str(error))}[/red]")
@@ -1006,11 +1155,11 @@ def pdf_to_images() -> None:
 
     exec_result = pdf_to_images_do(fitz, path, fmt, dpi, output_dir)
     if not exec_result["ok"]:
-        console.print(f"[red]Error al convertir PDF a imagenes: {escape(str(exec_result['error']))}[/red]")
+        console.print(f"[red]Error al convertir PDF a imágenes: {escape(str(exec_result['error']))}[/red]")
         return
 
     console.print(
-        f"\n[bold green]{exec_result['count']} imagenes creadas en: {escape(exec_result['output_dir'])} "
+        f"\n[bold green]{exec_result['count']} imágenes creadas en: {escape(exec_result['output_dir'])} "
         f"({exec_result['dpi']} DPI)[/bold green]"
     )
 
@@ -1023,7 +1172,7 @@ def pdf_to_word() -> None:
     Document = _import_docx()
     if not Document:
         console.print(
-            "[red]Esta version no incluye python-docx, necesario para crear el "
+            "[red]Esta versión no incluye python-docx, necesario para crear el "
             "archivo Word.[/red]"
         )
         return
@@ -1048,8 +1197,8 @@ def pdf_to_word() -> None:
     if not exec_result["ok"]:
         if exec_result["error"] == "encrypted":
             console.print(
-                "[red]El PDF esta protegido con password. Desprotegelo primero "
-                "(opcion Proteger/Desproteger PDF).[/red]"
+                "[red]El PDF está protegido con password. Desprotégelo primero "
+                "(opción Proteger/Desproteger PDF).[/red]"
             )
         else:
             console.print(
@@ -1060,19 +1209,19 @@ def pdf_to_word() -> None:
 
     if exec_result.get("empty"):
         console.print(
-            "[yellow]El PDF no tenia texto seleccionable (puede ser un escaneo o "
-            "imagen); el Word quedo vacio.[/yellow]"
+            "[yellow]El PDF no tenía texto seleccionable (puede ser un escaneo o "
+            "imagen); el Word quedó vacío.[/yellow]"
         )
     console.print(
         f"\n[bold green]Word creado: {escape(exec_result['output'])} "
-        f"({exec_result['pages']} paginas)[/bold green]"
+        f"({exec_result['pages']} páginas)[/bold green]"
     )
 
 
 def protect_pdf() -> None:
     """Protege o desprotege un PDF con password."""
     console.print("\n[bold cyan]Proteger/Desproteger PDF[/bold cyan]")
-    console.print("[dim]Agrega o quita proteccion con password a un PDF.[/dim]")
+    console.print("[dim]Agrega o quita protección con password a un PDF.[/dim]")
 
     pypdf = _get_pypdf()
     if not pypdf:
@@ -1096,7 +1245,7 @@ def protect_pdf() -> None:
 
     if reader.is_encrypted:
         # Desproteger
-        console.print("[dim]El PDF esta protegido con password.[/dim]")
+        console.print("[dim]El PDF está protegido con password.[/dim]")
         password = getpass.getpass("Password actual: ")
 
         exec_result = unprotect_pdf_do(pypdf, reader, password, base_name)
@@ -1112,10 +1261,10 @@ def protect_pdf() -> None:
         console.print(f"\n[bold green]PDF desprotegido creado: {escape(exec_result['output'])}[/bold green]")
     else:
         # Proteger
-        console.print("[dim]El PDF no tiene proteccion.[/dim]")
+        console.print("[dim]El PDF no tiene protección.[/dim]")
         password = getpass.getpass("Nueva password: ")
         if not password:
-            console.print("[yellow]Password vacio, operacion cancelada.[/yellow]")
+            console.print("[yellow]Password vacío, operación cancelada.[/yellow]")
             return
 
         confirm = getpass.getpass("Confirmar password: ")
@@ -1134,7 +1283,7 @@ def protect_pdf() -> None:
 def pdf_metadata() -> None:
     """Muestra y permite limpiar los metadatos de un PDF."""
     console.print("\n[bold cyan]Ver/Limpiar Metadatos[/bold cyan]")
-    console.print("[dim]Muestra informacion del PDF y permite limpiar metadatos.[/dim]")
+    console.print("[dim]Muestra información del PDF y permite limpiar metadatos.[/dim]")
 
     result = _open_pdf_reader("[bold]Ruta del PDF[/bold]")
     if not result:
@@ -1144,8 +1293,8 @@ def pdf_metadata() -> None:
     total = len(reader.pages)
     meta = reader.metadata
 
-    console.print(f"\n[bold]Informacion del PDF:[/bold]")
-    console.print(f"  Paginas: {total}")
+    console.print(f"\n[bold]Información del PDF:[/bold]")
+    console.print(f"  Páginas: {total}")
 
     if meta:
         fields = get_pdf_metadata_fields(meta)
@@ -1158,7 +1307,7 @@ def pdf_metadata() -> None:
         console.print("  [dim]No hay metadatos.[/dim]")
 
     action = Prompt.ask(
-        "\n[bold]Limpiar metadatos?[/bold]",
+        "\n[bold]¿Limpiar metadatos?[/bold]",
         choices=["si", "no"],
         default="no",
     )
@@ -1171,6 +1320,65 @@ def pdf_metadata() -> None:
         console.print(f"\n[bold green]PDF sin metadatos creado: {escape(exec_result['output'])}[/bold green]")
 
 
+def insert_pages() -> None:
+    """Agrega paginas (de otros PDF o imagenes) dentro de un PDF."""
+    console.print("\n[bold cyan]Agregar páginas a un PDF[/bold cyan]\n")
+    opened = _open_pdf_reader("[bold]Ruta del PDF al que le vas a agregar páginas[/bold]")
+    if not opened:
+        return
+    pypdf, reader, path = opened
+    try:
+        total = len(reader.pages)
+    except Exception as e:  # noqa: BLE001
+        console.print(f"[red]No se pudo leer el PDF: {escape(str(e))}[/red]")
+        return
+    console.print(f"[dim]El PDF tiene {total} páginas.[/dim]")
+    console.print("[dim]¿Qué quieres agregar? PDF o imágenes, uno por línea (línea vacía para terminar):[/dim]\n")
+
+    sources = []
+    while True:
+        source = Prompt.ask(f"  [bold]Archivo {len(sources) + 1}[/bold] (vacío para terminar)", default="").strip().strip('"')
+        if not source:
+            break
+        if not os.path.isfile(source):
+            console.print(f"  [red]Archivo no encontrado: {escape(source)}[/red]")
+            continue
+        ext = os.path.splitext(source)[1].lower()
+        if ext != ".pdf" and ext not in EXTENSIONES_IMAGEN:
+            console.print("  [red]Solo PDF o imágenes JPG, PNG, BMP o WEBP.[/red]")
+            continue
+        sources.append(source)
+
+    if not sources:
+        console.print("[yellow]No se agregó ningún archivo.[/yellow]")
+        return
+
+    donde = Prompt.ask(
+        "[bold]¿Después de qué página?[/bold] (0 = al principio)", default=str(total)
+    ).strip()
+    if donde == "0":
+        position, error = parse_insert_position("inicio", "", total)
+    else:
+        position, error = parse_insert_position("despues", donde, total)
+    if error:
+        console.print(f"[red]{error}[/red]")
+        return
+
+    result = insert_pages_do(pypdf, reader, path, sources, position)
+    if not result["ok"]:
+        if result["error"] == "source_error":
+            nombre = os.path.basename(result["source"])
+            console.print(f"[red]{escape(nombre)}: {MENSAJES_FUENTE[result['reason']]}[/red]")
+        else:
+            console.print(f"[red]Error al agregar páginas: {escape(str(result['error']))}[/red]")
+        return
+
+    console.print(
+        f"\n[bold green]PDF creado: {escape(result['output'])} "
+        f"(+{result['added']}, {result['total_pages']} páginas en total)[/bold green]"
+    )
+
+
 def pdf_menu() -> None:
     """Sub-menu de herramientas PDF."""
     while True:
@@ -1178,19 +1386,20 @@ def pdf_menu() -> None:
             "\n[bold cyan]Herramientas PDF[/bold cyan]\n"
             "  [bold]1[/bold]  - Unir PDFs\n"
             "  [bold]2[/bold]  - Dividir PDF\n"
-            "  [bold]3[/bold]  - Rotar Paginas\n"
-            "  [bold]4[/bold]  - Eliminar Paginas\n"
-            "  [bold]5[/bold]  - Reordenar Paginas\n"
+            "  [bold]3[/bold]  - Rotar Páginas\n"
+            "  [bold]4[/bold]  - Eliminar Páginas\n"
+            "  [bold]5[/bold]  - Reordenar Páginas\n"
             "  [bold]6[/bold]  - Extraer Texto\n"
-            "  [bold]7[/bold]  - Imagenes a PDF\n"
-            "  [bold]8[/bold]  - PDF a Imagenes\n"
+            "  [bold]7[/bold]  - Imágenes a PDF\n"
+            "  [bold]8[/bold]  - PDF a Imágenes\n"
             "  [bold]9[/bold]  - Proteger/Desproteger PDF\n"
             "  [bold]10[/bold] - Ver/Limpiar Metadatos\n"
             "  [bold]11[/bold] - PDF a Word\n"
             "  [bold]12[/bold] - Word/Excel/PowerPoint a PDF\n"
+            "  [bold]13[/bold] - Agregar Páginas\n"
             "  [bold]0[/bold]  - Volver"
         )
-        choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+        choice = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
         if choice == "1":
             merge_pdfs()
@@ -1219,7 +1428,9 @@ def pdf_menu() -> None:
             # (_safe_output_path), asi que importarlo arriba seria circular.
             from tools.office_to_pdf import office_to_pdf_menu
             office_to_pdf_menu()
+        elif choice == "13":
+            insert_pages()
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")

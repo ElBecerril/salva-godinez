@@ -184,14 +184,14 @@ def parse_public_key(text: str) -> tuple[bytes, bytes]:
     """
     lineas = [l.strip() for l in (text or "").splitlines() if l.strip()]
     if not lineas:
-        raise MinisignError("Llave publica vacia")
+        raise MinisignError("Llave pública vacía")
     b64 = lineas[-1] if len(lineas) > 1 else lineas[0]
     try:
         raw = base64.b64decode(b64, validate=True)
     except Exception as e:  # noqa: BLE001
-        raise MinisignError(f"Llave publica no es base64 valido: {e}") from e
+        raise MinisignError(f"Llave pública no es base64 válido: {e}") from e
     if len(raw) != 42:
-        raise MinisignError(f"Llave publica de tamano invalido ({len(raw)} bytes, se esperaban 42)")
+        raise MinisignError(f"Llave pública de tamaño inválido ({len(raw)} bytes, se esperaban 42)")
     if raw[:2] != b"Ed":
         raise MinisignError(f"Algoritmo de llave no soportado: {raw[:2]!r}")
     return raw[2:10], raw[10:]
@@ -204,14 +204,14 @@ def parse_signature(text: str) -> dict:
     """
     lineas = [l.rstrip("\r\n") for l in (text or "").splitlines() if l.strip()]
     if len(lineas) < 4:
-        raise MinisignError("Archivo de firma incompleto (se esperaban 4 lineas)")
+        raise MinisignError("Archivo de firma incompleto (se esperaban 4 líneas)")
 
     try:
         raw = base64.b64decode(lineas[1].strip(), validate=True)
     except Exception as e:  # noqa: BLE001
-        raise MinisignError(f"Firma no es base64 valido: {e}") from e
+        raise MinisignError(f"Firma no es base64 válido: {e}") from e
     if len(raw) != 74:
-        raise MinisignError(f"Firma de tamano invalido ({len(raw)} bytes, se esperaban 74)")
+        raise MinisignError(f"Firma de tamaño inválido ({len(raw)} bytes, se esperaban 74)")
 
     alg = raw[:2]
     if alg not in (b"Ed", b"ED"):
@@ -219,7 +219,7 @@ def parse_signature(text: str) -> dict:
 
     prefijo = "trusted comment:"
     if not lineas[2].startswith(prefijo):
-        raise MinisignError("Falta la linea 'trusted comment:'")
+        raise MinisignError("Falta la línea 'trusted comment:'")
     # minisign guarda el comentario tal cual, sin el espacio que sigue a los
     # dos puntos; ese espacio NO es parte de lo firmado.
     trusted = lineas[2][len(prefijo):]
@@ -229,9 +229,9 @@ def parse_signature(text: str) -> dict:
     try:
         global_sig = base64.b64decode(lineas[3].strip(), validate=True)
     except Exception as e:  # noqa: BLE001
-        raise MinisignError(f"Firma global no es base64 valido: {e}") from e
+        raise MinisignError(f"Firma global no es base64 válido: {e}") from e
     if len(global_sig) != 64:
-        raise MinisignError(f"Firma global de tamano invalido ({len(global_sig)} bytes)")
+        raise MinisignError(f"Firma global de tamaño inválido ({len(global_sig)} bytes)")
 
     return {
         "alg": alg,

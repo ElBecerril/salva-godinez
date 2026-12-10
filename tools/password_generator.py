@@ -52,29 +52,29 @@ def copy_to_clipboard(text: str) -> bool:
 
 def password_generator_menu() -> None:
     """Interfaz interactiva para generar contrasenas."""
-    console.print("\n[bold cyan]Generar Contrasenas Seguras[/bold cyan]\n")
+    console.print("\n[bold cyan]Generar Contraseñas Seguras[/bold cyan]\n")
 
     length_str = Prompt.ask(
-        "[bold]Longitud de la contrasena[/bold]", default="16"
+        "[bold]Longitud de la contraseña[/bold]", default="16"
     )
     try:
         length = int(length_str)
         if length < 8:
-            console.print("[yellow]Longitud minima: 8 caracteres.[/yellow]")
+            console.print("[yellow]Longitud mínima: 8 caracteres.[/yellow]")
             length = 8
         elif length > 128:
-            console.print("[yellow]Longitud maxima: 128 caracteres.[/yellow]")
+            console.print("[yellow]Longitud máxima: 128 caracteres.[/yellow]")
             length = 128
     except ValueError:
-        console.print("[yellow]Valor invalido, usando 16.[/yellow]")
+        console.print("[yellow]Valor inválido, usando 16.[/yellow]")
         length = 16
 
     use_symbols = Prompt.ask(
-        "[bold]Incluir simbolos (!@#$%&*)?[/bold]", choices=["s", "n"], default="s"
+        "[bold]¿Incluir símbolos (!@#$%&*)?[/bold]", choices=["s", "n"], default="s"
     ) == "s"
 
     password = generate_password(length, use_symbols)
-    console.print(f"\n[bold green]Contrasena generada:[/bold green] [white on black] {password} [/white on black]")
+    console.print(f"\n[bold green]Contraseña generada:[/bold green] [white on black] {password} [/white on black]")
 
     if copy_to_clipboard(password):
         console.print("[dim]Copiada al portapapeles.[/dim]")

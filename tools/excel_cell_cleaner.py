@@ -117,7 +117,7 @@ def clean_file(filepath: str) -> dict:
 
 def cell_cleaner_menu() -> None:
     """Menu del limpiador de celdas."""
-    console.print("\n[bold cyan]Quitar Espacios que Rompen Formulas[/bold cyan]\n")
+    console.print("\n[bold cyan]Quitar Espacios que Rompen Fórmulas[/bold cyan]\n")
 
     filepath = Prompt.ask("[bold]Ruta del archivo Excel[/bold]").strip().strip('"')
     if not filepath or not os.path.isfile(filepath):
@@ -133,7 +133,7 @@ def cell_cleaner_menu() -> None:
 
     if not result.get("ok"):
         if result.get("error"):
-            console.print(f"[red]No se pudo abrir el archivo Excel (corrupto o formato invalido): {escape(str(result['error']))}[/red]")
+            console.print(f"[red]No se pudo abrir el archivo Excel (corrupto o formato inválido): {escape(str(result['error']))}[/red]")
         return
 
     wb = result.pop("_wb", None)
@@ -151,18 +151,18 @@ def cell_cleaner_menu() -> None:
     table.add_column("Hoja", style="cyan")
     table.add_column("Celda", style="bold")
     table.add_column("Antes", style="red")
-    table.add_column("Despues", style="green")
+    table.add_column("Después", style="green")
 
     for change in result["changes"][:20]:
         table.add_row(escape(change["hoja"]), escape(change["celda"]), change["antes"], change["despues"])
 
     if len(result["changes"]) > 20:
-        table.add_row("...", f"+{len(result['changes']) - 20} mas", "", "")
+        table.add_row("...", f"+{len(result['changes']) - 20} más", "", "")
 
     console.print(table)
 
     confirm = Prompt.ask(
-        "\n[bold]Guardar archivo limpio?[/bold]",
+        "\n[bold]¿Guardar archivo limpio?[/bold]",
         choices=["s", "n"], default="s",
     )
     if confirm != "s" or not wb:
@@ -176,6 +176,6 @@ def cell_cleaner_menu() -> None:
         wb.save(output)
         console.print(f"\n[bold green]Archivo guardado: {escape(output)}[/bold green]")
     except OSError as e:
-        console.print(f"[red]Error al guardar archivo (revisa que no este abierto en Excel): {escape(str(e))}[/red]")
+        console.print(f"[red]Error al guardar archivo (revisa que no esté abierto en Excel): {escape(str(e))}[/red]")
     finally:
         wb.close()

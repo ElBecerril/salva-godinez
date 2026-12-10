@@ -36,14 +36,14 @@ def mostrar_despedida(parent: tk.Misc) -> None:
     cont.pack(fill="both", expand=True)
 
     ttk.Label(
-        cont, text="Espero haberte salvado el dia", style="Title.TLabel",
+        cont, text="Espero haberte salvado el día", style="Title.TLabel",
     ).pack(anchor="w")
 
     ttk.Label(
         cont,
         text=(
-            "SalvaGodinez es gratis y siempre lo sera. Lo hago yo solo; ya que "
-            "te saque del apuro, pasate a reirte un rato: en mis redes hago "
+            "SalvaGodinez es gratis y siempre lo será. Lo hago yo solo; ya que "
+            "te saqué del apuro, pásate a reírte un rato: en mis redes hago "
             "comedia, no trabajo."
         ),
         style="Subtitle.TLabel", justify="left", wraplength=420,

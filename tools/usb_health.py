@@ -317,14 +317,14 @@ def _detect_fake_usb(drive: str, reported_size: int = 0) -> dict:
             return {
                 "authentic": True,
                 "detail": (
-                    f"Sin indicios de falsificacion en la prueba rapida "
+                    f"Sin indicios de falsificación en la prueba rápida "
                     f"({len(offsets)} punto(s) verificado(s) — no concluyente)"
                 ),
             }
         else:
             return {
                 "authentic": False,
-                "detail": "Los datos leidos no coinciden en uno o mas puntos — posible USB falsa",
+                "detail": "Los datos leídos no coinciden en uno o más puntos — posible USB falsa",
             }
     except OSError as e:
         if e.errno == errno.ENOSPC:
@@ -366,7 +366,7 @@ def usb_health_menu() -> None:
         drive = drives[int(choice) - 1]
 
     # Informacion basica
-    with console.status("[bold green]Obteniendo informacion de la unidad..."):
+    with console.status("[bold green]Obteniendo información de la unidad..."):
         info = _get_usb_info(drive)
 
     table = Table(title=f"USB: {drive}")
@@ -374,14 +374,14 @@ def usb_health_menu() -> None:
     table.add_column("Valor")
     table.add_row("Etiqueta", escape(info["label"]))
     table.add_row("Sistema de archivos", escape(info["filesystem"]))
-    table.add_row("Tamano total", format_size(info["size"]))
+    table.add_row("Tamaño total", format_size(info["size"]))
     table.add_row("Espacio libre", format_size(info["free"]))
     table.add_row("Estado de salud", escape(info["health"]))
     console.print(table)
 
     # Diagnosticos opcionales
     run_diag = Prompt.ask(
-        "\n[bold]Ejecutar diagnosticos? (velocidad, integridad, autenticidad)[/bold]",
+        "\n[bold]¿Ejecutar diagnósticos? (velocidad, integridad, autenticidad)[/bold]",
         choices=["s", "n"], default="n",
     )
     if run_diag != "s":
@@ -398,8 +398,8 @@ def usb_health_menu() -> None:
         console.print(f"  Escritura: [bold]{speed['write_mbps']:.1f} MB/s[/bold]")
         console.print(f"  Lectura:   [bold]{speed['read_mbps']:.1f} MB/s[/bold]")
 
-    # Deteccion de USB falsa (prueba rapida, no concluyente — ver docstring)
-    console.print("\n[bold yellow]Verificacion de autenticidad (prueba rapida, no concluyente)...[/bold yellow]")
+    # Deteccion de USB falsa (prueba rápida, no concluyente — ver docstring)
+    console.print("\n[bold yellow]Verificación de autenticidad (prueba rápida, no concluyente)...[/bold yellow]")
     with console.status("[bold green]Verificando integridad de datos..."):
         fake = _detect_fake_usb(drive, reported_size=info["size"])
 
@@ -412,7 +412,7 @@ def usb_health_menu() -> None:
 
     # Chkdsk
     run_chkdsk = Prompt.ask(
-        "\n[bold]Ejecutar verificacion de filesystem (chkdsk)?[/bold]",
+        "\n[bold]¿Ejecutar verificación de filesystem (chkdsk)?[/bold]",
         choices=["s", "n"], default="n",
     )
     if run_chkdsk == "s":

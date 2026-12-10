@@ -209,10 +209,10 @@ def _warn_if_tables_outdated() -> None:
     if current_year == TABLAS_VIGENTES_PARA_ANIO:
         return
     mensaje = (
-        f"Aviso: las tablas fiscales (ISR, UMA, RESICO, salario minimo) de este "
+        f"Aviso: las tablas fiscales (ISR, UMA, RESICO, salario mínimo) de este "
         f"programa fueron verificadas para {TABLAS_VIGENTES_PARA_ANIO} y el "
-        f"sistema marca el anio {current_year}. Revisa y actualiza config.py "
-        "con los valores oficiales vigentes antes de confiar en los calculos."
+        f"sistema marca el año {current_year}. Revisa y actualiza config.py "
+        "con los valores oficiales vigentes antes de confiar en los cálculos."
     )
     try:
         from utils import console

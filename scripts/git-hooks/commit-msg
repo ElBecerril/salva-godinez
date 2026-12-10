@@ -1,0 +1,14 @@
+#!/bin/bash
+# Prohibe en el MENSAJE de commit lo que no debe quedar en el historial publico.
+set -u
+msg="$1"
+if grep -qiE '^Claude-Session:|claude\.ai/code/session' "$msg"; then
+  echo "BLOQUEADO: el mensaje trae el enlace de sesion de Claude (Claude-Session)." >&2
+  echo "    En este repo publico solo se permite 'Co-Authored-By: Claude ...'." >&2
+  exit 1
+fi
+if grep -qiE '[A-Za-z0-9._%+-]+@(gmail|hotmail|outlook|yahoo|live|icloud)\.|C:\\Users\\[A-Za-z]' "$msg"; then
+  echo "BLOQUEADO: el mensaje parece traer un correo o ruta personal." >&2
+  exit 1
+fi
+exit 0

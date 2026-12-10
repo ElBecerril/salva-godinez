@@ -1,0 +1,16 @@
+#!/bin/bash
+# Pre-push: un tag v* dispara el release en el CI. No sale si release_check falla.
+# (Pushear ramas normales no se afecta.) Emergencia: git push --no-verify
+set -u
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [[ "$remote_ref" =~ ^refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+    tag="${BASH_REMATCH[1]}"
+    echo "Tag $tag detectado: corriendo scripts/release_check.sh antes de dejarlo salir..." >&2
+    if ! RELEASE_CHECK_PREPUSH=1 "$(git rev-parse --show-toplevel)/scripts/release_check.sh" "$tag" >&2; then
+      echo "" >&2
+      echo "PUSH BLOQUEADO: el tag $tag no paso el chequeo de release." >&2
+      exit 1
+    fi
+  fi
+done
+exit 0

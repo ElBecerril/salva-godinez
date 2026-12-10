@@ -50,12 +50,57 @@ class PanelCarpetasRed(ToolPanel):
         self._estado = EstadoLabel(self.body)
         self._estado.pack(anchor="w", pady=(0, 10))
 
+        # --- Conectar nueva ----------------------------------------------
+        # Se empaqueta antes que la tabla y desde abajo: con la ventana chica o
+        # la escala al 150 % se encoge la tabla, no desaparece "Conectar".
+        nueva = ttk.Frame(self.body, style="Panel.TFrame")
+        nueva.pack(side="bottom", fill="x")
+
+        ttk.Label(
+            nueva, text="Conectar una carpeta de red nueva",
+            style="Section.TLabel",
+        ).pack(anchor="w", pady=(10, 4))
+
+        form = ttk.Frame(nueva, style="Panel.TFrame")
+        form.pack(anchor="w", fill="x")
+
+        ttk.Label(form, text="Letra:", style="Panel.TLabel").grid(row=0, column=0, sticky="w", pady=4)
+        self._var_letra = tk.StringVar()
+        ttk.Entry(form, textvariable=self._var_letra, width=5).grid(row=0, column=1, sticky="w", padx=(6, 20))
+
+        ttk.Label(form, text="Ruta UNC:", style="Panel.TLabel").grid(row=0, column=2, sticky="w", pady=4)
+        self._var_ruta = tk.StringVar()
+        ttk.Entry(form, textvariable=self._var_ruta, width=38).grid(row=0, column=3, sticky="w", padx=(6, 0))
+
+        self._var_requiere_creds = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            form, text="Requiere usuario y contraseña",
+            variable=self._var_requiere_creds, command=self._on_toggle_creds,
+        ).grid(row=1, column=0, columnspan=4, sticky="w", pady=(8, 4))
+
+        ttk.Label(form, text="Usuario:", style="Panel.TLabel").grid(row=2, column=0, sticky="w", pady=4)
+        self._var_usuario = tk.StringVar()
+        self._campo_usuario = ttk.Entry(form, textvariable=self._var_usuario, width=20, state="disabled")
+        self._campo_usuario.grid(row=2, column=1, columnspan=2, sticky="w", padx=(6, 20))
+
+        ttk.Label(form, text="Contraseña:", style="Panel.TLabel").grid(row=3, column=0, sticky="w", pady=4)
+        self._var_clave = tk.StringVar()
+        self._campo_clave = ttk.Entry(
+            form, textvariable=self._var_clave, width=20, show="*", state="disabled",
+        )
+        self._campo_clave.grid(row=3, column=1, columnspan=3, sticky="w", padx=(6, 0))
+
+        self._btn_conectar = ttk.Button(
+            nueva, text="Conectar", style="Accent.TButton", command=self._conectar,
+        )
+        self._btn_conectar.pack(anchor="w", pady=(10, 0))
+
         tabla_frame = ttk.Frame(self.body, style="Panel.TFrame")
         tabla_frame.pack(fill="both", expand=True)
 
         columnas = ("letra", "remota", "estado")
         self._tabla = ttk.Treeview(
-            tabla_frame, columns=columnas, show="headings", height=8,
+            tabla_frame, columns=columnas, show="headings", height=3,
         )
         self._tabla.heading("letra", text="Letra")
         self._tabla.heading("remota", text="Ruta remota")
@@ -70,46 +115,7 @@ class PanelCarpetasRed(ToolPanel):
         scroll_y.pack(side="left", fill="y")
 
         self._tabla.bind("<<TreeviewSelect>>", self._on_seleccion)
-
-        # --- Conectar nueva ----------------------------------------------
-        ttk.Label(
-            self.body, text="Conectar una carpeta de red nueva",
-            style="Section.TLabel",
-        ).pack(anchor="w", pady=(18, 6))
-
-        form = ttk.Frame(self.body, style="Panel.TFrame")
-        form.pack(anchor="w", fill="x")
-
-        ttk.Label(form, text="Letra:", style="Panel.TLabel").grid(row=0, column=0, sticky="w", pady=4)
-        self._var_letra = tk.StringVar()
-        ttk.Entry(form, textvariable=self._var_letra, width=5).grid(row=0, column=1, sticky="w", padx=(6, 20))
-
-        ttk.Label(form, text="Ruta UNC:", style="Panel.TLabel").grid(row=0, column=2, sticky="w", pady=4)
-        self._var_ruta = tk.StringVar()
-        ttk.Entry(form, textvariable=self._var_ruta, width=38).grid(row=0, column=3, sticky="w", padx=(6, 0))
-
-        self._var_requiere_creds = tk.BooleanVar(value=False)
-        ttk.Checkbutton(
-            form, text="Requiere usuario y contrasena",
-            variable=self._var_requiere_creds, command=self._on_toggle_creds,
-        ).grid(row=1, column=0, columnspan=4, sticky="w", pady=(8, 4))
-
-        ttk.Label(form, text="Usuario:", style="Panel.TLabel").grid(row=2, column=0, sticky="w", pady=4)
-        self._var_usuario = tk.StringVar()
-        self._campo_usuario = ttk.Entry(form, textvariable=self._var_usuario, width=20, state="disabled")
-        self._campo_usuario.grid(row=2, column=1, columnspan=2, sticky="w", padx=(6, 20))
-
-        ttk.Label(form, text="Contrasena:", style="Panel.TLabel").grid(row=2, column=3, sticky="w", pady=4)
-        self._var_clave = tk.StringVar()
-        self._campo_clave = ttk.Entry(
-            form, textvariable=self._var_clave, width=20, show="*", state="disabled",
-        )
-        self._campo_clave.grid(row=2, column=4, sticky="w", padx=(6, 0))
-
-        self._btn_conectar = ttk.Button(
-            self.body, text="Conectar", style="Accent.TButton", command=self._conectar,
-        )
-        self._btn_conectar.pack(anchor="w", pady=(10, 0))
+        tabla_frame.lower(nueva)  # Tab sigue el orden visual: tabla y luego formulario
 
         self._actualizar()
 
@@ -175,10 +181,10 @@ class PanelCarpetasRed(ToolPanel):
             "Desconectar carpeta de red",
             f"Vas a desconectar la unidad {unidad['letter']} "
             f"({unidad['remote']}).\n\n"
-            "Esto no borra ningun archivo, pero los accesos directos y "
-            "programas que usen esta letra dejaran de funcionar hasta que "
+            "Esto no borra ningún archivo, pero los accesos directos y "
+            "programas que usen esta letra dejarán de funcionar hasta que "
             "la vuelvas a conectar.\n\n"
-            "Deseas continuar?",
+            "¿Deseas continuar?",
         )
         if not confirmado:
             return
@@ -218,7 +224,7 @@ class PanelCarpetasRed(ToolPanel):
     def _conectar(self) -> None:
         letra = self._var_letra.get().strip().upper()
         if not letra or not letra[0].isalpha():
-            self._estado.alerta("Escribe una letra de unidad valida, por ejemplo Z.")
+            self._estado.alerta("Escribe una letra de unidad válida, por ejemplo Z.")
             return
         letra = letra[0] + ":"
 
@@ -255,7 +261,7 @@ class PanelCarpetasRed(ToolPanel):
                 self.error(
                     "No se pudo conectar",
                     f"No se pudo conectar la unidad {letra}. Revisa la ruta, "
-                    f"el usuario y la contrasena.\n\nDetalle: {mensaje}",
+                    f"el usuario y la contraseña.\n\nDetalle: {mensaje}",
                 )
                 return
             self._estado.exito(f"Unidad {letra} conectada a {ruta}.")

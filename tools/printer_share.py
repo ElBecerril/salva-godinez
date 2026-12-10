@@ -125,7 +125,7 @@ def _show_shared_printers() -> None:
 
     for i, p in enumerate(printers, 1):
         shared = p.get("Shared", False)
-        shared_text = "[green]Si[/green]" if shared else "[dim]No[/dim]"
+        shared_text = "[green]Sí[/green]" if shared else "[dim]No[/dim]"
         share_name = p.get("ShareName", "") or ""
         table.add_row(
             str(i),
@@ -160,7 +160,7 @@ def _share_printer() -> None:
     # Filtrar impresoras no compartidas
     unshared = _filter_unshared(printers)
     if not unshared:
-        console.print("[yellow]Todas las impresoras ya estan compartidas.[/yellow]")
+        console.print("[yellow]Todas las impresoras ya están compartidas.[/yellow]")
         return
 
     console.print("[bold]Impresoras disponibles para compartir:[/bold]")
@@ -179,7 +179,7 @@ def _share_printer() -> None:
         default=name.replace(" ", "_")[:20],
     ).strip()
     if not share_name:
-        console.print("[red]Nombre de red invalido.[/red]")
+        console.print("[red]Nombre de red inválido.[/red]")
         return
 
     with console.status("[bold green]Compartiendo impresora..."):
@@ -236,18 +236,18 @@ def _unshare_printer() -> None:
     name = printer.get("Name", "")
 
     confirm = Prompt.ask(
-        f"[bold]Dejar de compartir '{escape(name)}'?[/bold]",
+        f"[bold]¿Dejar de compartir '{escape(name)}'?[/bold]",
         choices=["s", "n"], default="n",
     )
     if confirm != "s":
-        console.print("[dim]Operacion cancelada.[/dim]")
+        console.print("[dim]Operación cancelada.[/dim]")
         return
 
-    with console.status("[bold green]Quitando comparticion..."):
+    with console.status("[bold green]Quitando compartición..."):
         result = _set_printer_shared(name, False)
 
     if result["ok"]:
-        console.print(f"\n[bold green]Impresora '{escape(name)}' ya no esta compartida.[/bold green]")
+        console.print(f"\n[bold green]Impresora '{escape(name)}' ya no está compartida.[/bold green]")
     elif result["error_kind"] == "timeout":
         console.print("[red]Timeout al intentar modificar la impresora.[/red]")
     elif result["error_kind"] == "os":
@@ -266,7 +266,7 @@ def printer_share_menu() -> None:
             "  [bold]3[/bold] - Dejar de compartir\n"
             "  [bold]0[/bold] - Volver"
         )
-        choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+        choice = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
         if choice == "1":
             _show_shared_printers()
@@ -277,4 +277,4 @@ def printer_share_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")

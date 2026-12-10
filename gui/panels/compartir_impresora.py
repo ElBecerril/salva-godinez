@@ -44,7 +44,7 @@ class PanelCompartirImpresora(ToolPanel):
 
         self._estado = EstadoLabel(self.body)
         self._estado.pack(anchor="w", pady=(12, 6))
-        self._estado.info("Dale a 'Ver impresoras' para ver que tienes instalado.")
+        self._estado.info("Dale a 'Ver impresoras' para ver qué tienes instalado.")
 
         # --- Acciones ------------------------------------------------------
         # side="bottom" y empaquetado ANTES de la tabla (que expande), para
@@ -54,22 +54,24 @@ class PanelCompartirImpresora(ToolPanel):
 
         ttk.Label(acciones, text="Nombre en red:", style="Panel.TLabel").pack(side="left")
         self._var_share_name = tk.StringVar()
-        self._campo_share_name = ttk.Entry(
-            acciones, textvariable=self._var_share_name, width=20,
+        # Botones primero y a la derecha: en ventana chica cede el campo, no
+        # el texto de los botones ("Dejar de compartir" se cortaba).
+        self._btn_dejar = ttk.Button(
+            acciones, text="Dejar de compartir", style="Accent.TButton",
+            command=self._dejar_de_compartir, state="disabled",
         )
-        self._campo_share_name.pack(side="left", padx=(6, 12))
+        self._btn_dejar.pack(side="right", padx=(8, 0))
 
         self._btn_compartir = ttk.Button(
             acciones, text="Compartir", style="Accent.TButton",
             command=self._compartir, state="disabled",
         )
-        self._btn_compartir.pack(side="left")
+        self._btn_compartir.pack(side="right")
 
-        self._btn_dejar = ttk.Button(
-            acciones, text="Dejar de compartir", style="Accent.TButton",
-            command=self._dejar_de_compartir, state="disabled",
+        self._campo_share_name = ttk.Entry(
+            acciones, textvariable=self._var_share_name, width=20,
         )
-        self._btn_dejar.pack(side="left", padx=(8, 0))
+        self._campo_share_name.pack(side="left", padx=(6, 12), fill="x", expand=True)
 
         # --- Tabla -----------------------------------------------------
         tabla_frame = ttk.Frame(self.body, style="Panel.TFrame")
@@ -121,7 +123,7 @@ class PanelCompartirImpresora(ToolPanel):
                     "nuevo."
                 )
             else:
-                self._estado.alerta("Algo salio mal al buscar impresoras.")
+                self._estado.alerta("Algo salió mal al buscar impresoras.")
             return
 
         printers = resultado
@@ -136,7 +138,7 @@ class PanelCompartirImpresora(ToolPanel):
         for i, p in enumerate(printers):
             iid = str(i)
             self._por_iid[iid] = p
-            compartida = "Si" if p.get("Shared", False) else "No"
+            compartida = "Sí" if p.get("Shared", False) else "No"
             self._tabla.insert(
                 "", "end", iid=iid,
                 values=(
@@ -231,11 +233,11 @@ class PanelCompartirImpresora(ToolPanel):
 
         if not self.confirmar_destructivo(
             "Dejar de compartir",
-            f"Vas a dejar de compartir '{nombre}'. Nadie mas en la red va a "
+            f"Vas a dejar de compartir '{nombre}'. Nadie más en la red va a "
             "poder usarla hasta que la vuelvas a compartir.\n\n"
-            "Quieres continuar?",
+            "¿Quieres continuar?",
         ):
-            self._estado.info("No se hizo ningun cambio.")
+            self._estado.info("No se hizo ningún cambio.")
             return
 
         self._btn_dejar.configure(state="disabled")
@@ -248,19 +250,19 @@ class PanelCompartirImpresora(ToolPanel):
 
     def _cambio_listo(self, ok: bool, resultado) -> None:
         if not ok:
-            self._estado.alerta("Algo salio mal al cambiar la comparticion.")
+            self._estado.alerta("Algo salió mal al cambiar la compartición.")
             self.error(
                 "No se pudo completar",
-                "Ocurrio un error inesperado. Intenta de nuevo.",
+                "Ocurrió un error inesperado. Intenta de nuevo.",
             )
             self._actualizar()
             return
 
         resultado_op = resultado
         if resultado_op["ok"]:
-            self._estado.exito("Listo, el cambio se aplico correctamente.")
+            self._estado.exito("¡Listo! El cambio se aplicó correctamente.")
         elif resultado_op["error_kind"] == "timeout":
-            self._estado.alerta("La operacion tardo demasiado. Intenta de nuevo.")
+            self._estado.alerta("La operación tardó demasiado. Intenta de nuevo.")
         elif resultado_op["error_kind"] == "os":
             self._estado.alerta("Hubo un error del sistema al hacer el cambio.")
         else:

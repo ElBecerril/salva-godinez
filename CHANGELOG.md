@@ -2,6 +2,52 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
+## [2.10.0] - 2026-12-10
+
+### Seguridad
+- Un nombre de archivo con comillas tipográficas (“ ” ‘ ’) podía ejecutar
+  comandos de PowerShell, por ejemplo al convertir Office a PDF. Ya se escapan.
+- pypdf 6.21.4 (corrige vulnerabilidades de 6.21.2).
+
+### Agregado
+- **Pantalla de Inicio**: saludo con la fecha, tarjetas por categoría que llevan
+  a sus herramientas y un tip que cambia cada día. Es lo primero que se ve al
+  abrir la GUI. Tono más cercano, y algún detalle escondido.
+- **PDF tiene su propia sección** en la barra lateral y en Inicio, con una
+  tarjeta destacada ("Tus PDF, sin subirlos a internet"). Antes estaba dentro de
+  Calculadoras.
+- **Editar PDF: Agregar páginas.** Inserta otros PDF o fotos (JPG, PNG, BMP,
+  WEBP) al principio, al final o después de la página que elijas. Guarda una
+  copia; si un archivo a agregar está dañado o tiene contraseña, avisa cuál es y
+  no crea nada. Las fotos se ajustan al tamaño de la hoja y respetan el giro del
+  celular, y los campos de formulario de lo agregado se conservan.
+- **Convertir imágenes tiene su propia sección**, fuera de Calculadoras.
+- **Word/Excel/PowerPoint a PDF por lote:** varios documentos a la vez en la
+  ventana, o una carpeta completa en modo texto. Un archivo que falla no detiene
+  a los demas y nunca se sobrescriben PDF existentes.
+
+### Cambiado
+- **Interfaz gráfica renovada** en azul petróleo (el diseño que eligió la
+  gente en la encuesta): fondo claro, barra lateral oscura con logo, botón de
+  Inicio fijo arriba e íconos por categoría. Cada herramienta muestra el ícono y
+  el nombre de su categoría arriba del título.
+- Los mensajes de estado (listo / aviso / error) ahora van en un recuadro de
+  color en vez de solo cambiar el color del texto.
+
+- **Ortografía correcta en todo el programa**: tildes, eñes y signos de
+  apertura (¿ ¡) en la ventana, el modo texto y los mensajes. Antes todo iba sin
+  acentos.
+
+### Corregido
+- Conectar carpetas de red: con la ventana chica o la pantalla al 150 % ya no
+  desaparecen el botón Conectar ni los campos de usuario y contraseña.
+- El modo texto muestra bien las tildes, respeta las redirecciones y al salir
+  deja la consola con la página de códigos que tenía.
+- **La ventana ya muestra el ícono de la tacita** en la barra de título y en la
+  de tareas. Antes salía la pluma por defecto de Tkinter.
+- Las descripciones de Editar PDF ya no se cortan con la ventana chica.
+- Las imágenes en gris de 16 bits ya no salen casi blancas al pasarlas a PDF.
+
 ## [2.9.5] - 2026-12-03
 
 ### Corregido

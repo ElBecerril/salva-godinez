@@ -4,3 +4,6 @@
 *.toml text eol=lf
 *.txt text eol=lf
 *.exe binary
+# Los scripts de shell y los hooks SIEMPRE con LF (CRLF los rompe: "bad interpreter").
+*.sh text eol=lf
+scripts/git-hooks/* text eol=lf

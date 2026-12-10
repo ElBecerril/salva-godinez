@@ -91,9 +91,9 @@ def calculate_imss_deductions(monthly_gross: float) -> dict:
 
     # Las demas se calculan sobre el SBC completo (topado)
     deductions["Enf. y Mat. (dinero)"] = sbc * IMSS_EMPLOYEE_RATES["enf_mat_dinero"]
-    deductions["Gastos medicos pensionados"] = sbc * IMSS_EMPLOYEE_RATES["gastos_medicos"]
+    deductions["Gastos médicos pensionados"] = sbc * IMSS_EMPLOYEE_RATES["gastos_medicos"]
     deductions["Invalidez y vida"] = sbc * IMSS_EMPLOYEE_RATES["invalidez_vida"]
-    deductions["Cesantia y vejez"] = sbc * IMSS_EMPLOYEE_RATES["cesantia_vejez"]
+    deductions["Cesantía y vejez"] = sbc * IMSS_EMPLOYEE_RATES["cesantia_vejez"]
 
     return deductions
 
@@ -179,8 +179,8 @@ def calculate_neto(monthly_gross: float) -> dict:
 # --- Interfaz de consola ---
 
 _NOTA_SALARIO_MINIMO = (
-    "Ganas el salario minimo: por ley no se te retiene ISR (Art. 96 LISR) y "
-    "tu cuota del IMSS la paga el patron (Art. 36 LSS)."
+    "Ganas el salario mínimo: por ley no se te retiene ISR (Art. 96 LISR) y "
+    "tu cuota del IMSS la paga el patrón (Art. 36 LSS)."
 )
 
 
@@ -230,7 +230,7 @@ def salary_calculator_menu() -> None:
         table.add_row("[yellow]ISR Art. 96[/yellow]", "")
         table.add_row("  Base gravable", _fmt(taxable_base))
         if "tasa" in isr:
-            table.add_row("  Limite inferior", _fmt(isr["limite_inferior"]))
+            table.add_row("  Límite inferior", _fmt(isr["limite_inferior"]))
             table.add_row("  Excedente", _fmt(isr["excedente"]))
             table.add_row(f"  Tasa ({isr['tasa']:.2%})", f"[red]-{_fmt(isr['impuesto_marginal'])}[/red]")
             table.add_row("  Cuota fija", f"[red]-{_fmt(isr['cuota_fija'])}[/red]")

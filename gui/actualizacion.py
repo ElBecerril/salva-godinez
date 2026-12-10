@@ -113,7 +113,7 @@ def _mostrar_aviso_origen(root, version: str) -> None:
         text=(
             "SalvaGodinez solo es oficial si lo bajaste de:\n"
             "github.com/ElBecerril/salva-godinez\n\n"
-            "Si lo conseguiste en otra pagina, grupo o link, borralo: puede ser "
+            "Si lo conseguiste en otra página, grupo o link, bórralo: puede ser "
             "una copia falsa con virus."
         ),
         style="Subtitle.TLabel", justify="left", wraplength=420,
@@ -166,18 +166,18 @@ def _revisar_y_ofrecer(root, version: str) -> None:
 
 
 def _dialogo_actualizacion(root, version: str, remote_tag: str, data: dict) -> None:
-    dlg = _dialogo_base(root, "Actualizacion disponible")
+    dlg = _dialogo_base(root, "Actualización disponible")
     cont = ttk.Frame(dlg, style="Panel.TFrame", padding=(28, 24))
     cont.pack(fill="both", expand=True)
 
-    ttk.Label(cont, text="Hay una version nueva", style="Title.TLabel").pack(anchor="w")
+    ttk.Label(cont, text="Hay una versión nueva", style="Title.TLabel").pack(anchor="w")
     ttk.Label(
         cont,
         text=(
-            f"Version nueva: {remote_tag}\n"
-            f"Tu version: v{version}\n\n"
+            f"Versión nueva: {remote_tag}\n"
+            f"Tu versión: v{version}\n\n"
             "Se descarga a tu Escritorio y se verifica que sea la original antes "
-            "de guardarla. Despues cierra esta app y abre el archivo nuevo."
+            "de guardarla. Después cierra esta app y abre el archivo nuevo."
         ),
         style="Subtitle.TLabel", justify="left", wraplength=420,
     ).pack(anchor="w", pady=(8, 16))
@@ -240,7 +240,7 @@ def _dialogo_actualizacion(root, version: str, remote_tag: str, data: dict) -> N
         def _mostrar_resultado(result):
             if result.get("ok"):
                 estado.configure(
-                    text=("Listo. Se verifico la firma (SHA-256) y se guardo en tu "
+                    text=("Listo. Se verificó la firma (SHA-256) y se guardó en tu "
                           f"Escritorio:\n{result['dest']}\n\nCierra esta app y abre el "
                           "archivo nuevo para actualizar."),
                     foreground=theme.OK,
@@ -277,35 +277,35 @@ def _texto_error(result: dict) -> str:
     """
     reason = result.get("reason")
     if reason == "hash_mismatch":
-        return ("La descarga no coincide con la firma esperada. Se descarto por "
+        return ("La descarga no coincide con la firma esperada. Se descartó por "
                 "seguridad; tu Escritorio no fue modificado.")
     if reason == "no_reference_hash":
         return ("El Release no trae la firma (SHA-256) para verificar la descarga. "
                 "Por seguridad no se instala algo que no se puede verificar. "
-                "Si lo necesitas, descarga la version nueva a mano desde el Release "
+                "Si lo necesitas, descarga la versión nueva a mano desde el Release "
                 "oficial en GitHub.")
     if reason in ("no_signature", "signature_download_failed"):
-        return ("Esta actualizacion no trae la firma digital del autor, asi que no "
-                "se puede comprobar que sea legitima. Por seguridad no se instalo "
+        return ("Esta actualización no trae la firma digital del autor, así que no "
+                "se puede comprobar que sea legítima. Por seguridad no se instaló "
                 "nada; tu Escritorio no fue modificado. Si lo necesitas, descarga "
-                "la version nueva a mano desde el Release oficial en GitHub.")
+                "la versión nueva a mano desde el Release oficial en GitHub.")
     if reason == "bad_signature":
-        return ("La firma digital de la actualizacion NO es valida: el archivo pudo "
-                "haber sido alterado. No se instalo nada y tu Escritorio no fue "
-                "modificado. Descarga la version nueva a mano desde el Release "
+        return ("La firma digital de la actualización NO es válida: el archivo pudo "
+                "haber sido alterado. No se instaló nada y tu Escritorio no fue "
+                "modificado. Descarga la versión nueva a mano desde el Release "
                 "oficial en GitHub.")
     if reason == "version_mismatch":
-        return ("La firma digital es del autor, pero corresponde a otra version (no a "
-                "la que se ofrecio). Por seguridad no se instala, podria ser un intento "
-                "de forzar una version vieja. Tu Escritorio no fue modificado. Descarga "
-                "la version nueva a mano desde el Release oficial en GitHub.")
+        return ("La firma digital es del autor, pero corresponde a otra versión (no a "
+                "la que se ofreció). Por seguridad no se instala, podría ser un intento "
+                "de forzar una versión vieja. Tu Escritorio no fue modificado. Descarga "
+                "la versión nueva a mano desde el Release oficial en GitHub.")
     if reason in ("too_large_header", "too_large_stream"):
         mb = result.get("max_size", 0) // (1024 * 1024)
-        return (f"La descarga excede el tamano maximo permitido ({mb} MB). Se aborto "
+        return (f"La descarga excede el tamaño máximo permitido ({mb} MB). Se abortó "
                 "por seguridad; tu Escritorio no fue modificado.")
     if reason == "exception":
-        return f"No se pudo descargar la actualizacion: {result.get('error', '')}"
-    return "No se pudo completar la actualizacion."
+        return f"No se pudo descargar la actualización: {result.get('error', '')}"
+    return "No se pudo completar la actualización."
 
 
 # ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@ Toolkit multi-modulo para rescate de archivos, mantenimiento
 de impresoras, diagnostico del sistema y mas.
 """
 
-__version__ = "2.9.5"
+__version__ = "2.10.0"
 
 import sys
 import os
@@ -103,13 +103,13 @@ def show_main_menu() -> str:
             "[bold]3[/bold] - USB, WiFi y Red\n"
             "[bold]4[/bold] - Limpieza y mantenimiento\n"
             "[bold]5[/bold] - Calculadoras y herramientas\n"
-            "[bold]6[/bold] - Volver a la version con ventanas\n"
+            "[bold]6[/bold] - Volver a la versión con ventanas\n"
             "[bold]0[/bold] - Salir",
-            title="[bold yellow]Menu Principal[/bold yellow]",
+            title="[bold yellow]Menú Principal[/bold yellow]",
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("\n[bold cyan]Selecciona una opcion[/bold cyan]", default="0")
+    return Prompt.ask("\n[bold cyan]Selecciona una opción[/bold cyan]", default="0")
 
 
 # ─── Sub-menu 1: Recuperar y arreglar archivos (Word/Excel) ──────────────────────
@@ -118,7 +118,7 @@ def show_office_submenu() -> str:
     console.print(
         Panel(
             "[bold]1[/bold] - Recuperar archivos perdidos\n"
-            "[bold]2[/bold] - Quitar espacios que rompen formulas\n"
+            "[bold]2[/bold] - Quitar espacios que rompen fórmulas\n"
             "[bold]3[/bold] - Unir varios Excel en uno\n"
             "[bold]4[/bold] - Comparar dos archivos de Excel\n"
             "[bold]5[/bold] - Desbloquear archivo en uso\n"
@@ -127,7 +127,7 @@ def show_office_submenu() -> str:
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    return Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
 
 def office_menu() -> None:
@@ -147,7 +147,7 @@ def office_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("2", "3", "4", "5"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")
@@ -167,7 +167,7 @@ def show_printers_submenu() -> str:
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    return Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
 
 def printers_menu() -> None:
@@ -185,7 +185,7 @@ def printers_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("1", "2", "3", "4"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")
@@ -199,7 +199,7 @@ def show_usb_net_submenu() -> str:
             "[bold]1[/bold] - Quitar virus de la USB\n"
             "[bold]2[/bold] - Revisar estado de la USB\n"
             "[bold]3[/bold] - Respaldar archivos a USB\n"
-            "[bold]4[/bold] - Ver contrasenas WiFi guardadas\n"
+            "[bold]4[/bold] - Ver contraseñas WiFi guardadas\n"
             "[bold]5[/bold] - Expulsar USB con seguridad\n"
             "[bold]6[/bold] - Conectar carpetas de red\n"
             "[bold]0[/bold] - Volver",
@@ -207,7 +207,7 @@ def show_usb_net_submenu() -> str:
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    return Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
 
 def usb_net_menu() -> None:
@@ -229,7 +229,7 @@ def usb_net_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("1", "2", "3", "4", "5"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")
@@ -247,7 +247,7 @@ def show_system_submenu() -> str:
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    return Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
 
 def system_menu() -> None:
@@ -261,7 +261,7 @@ def system_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("1", "2"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")
@@ -273,9 +273,9 @@ def show_utilities_submenu() -> str:
     console.print(
         Panel(
             "[bold]1[/bold] - Editar PDF (unir, dividir, proteger)\n"
-            "[bold]2[/bold] - Generar contrasenas seguras\n"
+            "[bold]2[/bold] - Generar contraseñas seguras\n"
             "[bold]3[/bold] - Calcular finiquito y prestaciones\n"
-            "[bold]4[/bold] - Convertir imagenes (JPG, PNG, etc.)\n"
+            "[bold]4[/bold] - Convertir imágenes (JPG, PNG, etc.)\n"
             "[bold]5[/bold] - Calcular sueldo neto\n"
             "[bold]6[/bold] - Retenciones de honorarios\n"
             "[bold]0[/bold] - Volver",
@@ -283,7 +283,7 @@ def show_utilities_submenu() -> str:
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    return Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
 
 
 def utilities_menu() -> None:
@@ -305,7 +305,7 @@ def utilities_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         if choice in ("2", "4", "5"):
             Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")
@@ -317,18 +317,18 @@ def show_office_rescue_menu() -> str:
     console.print(
         Panel(
             "[bold]1[/bold] - Buscar mi archivo por nombre  [green](recomendado)[/green]\n"
-            "[bold]2[/bold] - Ver todos los Office recientes (ultimos 30 dias)\n"
+            "[bold]2[/bold] - Ver todos los Office recientes (últimos 30 días)\n"
             "\n"
-            "[dim]Busqueda avanzada (revisar un solo lugar):[/dim]\n"
+            "[dim]Búsqueda avanzada (revisar un solo lugar):[/dim]\n"
             "[bold]3[/bold] - Solo en la Papelera de reciclaje\n"
-            "[bold]4[/bold] - Solo en temporales / autorecuperacion\n"
+            "[bold]4[/bold] - Solo en temporales / autorrecuperación\n"
             "[bold]5[/bold] - Solo en archivos recientes de Windows\n"
             "[bold]0[/bold] - Volver",
             title="[bold yellow]Buscar archivos de Office perdidos[/bold yellow]",
             box=box.ROUNDED,
         )
     )
-    return Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="1")
+    return Prompt.ask("[bold cyan]Opción[/bold cyan]", default="1")
 
 
 def ask_name() -> str:
@@ -348,7 +348,7 @@ def ask_name() -> str:
 
 
 def option_recent_office() -> None:
-    console.print("[bold yellow]Buscando archivos Office de los ultimos 30 dias...[/bold yellow]")
+    console.print("[bold yellow]Buscando archivos Office de los últimos 30 días...[/bold yellow]")
     with console.status("[bold green]Escaneando discos...") as status:
         def progress(path):
             display = path if len(path) < 60 else "..." + path[-57:]
@@ -365,18 +365,18 @@ def option_recent_office() -> None:
         unidades = ", ".join(escape(u) for u in unidades_sin_acceso_disco())
         console.print(
             f"[yellow]No pude revisar la(s) unidad(es) {unidades} (Windows "
-            "no dejo leerlas). Si tu archivo estaba ahi, revisa que la "
-            "unidad este desbloqueada y abre SalvaGodinez como "
+            "no dejó leerlas). Si tu archivo estaba ahí, revisa que la "
+            "unidad esté desbloqueada y abre SalvaGodinez como "
             "administrador.[/yellow]"
         )
 
-    show_results(results, title="Archivos Office recientes (ultimos 30 dias)")
+    show_results(results, title="Archivos Office recientes (últimos 30 días)")
     offer_restore(results)
 
 
 def option_recycle_bin() -> None:
     name = Prompt.ask(
-        "[bold]Filtrar por nombre (dejar vacio para ver todos)[/bold]", default=""
+        "[bold]Filtrar por nombre (dejar vacío para ver todos)[/bold]", default=""
     )
     with console.status("[bold green]Revisando papelera de reciclaje..."):
         results = search_recycle_bin(name)
@@ -386,17 +386,17 @@ def option_recycle_bin() -> None:
 
 def option_temp_files() -> None:
     name = Prompt.ask(
-        "[bold]Filtrar por nombre (dejar vacio para ver todos)[/bold]", default=""
+        "[bold]Filtrar por nombre (dejar vacío para ver todos)[/bold]", default=""
     )
-    with console.status("[bold green]Buscando archivos temporales y de autorecuperacion..."):
+    with console.status("[bold green]Buscando archivos temporales y de autorrecuperación..."):
         results = search_temp_files(name)
-    show_results(results, title="Archivos Temporales / Autorecuperacion")
+    show_results(results, title="Archivos Temporales / Autorrecuperación")
     offer_restore(results)
 
 
 def option_recent_windows() -> None:
     name = Prompt.ask(
-        "[bold]Filtrar por nombre (dejar vacio para ver todos)[/bold]", default=""
+        "[bold]Filtrar por nombre (dejar vacío para ver todos)[/bold]", default=""
     )
     with console.status("[bold green]Revisando archivos recientes de Windows..."):
         results = search_recent_files(name)
@@ -416,7 +416,7 @@ def option_full_search() -> None:
     # solo el.
     ETIQUETAS = {
         ETAPA_PAPELERA: "Papelera de reciclaje",
-        ETAPA_TEMPORALES: "Archivos temporales / autorecuperacion",
+        ETAPA_TEMPORALES: "Archivos temporales / autorrecuperación",
         ETAPA_RECIENTES: "Archivos recientes de Windows",
         ETAPA_DISCO: "discos",
         ETAPA_SHADOW: "copias de seguridad",
@@ -426,7 +426,7 @@ def option_full_search() -> None:
     AVISOS_LARGOS = {
         ETAPA_DISCO: "Escaneando todos los discos...",
         ETAPA_SHADOW: (
-            "Buscando en las copias de seguridad automaticas de Windows, "
+            "Buscando en las copias de seguridad automáticas de Windows, "
             "esto puede tardar varios minutos..."
         ),
     }
@@ -462,7 +462,7 @@ def option_full_search() -> None:
                 unidades = ", ".join(escape(u) for u in unidades_sin_acceso_disco())
                 console.print(
                     f"  [yellow]No se pudo revisar la(s) unidad(es) {unidades} "
-                    "(Windows no dejo leerlas): revisa que esten desbloqueadas "
+                    "(Windows no dejó leerlas): revisa que estén desbloqueadas "
                     "y abre SalvaGodinez como administrador.[/yellow]"
                 )
 
@@ -471,7 +471,7 @@ def option_full_search() -> None:
         )
 
     console.print()
-    show_results(all_results, title=f"Busqueda completa para '{escape(name)}'")
+    show_results(all_results, title=f"Búsqueda completa para '{escape(name)}'")
     offer_restore(all_results)
 
 
@@ -493,7 +493,7 @@ def office_rescue_menu() -> None:
         elif choice == "0":
             break
         else:
-            console.print("[red]Opcion no valida.[/red]")
+            console.print("[red]Opción no válida.[/red]")
 
         Prompt.ask("\n[dim]Presiona Enter para continuar[/dim]", default="")
 
@@ -515,21 +515,21 @@ def show_farewell() -> None:
     )
     console.print(
         Panel(
-            "[bold yellow]Te sirvio Salva Godinez?[/bold yellow]\n\n"
+            "[bold yellow]¿Te sirvió Salva Godinez?[/bold yellow]\n\n"
             "Esta herramienta es [bold]100% gratis[/bold]. Si quieres apoyar\n"
-            "su desarrollo, ver mis videos me ayuda muchisimo.\n\n"
+            "su desarrollo, ver mis videos me ayuda muchísimo.\n\n"
             f"{lineas_redes}\n"
             "[bold]0[/bold] - Cerrar",
-            title="[bold cyan]Gracias por usar Salva Godinez![/bold cyan]",
+            title="[bold cyan]¡Gracias por usar Salva Godinez![/bold cyan]",
             box=box.ROUNDED,
         )
     )
-    choice = Prompt.ask("[bold cyan]Opcion[/bold cyan]", default="0")
+    choice = Prompt.ask("[bold cyan]Opción[/bold cyan]", default="0")
     if choice in CHANNELS:
         name, url = CHANNELS[choice]
         console.print(f"[bold green]Abriendo {name}...[/bold green]")
         webbrowser.open(url)
-    console.print("[bold cyan]Hasta luego![/bold cyan]")
+    console.print("[bold cyan]¡Hasta luego![/bold cyan]")
 
 
 # ─── Main ─────────────────────────────────────────────────────
@@ -543,7 +543,7 @@ def _show_source_notice() -> None:
             "[bold]Descarga segura.[/bold] SalvaGodinez solo es oficial si lo "
             "bajaste de:\n"
             "[bold cyan]github.com/ElBecerril/salva-godinez[/bold cyan]\n"
-            "[dim]Si lo conseguiste en otra pagina, grupo o link, borralo: puede ser "
+            "[dim]Si lo conseguiste en otra página, grupo o link, bórralo: puede ser "
             "una copia falsa con virus.[/dim]",
             title="[bold green]Origen oficial[/bold green]",
             border_style="green",
@@ -584,7 +584,7 @@ def _registrar_error_gui() -> None:
         else:
             base_dir = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(base_dir, "salva_error.log"), "a", encoding="utf-8") as f:
-            f.write("\n--- No se pudo abrir la version con ventanas ---\n")
+            f.write("\n--- No se pudo abrir la versión con ventanas ---\n")
             traceback.print_exc(file=f)
     except OSError:
         pass
@@ -632,7 +632,7 @@ def main() -> None:
                 show_farewell()
                 break
             else:
-                console.print("[red]Opcion no valida.[/red]")
+                console.print("[red]Opción no válida.[/red]")
     except KeyboardInterrupt:
         console.print()
         show_farewell()
@@ -693,7 +693,7 @@ if __name__ == "__main__":
             log_path = None
         # El .exe es app de ventana: para mostrar el error hace falta una consola.
         asegurar_consola_texto()
-        console.print("\n[bold red]Ocurrio un error inesperado.[/bold red]")
+        console.print("\n[bold red]Ocurrió un error inesperado.[/bold red]")
         if log_path:
             console.print(f"[dim]Detalles guardados en: {log_path}[/dim]")
         input("\nPresiona Enter para cerrar...")

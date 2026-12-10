@@ -18,7 +18,7 @@ from tools.usb_eject import _eject_drive
 class PanelUsbExpulsar(ToolPanel):
     TITULO = "Expulsar USB con seguridad"
     DESCRIPCION = (
-        "Prepara tu USB para que la puedas retirar sin riesgo de danar los "
+        "Prepara tu USB para que la puedas retirar sin riesgo de dañar los "
         "archivos que tenga a medio guardar."
     )
 
@@ -74,7 +74,7 @@ class PanelUsbExpulsar(ToolPanel):
             self._btn_expulsar.configure(state="disabled")
             if anunciar:
                 self._estado.alerta(
-                    "No se detecto ninguna USB conectada. Conecta una y dale a "
+                    "No se detectó ninguna USB conectada. Conecta una y dale a "
                     "Actualizar lista."
                 )
             return
@@ -99,11 +99,11 @@ class PanelUsbExpulsar(ToolPanel):
 
         if not messagebox.askyesno(
             "Expulsar USB",
-            f"Vas a expulsar la unidad {drive}. Asegurate de haber cerrado "
-            "cualquier archivo que tengas abierto desde ahi. Continuar?",
+            f"Vas a expulsar la unidad {drive}. Asegúrate de haber cerrado "
+            "cualquier archivo que tengas abierto desde ahí. ¿Continuar?",
             parent=self,
         ):
-            self._estado.info("Operacion cancelada.")
+            self._estado.info("Operación cancelada.")
             return
 
         self._expulsando = True
@@ -126,7 +126,7 @@ class PanelUsbExpulsar(ToolPanel):
 
         if not ok:
             self._estado.alerta(
-                "No se pudo completar la expulsion. Intenta de nuevo."
+                "No se pudo completar la expulsión. Intenta de nuevo."
             )
             return
 
@@ -134,7 +134,7 @@ class PanelUsbExpulsar(ToolPanel):
         drive = resultado.get("drive", "?")
 
         if status == "no_windows":
-            self._estado.alerta("La expulsion segura solo esta disponible en Windows.")
+            self._estado.alerta("La expulsión segura solo está disponible en Windows.")
         elif status == "open_error":
             self._estado.alerta(
                 f"Error del sistema al intentar acceder a {drive}: "
@@ -147,8 +147,8 @@ class PanelUsbExpulsar(ToolPanel):
             )
         elif status == "in_use":
             self._estado.alerta(
-                f"No se pudo expulsar {drive}: la unidad esta en uso. Cierra "
-                "los archivos o programas que la esten usando e intenta de nuevo."
+                f"No se pudo expulsar {drive}: la unidad está en uso. Cierra "
+                "los archivos o programas que la estén usando e intenta de nuevo."
             )
         elif status == "ejected":
             self._estado.exito(
@@ -159,15 +159,15 @@ class PanelUsbExpulsar(ToolPanel):
             self._detectar(anunciar=False)
         elif status == "unverified":
             self._estado.alerta(
-                f"Se envio la expulsion de {drive}, pero no se pudo confirmar "
-                "si de verdad se solto. Verifica en el explorador de archivos "
+                f"Se envió la expulsión de {drive}, pero no se pudo confirmar "
+                "si de verdad se soltó. Verifica en el explorador de archivos "
                 "antes de retirarla."
             )
         elif status == "still_present":
             self._estado.alerta(
-                f"Se envio el comando de expulsion para {drive}, pero la "
+                f"Se envió el comando de expulsión para {drive}, pero la "
                 "unidad sigue apareciendo en el sistema. No la retires "
-                "todavia; puede seguir en uso."
+                "todavía; puede seguir en uso."
             )
         else:
-            self._estado.alerta("No se pudo determinar el resultado de la expulsion.")
+            self._estado.alerta("No se pudo determinar el resultado de la expulsión.")
