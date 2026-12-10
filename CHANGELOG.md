@@ -2,6 +2,12 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
+## [2.10.1] - 2026-12-10
+
+### Corregido
+- La pantalla de Inicio anunciaba comprimir PDF, y esa función no existe.
+- El consejo sobre espacio en disco ahora describe lo que hace la herramienta.
+
 ## [2.10.0] - 2026-12-10
 
 ### Seguridad

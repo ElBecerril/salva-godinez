@@ -28,7 +28,7 @@ _TARJETAS = {
     "Impresoras": "Destrabar la cola, probar y compartir en red",
     "USB, WiFi y Red": "Quitar virus, respaldar y ver claves WiFi",
     "Limpieza y mantenimiento": "Liberar espacio y ver datos del equipo",
-    "PDF": "Unir, dividir, comprimir, proteger y convertir PDF",
+    "PDF": "Unir, dividir, ordenar, proteger y convertir PDF",
     "Imágenes": "Convertir fotos a JPG, PNG, WEBP y más",
     "Calculadoras y herramientas": "Finiquito, sueldo neto, honorarios y contraseñas",
 }
@@ -52,9 +52,9 @@ _TIPS = (
     "Usa Destrabar impresora antes de reiniciar.",
     "¿Word se cerró sin guardar? Prueba Recuperar archivos perdidos: a veces la "
     "autorrecuperación te salva el día.",
-    "¿PDF pesadísimo para el correo? Editar PDF lo comprime antes de enviarlo.",
+    "¿Te faltó una hoja en el PDF? Editar PDF > Agregar páginas la mete donde va.",
     "¿Un archivo \"está en uso\" y no lo puedes borrar? Desbloquear archivo en uso te dice quién lo tiene.",
-    "¿Se quedó sin espacio el disco? Liberar espacio en disco te muestra qué pesa más.",
+    "¿Poco espacio en disco? Liberar espacio en disco te dice cuánto puedes recuperar.",
     "Antes de formatear una USB, respalda. Después de quitarle el virus, también. ;)",
     "Los PDF con contraseña se protegen (y desprotegen) desde Editar PDF.",
 )
