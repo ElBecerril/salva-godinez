@@ -55,9 +55,10 @@ CATEGORIAS: list[tuple[str, list]] = [
         PanelDatosEquipo, PanelEspacio,
     ]),
     ("PDF", [PanelPdf]),
+    ("Imágenes", [PanelImagenes]),
     ("Calculadoras y herramientas", [
         PanelContrasenas, PanelPrestaciones,
-        PanelImagenes, PanelSueldo, PanelRetenciones,
+        PanelSueldo, PanelRetenciones,
     ]),
 ]
 

@@ -21,6 +21,7 @@ Todos los cambios notables del proyecto se documentan aqui.
   copia; si un archivo a agregar está dañado o tiene contraseña, avisa cuál es y
   no crea nada. Las fotos se ajustan al tamaño de la hoja y respetan el giro del
   celular, y los campos de formulario de lo agregado se conservan.
+- **Convertir imágenes tiene su propia sección**, fuera de Calculadoras.
 - **Word/Excel/PowerPoint a PDF por lote:** varios documentos a la vez en la
   ventana, o una carpeta completa en modo texto. Un archivo que falla no detiene
   a los demas y nunca se sobrescriben PDF existentes.
@@ -38,6 +39,8 @@ Todos los cambios notables del proyecto se documentan aqui.
   acentos.
 
 ### Corregido
+- Conectar carpetas de red: con la ventana chica o la pantalla al 150 % ya no
+  desaparecen el botón Conectar ni los campos de usuario y contraseña.
 - El modo texto muestra bien las tildes, respeta las redirecciones y al salir
   deja la consola con la página de códigos que tenía.
 - **La ventana ya muestra el ícono de la tacita** en la barra de título y en la

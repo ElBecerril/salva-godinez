@@ -84,21 +84,16 @@ class PanelUnirExcel(ToolPanel):
         )
         self._btn_quitar.pack(side="left", padx=(8, 0))
 
-        lista_frame = ttk.Frame(marco, style="Panel.TFrame")
-        lista_frame.pack(fill="both", expand=True, pady=(8, 0))
-        self._lista_archivos = ttk.Treeview(
-            lista_frame, columns=("archivo",), show="headings", height=6,
+        # Salida y boton se empaquetan antes que la lista y desde abajo: si la
+        # ventana es chica se encoge la lista, no desaparece el boton.
+        self._btn_unir_archivos = ttk.Button(
+            marco, text="Unir archivos", style="Accent.TButton",
+            command=self._unir_archivos,
         )
-        self._lista_archivos.heading("archivo", text="Archivos a unir (en este orden)")
-        self._lista_archivos.column("archivo", anchor="w", stretch=True)
-        scroll = ttk.Scrollbar(lista_frame, orient="vertical", command=self._lista_archivos.yview)
-        self._lista_archivos.configure(yscrollcommand=scroll.set)
-        self._lista_archivos.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="left", fill="y")
-        self._lista_archivos.bind("<<TreeviewSelect>>", self._on_seleccion_archivos)
+        self._btn_unir_archivos.pack(side="bottom", anchor="w", pady=(10, 0))
 
         fila_salida = ttk.Frame(marco, style="Panel.TFrame")
-        fila_salida.pack(fill="x", pady=(10, 0))
+        fila_salida.pack(side="bottom", fill="x", pady=(10, 0))
         ttk.Label(fila_salida, text="Archivo de salida:", style="Panel.TLabel").pack(side="left")
         self._var_salida_archivos = tk.StringVar()
         # El boton va primero y a la derecha: si la ventana es chica, quien se
@@ -110,11 +105,18 @@ class PanelUnirExcel(ToolPanel):
             fila_salida, textvariable=self._var_salida_archivos, state="readonly",
         ).pack(side="left", padx=(8, 8), fill="x", expand=True)
 
-        self._btn_unir_archivos = ttk.Button(
-            marco, text="Unir archivos", style="Accent.TButton",
-            command=self._unir_archivos,
+        lista_frame = ttk.Frame(marco, style="Panel.TFrame")
+        lista_frame.pack(fill="both", expand=True, pady=(8, 0))
+        self._lista_archivos = ttk.Treeview(
+            lista_frame, columns=("archivo",), show="headings", height=2,
         )
-        self._btn_unir_archivos.pack(anchor="w", pady=(12, 0))
+        self._lista_archivos.heading("archivo", text="Archivos a unir (en este orden)")
+        self._lista_archivos.column("archivo", anchor="w", stretch=True)
+        scroll = ttk.Scrollbar(lista_frame, orient="vertical", command=self._lista_archivos.yview)
+        self._lista_archivos.configure(yscrollcommand=scroll.set)
+        self._lista_archivos.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="left", fill="y")
+        self._lista_archivos.bind("<<TreeviewSelect>>", self._on_seleccion_archivos)
 
         return marco
 

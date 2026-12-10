@@ -29,6 +29,7 @@ ICONO_CATEGORIA = {
     "USB, WiFi y Red": "red",
     "Limpieza y mantenimiento": "limpieza",
     "PDF": "pdf",
+    "Imágenes": "imagenes",
     "Calculadoras y herramientas": "calculadoras",
 }
 
@@ -41,6 +42,7 @@ NOMBRE_CORTO = {
     "USB, WiFi y Red": "USB, WiFi y red",
     "Limpieza y mantenimiento": "Limpieza",
     "PDF": "PDF",
+    "Imágenes": "Imágenes",
     "Calculadoras y herramientas": "Calculadoras y más",
 }
 

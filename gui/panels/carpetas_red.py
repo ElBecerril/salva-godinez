@@ -50,34 +50,18 @@ class PanelCarpetasRed(ToolPanel):
         self._estado = EstadoLabel(self.body)
         self._estado.pack(anchor="w", pady=(0, 10))
 
-        tabla_frame = ttk.Frame(self.body, style="Panel.TFrame")
-        tabla_frame.pack(fill="both", expand=True)
-
-        columnas = ("letra", "remota", "estado")
-        self._tabla = ttk.Treeview(
-            tabla_frame, columns=columnas, show="headings", height=8,
-        )
-        self._tabla.heading("letra", text="Letra")
-        self._tabla.heading("remota", text="Ruta remota")
-        self._tabla.heading("estado", text="Estado")
-        self._tabla.column("letra", width=70, anchor="w", stretch=False)
-        self._tabla.column("remota", width=340, anchor="w", stretch=True)
-        self._tabla.column("estado", width=140, anchor="w", stretch=False)
-
-        scroll_y = ttk.Scrollbar(tabla_frame, orient="vertical", command=self._tabla.yview)
-        self._tabla.configure(yscrollcommand=scroll_y.set)
-        self._tabla.pack(side="left", fill="both", expand=True)
-        scroll_y.pack(side="left", fill="y")
-
-        self._tabla.bind("<<TreeviewSelect>>", self._on_seleccion)
-
         # --- Conectar nueva ----------------------------------------------
-        ttk.Label(
-            self.body, text="Conectar una carpeta de red nueva",
-            style="Section.TLabel",
-        ).pack(anchor="w", pady=(18, 6))
+        # Se empaqueta antes que la tabla y desde abajo: con la ventana chica o
+        # la escala al 150 % se encoge la tabla, no desaparece "Conectar".
+        nueva = ttk.Frame(self.body, style="Panel.TFrame")
+        nueva.pack(side="bottom", fill="x")
 
-        form = ttk.Frame(self.body, style="Panel.TFrame")
+        ttk.Label(
+            nueva, text="Conectar una carpeta de red nueva",
+            style="Section.TLabel",
+        ).pack(anchor="w", pady=(10, 4))
+
+        form = ttk.Frame(nueva, style="Panel.TFrame")
         form.pack(anchor="w", fill="x")
 
         ttk.Label(form, text="Letra:", style="Panel.TLabel").grid(row=0, column=0, sticky="w", pady=4)
@@ -99,17 +83,38 @@ class PanelCarpetasRed(ToolPanel):
         self._campo_usuario = ttk.Entry(form, textvariable=self._var_usuario, width=20, state="disabled")
         self._campo_usuario.grid(row=2, column=1, columnspan=2, sticky="w", padx=(6, 20))
 
-        ttk.Label(form, text="Contraseña:", style="Panel.TLabel").grid(row=2, column=3, sticky="w", pady=4)
+        ttk.Label(form, text="Contraseña:", style="Panel.TLabel").grid(row=3, column=0, sticky="w", pady=4)
         self._var_clave = tk.StringVar()
         self._campo_clave = ttk.Entry(
             form, textvariable=self._var_clave, width=20, show="*", state="disabled",
         )
-        self._campo_clave.grid(row=2, column=4, sticky="w", padx=(6, 0))
+        self._campo_clave.grid(row=3, column=1, columnspan=3, sticky="w", padx=(6, 0))
 
         self._btn_conectar = ttk.Button(
-            self.body, text="Conectar", style="Accent.TButton", command=self._conectar,
+            nueva, text="Conectar", style="Accent.TButton", command=self._conectar,
         )
         self._btn_conectar.pack(anchor="w", pady=(10, 0))
+
+        tabla_frame = ttk.Frame(self.body, style="Panel.TFrame")
+        tabla_frame.pack(fill="both", expand=True)
+
+        columnas = ("letra", "remota", "estado")
+        self._tabla = ttk.Treeview(
+            tabla_frame, columns=columnas, show="headings", height=3,
+        )
+        self._tabla.heading("letra", text="Letra")
+        self._tabla.heading("remota", text="Ruta remota")
+        self._tabla.heading("estado", text="Estado")
+        self._tabla.column("letra", width=70, anchor="w", stretch=False)
+        self._tabla.column("remota", width=340, anchor="w", stretch=True)
+        self._tabla.column("estado", width=140, anchor="w", stretch=False)
+
+        scroll_y = ttk.Scrollbar(tabla_frame, orient="vertical", command=self._tabla.yview)
+        self._tabla.configure(yscrollcommand=scroll_y.set)
+        self._tabla.pack(side="left", fill="both", expand=True)
+        scroll_y.pack(side="left", fill="y")
+
+        self._tabla.bind("<<TreeviewSelect>>", self._on_seleccion)
 
         self._actualizar()
 

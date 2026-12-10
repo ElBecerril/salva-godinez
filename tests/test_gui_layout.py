@@ -107,6 +107,10 @@ for tam, geometria in (("normal", None), ("minimo", "900x560+20+20")):
         x1, y1 = x0 + app.winfo_width(), y0 + app.winfo_height()
         for w in hijos(panel):
             if not w.winfo_ismapped():
+                # Empaquetado pero sin lugar: Tk lo esconde en silencio.
+                if isinstance(w, CONTROLES) and w.winfo_manager() == "pack" \
+                        and w.master.winfo_ismapped():
+                    problemas.append(f"{type(w).__name__} '{texto_de(w)}' no cabe (oculto)")
                 continue
             # Lo que vive en un Canvas con scroll puede quedar fuera a proposito.
             if any(isinstance(p, tk.Canvas) for p in ancestros(w)):
@@ -168,8 +172,8 @@ for tam, geometria in (("normal", "1120x720+20+20"), ("minimo", "900x560+20+20")
     y1 = app.winfo_rooty() + app.winfo_height()
     tarjetas = [w for w in hijos(inicio) if isinstance(w, tk.Frame)
                 and str(w.cget("cursor")) == "hand2"]
-    if len(tarjetas) != 6:
-        problemas.append(f"{len(tarjetas)} tarjetas (se esperaban 6)")
+    if len(tarjetas) != 7:
+        problemas.append(f"{len(tarjetas)} tarjetas (se esperaban 7)")
     for w in hijos(inicio):
         if w.winfo_ismapped() and w.winfo_rooty() + w.winfo_height() > y1 + 1:
             problemas.append(f"{type(w).__name__} '{texto_de(w)}' se sale por abajo")

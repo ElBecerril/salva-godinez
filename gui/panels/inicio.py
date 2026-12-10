@@ -29,7 +29,8 @@ _TARJETAS = {
     "USB, WiFi y Red": "Quitar virus, respaldar y ver claves WiFi",
     "Limpieza y mantenimiento": "Liberar espacio y ver datos del equipo",
     "PDF": "Unir, dividir, comprimir, proteger y convertir PDF",
-    "Calculadoras y herramientas": "Finiquito, sueldo neto, contraseñas e imágenes",
+    "Imágenes": "Convertir fotos a JPG, PNG, WEBP y más",
+    "Calculadoras y herramientas": "Finiquito, sueldo neto, honorarios y contraseñas",
 }
 
 # Saludo por dia de la semana (suave, sin chistes pesados). Cortos: la franja
@@ -160,6 +161,18 @@ class PanelInicio(ttk.Frame):
             titulo, desc = NOMBRE_CORTO.get(titulo_cat, titulo_cat), _TARJETAS[titulo_cat]
             self._tarjeta(rejilla, i + 3, titulo, desc, ICONO_CATEGORIA.get(titulo_cat), clases[0])
         self._tip(rejilla, len(celdas) + 3)
+        self.bind("<Configure>", self._acomodar_tip, add="+")
+
+    def _acomodar_tip(self, evento) -> None:
+        """El tip es adorno: si no cabe completo se quita, no se corta."""
+        alto_tip = self._caja_tip.winfo_reqheight() + 8
+        necesario = self.winfo_reqheight()
+        if not self._caja_tip.winfo_manager():
+            necesario += alto_tip
+        if necesario > evento.height:
+            self._caja_tip.grid_remove()
+        else:
+            self._caja_tip.grid()
 
     def _estrella(self, rejilla, destino, icono) -> None:
         tarjeta = tk.Frame(
@@ -244,14 +257,15 @@ class PanelInicio(ttk.Frame):
             rejilla, bg=theme.TIP_BG, padx=16, pady=9,
             highlightthickness=1, highlightbackground=theme.TIP_BORDE,
         )
-        tip.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=4)
+        self._caja_tip = tip
+        tip.grid(row=i // 3, column=0, columnspan=3, sticky="nsew", padx=6, pady=4)
         tk.Label(
             tip, text="TIP GODIN", bg=theme.TIP_BG, fg=theme.TIP_TITULO,
             font=("Segoe UI", 8, "bold"), anchor="w",
-        ).pack(fill="x")
+        ).pack(side="left", anchor="n", padx=(0, 12))
         texto = tk.Label(
             tip, text=tip_hoy(), bg=theme.TIP_BG, fg=theme.TIP_FG,
             font=("Segoe UI", 9), anchor="w", justify="left",
         )
-        texto.pack(fill="x", pady=(4, 0))
-        self._textos.append(texto)
+        texto.pack(side="left", fill="x", expand=True)
+        ajustar_wraplength(texto, texto)
