@@ -37,7 +37,10 @@ git fetch -q origin 2>/dev/null
 ULT=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
 echo "== 3. Commits desde ${ULT:-el inicio}"
 RANGO="${ULT:+$ULT..}HEAD"
-malos=$(git log --format='%h %an <%ae>' "$RANGO" | grep -v ' ElBecerril <colobrilabs@proton.me>$' || true)
+# Excepcion unica: el merge del PR #13 se hizo con el boton de GitHub y firmo con
+# el nombre del perfil. Fusionar desde la terminal para que no vuelva a pasar.
+malos=$(git log --format='%H %an <%ae>' "$RANGO" | grep -v ' ElBecerril <colobrilabs@proton.me>$' \
+  | grep -vx '606c8f1c59c66efbe4c91d7628e27fc6dce5ed6f EL Becerril <colobrilabs@proton.me>' || true)
 [ -z "$malos" ] && ok "todos los autores son ElBecerril" || { mal "commits con otro autor:"; echo "$malos" | head -5 | sed 's/^/        /'; }
 git log --format=%B "$RANGO" | grep -qiE '^Claude-Session:|claude\.ai/code/session' && mal "algun commit trae Claude-Session" || ok "sin enlaces de sesion"
 if git diff "$RANGO" -U0 -- . ':!scripts' | scripts/git-hooks/pii_scan.sh; then ok "sin PII en el diff"; else mal "PII/secretos en el diff (ver arriba)"; fi
