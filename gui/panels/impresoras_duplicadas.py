@@ -14,7 +14,7 @@ las demas se muestran como aviso para revision manual, igual que en consola.
 import tkinter as tk
 from tkinter import ttk
 
-from gui.base import EstadoLabel, ToolPanel
+from gui.base import AreaDesplazable, EstadoLabel, ToolPanel, ajustar_wraplength
 from tools import is_admin
 from tools.ghost_printers import (
     PrinterQueryError,
@@ -54,8 +54,19 @@ class PanelImpresorasDuplicadas(ToolPanel):
             "quieras."
         )
 
-        self._zona = ttk.Frame(self.body, style="Panel.TFrame")
-        self._zona.pack(fill="both", expand=True, pady=(16, 0))
+        # Lista con scroll y boton de eliminar FUERA, fijo abajo: con muchas
+        # impresoras fantasma el boton se empaquetaba al final de la lista y se
+        # quedaba sin lugar (igual que pasaba en Liberar espacio).
+        self._acciones = ttk.Frame(self.body, style="Panel.TFrame")
+        self._btn_eliminar = ttk.Button(
+            self._acciones, text="Eliminar las marcadas", style="Danger.TButton",
+            command=self._eliminar,
+        )
+        self._btn_eliminar.pack(side="left")
+
+        self._area = AreaDesplazable(self.body)
+        self._area.pack(fill="both", expand=True, pady=(16, 0))
+        self._zona = self._area.interior
 
     # ------------------------------------------------------------------
     # Busqueda
@@ -66,6 +77,7 @@ class PanelImpresorasDuplicadas(ToolPanel):
         self._barra.pack(side="left", padx=(14, 0))
         self._barra.start(12)
         self._estado.info("Buscando impresoras instaladas...")
+        self._acciones.pack_forget()
         for w in self._zona.winfo_children():
             w.destroy()
 
@@ -111,6 +123,8 @@ class PanelImpresorasDuplicadas(ToolPanel):
     def _pintar(self, ghosts: list[dict]) -> None:
         for w in self._zona.winfo_children():
             w.destroy()
+        self._acciones.pack_forget()
+        self._area.al_inicio()
         self._vars.clear()
 
         candidatos = [g for g in ghosts if g.get("_auto_candidate")]
@@ -121,15 +135,19 @@ class PanelImpresorasDuplicadas(ToolPanel):
             ttk.Label(
                 self._zona, text="Para revisar a mano", style="Section.TLabel",
             ).pack(anchor="w")
-            ttk.Label(
-                self._zona,
+            marco = ttk.Frame(self._zona, style="Panel.TFrame")
+            marco.pack(fill="x", pady=(2, 6))
+            explicacion = ttk.Label(
+                marco,
                 text=(
                     "Estos nombres podrían ser duplicados, pero no es "
                     "seguro: revísalos tú y bórralos desde Configuración de "
                     "Windows si de verdad sobran."
                 ),
-                style="Subtitle.TLabel",
-            ).pack(anchor="w", pady=(2, 6))
+                style="Subtitle.TLabel", justify="left",
+            )
+            explicacion.pack(anchor="w", fill="x")
+            ajustar_wraplength(explicacion, marco, margen=4)
             for g in solo_revision:
                 ttk.Label(
                     self._zona, text=f"  •  {g.get('Name', '?')}",
@@ -169,13 +187,9 @@ class PanelImpresorasDuplicadas(ToolPanel):
                 style="Subtitle.TLabel",
             ).pack(anchor="w")
 
-        acciones = ttk.Frame(self._zona, style="Panel.TFrame")
-        acciones.pack(side="bottom", fill="x", pady=(18, 0))
-        self._btn_eliminar = ttk.Button(
-            acciones, text="Eliminar las marcadas", style="Danger.TButton",
-            command=self._eliminar,
-        )
-        self._btn_eliminar.pack(side="left")
+        # Fuera del area con scroll y empaquetado ANTES que ella: pack le guarda
+        # su lugar primero y lo que se encoge es la lista.
+        self._acciones.pack(side="bottom", fill="x", pady=(14, 0), before=self._area)
 
     # ------------------------------------------------------------------
     # Eliminacion

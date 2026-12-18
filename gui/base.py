@@ -28,6 +28,121 @@ def ajustar_wraplength(etiqueta: ttk.Label, contenedor: tk.Misc, margen: int = 0
     contenedor.bind("<Configure>", _reajustar, add="+")
 
 
+# Widgets que ya mueven su propio contenido con la rueda (o cambian de valor con
+# ella): si el puntero esta encima, la rueda es suya y el area de afuera no se
+# mueve. Un tk.Canvas ajeno (la barra lateral) maneja su rueda por su cuenta.
+_RUEDA_PROPIA = (tk.Text, tk.Listbox, tk.Canvas, ttk.Treeview, ttk.Combobox, ttk.Spinbox)
+
+
+def _rueda_en_area(evento) -> None:
+    """Manda la rueda del mouse al AreaDesplazable que esta bajo el puntero.
+
+    Se busca por la POSICION del puntero y no por evento.widget: en Windows la
+    rueda puede llegar al widget con el foco, que no es el que la persona esta
+    viendo.
+    """
+    try:
+        w = evento.widget.winfo_containing(evento.x_root, evento.y_root)
+    except (KeyError, AttributeError, tk.TclError):
+        return
+    while w is not None:
+        area = getattr(w, "_area_desplazable", None)
+        if area is not None:
+            area.desplazar_rueda(evento)
+            return
+        if isinstance(w, _RUEDA_PROPIA):
+            return
+        w = getattr(w, "master", None)
+
+
+class AreaDesplazable(ttk.Frame):
+    """Contenedor con barra de desplazamiento vertical que solo sale si hace falta.
+
+    Es para resultados de largo variable (lo que encontro un analisis): con una
+    ventana de oficina normal no caben y, con pack, lo ultimo que se empaqueta
+    se queda sin lugar EN SILENCIO. Asi fue como "Limpiar lo que marque"
+    desaparecia en Liberar espacio y habia que maximizar para verlo.
+
+    El contenido va en `.interior`. El boton de accion NO va aqui adentro: va
+    fuera, fijo abajo, para que siempre se vea aunque la lista sea larga.
+    """
+
+    _PASO = 20  # pixeles por "unidad" de desplazamiento
+
+    def __init__(self, master: tk.Misc, **kwargs) -> None:
+        super().__init__(master, style="Panel.TFrame", **kwargs)
+        self._lienzo = tk.Canvas(
+            self, bg=theme.BG_PANEL, highlightthickness=0, bd=0,
+            yscrollincrement=self._PASO,
+        )
+        self._barra = ttk.Scrollbar(self, orient="vertical", command=self._lienzo.yview)
+        self._lienzo.configure(yscrollcommand=self._barra.set)
+        self._lienzo.pack(side="left", fill="both", expand=True)
+        self._con_barra = False
+
+        self.interior = ttk.Frame(self._lienzo, style="Panel.TFrame")
+        self._ventana = self._lienzo.create_window((0, 0), window=self.interior, anchor="nw")
+        self.interior.bind("<Configure>", self._ajustar, add="+")
+        self._lienzo.bind("<Configure>", self._ajustar, add="+")
+
+        # Marcas para que _rueda_en_area reconozca el lienzo y el interior.
+        self._lienzo._area_desplazable = self
+        self.interior._area_desplazable = self
+        self._area_desplazable = self
+        raiz = self.winfo_toplevel()
+        if not getattr(raiz, "_rueda_de_areas", False):
+            raiz._rueda_de_areas = True
+            raiz.bind_all("<MouseWheel>", _rueda_en_area, add="+")
+            raiz.bind_all("<Button-4>", _rueda_en_area, add="+")
+            raiz.bind_all("<Button-5>", _rueda_en_area, add="+")
+
+    def _ajustar(self, _evento=None) -> None:
+        ancho = self._lienzo.winfo_width()
+        alto_vista = self._lienzo.winfo_height()
+        alto = self.interior.winfo_reqheight()
+        # El interior mide lo mismo que el lienzo a lo ancho: si no, el texto
+        # se corta por la derecha o la lista queda angosta.
+        if ancho > 1:
+            self._lienzo.itemconfigure(self._ventana, width=ancho)
+        self._lienzo.configure(scrollregion=(0, 0, max(ancho, 1), max(alto, alto_vista)))
+        # Al poner la barra el interior se hace mas angosto y solo puede crecer
+        # hacia abajo; al quitarla, solo encoger. Por eso esto no oscila.
+        sobra = alto > alto_vista + 1
+        if sobra and not self._con_barra:
+            self._barra.pack(side="right", fill="y", before=self._lienzo)
+            self._con_barra = True
+        elif not sobra and self._con_barra:
+            self._barra.pack_forget()
+            self._con_barra = False
+            self._lienzo.yview_moveto(0)
+
+    @property
+    def tiene_barra(self) -> bool:
+        return self._con_barra
+
+    def al_inicio(self) -> None:
+        """Regresa la vista arriba (despues de pintar resultados nuevos)."""
+        self._lienzo.yview_moveto(0)
+
+    def desplazar_rueda(self, evento) -> None:
+        if not self._con_barra:
+            return
+        if getattr(evento, "num", None) == 4 or getattr(evento, "delta", 0) > 0:
+            self._lienzo.yview_scroll(-3, "units")
+        else:
+            self._lienzo.yview_scroll(3, "units")
+
+    def asomar(self, widget: tk.Misc) -> None:
+        """Desplaza lo justo para que `widget` (dentro del interior) se vea."""
+        self._lienzo.update_idletasks()
+        y = widget.winfo_rooty() - self.interior.winfo_rooty()
+        alto_total = max(self.interior.winfo_reqheight(), 1)
+        arriba = self._lienzo.canvasy(0)
+        alto_vista = self._lienzo.winfo_height()
+        if y < arriba or y + widget.winfo_height() > arriba + alto_vista:
+            self._lienzo.yview_moveto(max(y - 8, 0) / alto_total)
+
+
 class ToolPanel(ttk.Frame):
     """Base de cada pantalla de herramienta.
 

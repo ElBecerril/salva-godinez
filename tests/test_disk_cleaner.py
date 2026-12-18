@@ -91,9 +91,13 @@ with tempfile.TemporaryDirectory(prefix="salvagodinez_test_") as tmp:
     dl = os.path.join(tmp, "Downloads")
     viejo = escribir(os.path.join(dl, "viejo.zip"))
     nuevo = escribir(os.path.join(dl, "nuevo.zip"))
+    # Archivos que pone Windows: viejos tambien, pero NO se ofrecen.
+    ini = escribir(os.path.join(dl, "desktop.ini"))
+    thumbs = escribir(os.path.join(dl, "Thumbs.db"))
     os.makedirs(os.path.join(dl, "carpeta_vieja"))
     hace_100 = time.time() - 100 * 86400
-    os.utime(viejo, (hace_100, hace_100))
+    for p in (viejo, ini, thumbs):
+        os.utime(p, (hace_100, hace_100))
     os.utime(os.path.join(dl, "carpeta_vieja"), (hace_100, hace_100))
 
     dl_orig = dc.DOWNLOADS_PATH
@@ -104,6 +108,8 @@ with tempfile.TemporaryDirectory(prefix="salvagodinez_test_") as tmp:
               cnt == 1 and lista == [viejo], (cnt, lista))
         check("descargas antiguas: ignora carpetas y archivos nuevos",
               nuevo not in lista and not any("carpeta_vieja" in p for p in lista))
+        check("descargas antiguas: no ofrece desktop.ini ni Thumbs.db",
+              ini not in lista and thumbs not in lista, lista)
         check("descargas antiguas: escanear NO borra",
               os.path.exists(viejo) and os.path.exists(nuevo))
         dc.DOWNLOADS_PATH = os.path.join(tmp, "no_existe")
