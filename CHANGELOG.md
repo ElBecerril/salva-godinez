@@ -2,7 +2,7 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
-## [Sin publicar]
+## [2.10.2] - 2026-12-18
 
 ### Agregado
 - **Editar PDF > Agregar páginas: agregar una sola hoja de otro PDF.** Al
