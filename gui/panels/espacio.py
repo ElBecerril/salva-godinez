@@ -21,7 +21,7 @@ from tkinter import ttk
 
 from config import OLD_DOWNLOAD_DAYS
 from gui import theme
-from gui.base import ToolPanel, EstadoLabel
+from gui.base import AreaDesplazable, EstadoLabel, ToolPanel, ajustar_wraplength
 from tools import format_size, is_admin
 from tools.disk_cleaner import (
     _query_recycle_bin,
@@ -63,8 +63,20 @@ class PanelEspacio(ToolPanel):
         self.estado.pack(anchor="w", pady=(14, 0))
         self.estado.info("Todavía no he revisado nada. Dale a Analizar cuando quieras.")
 
-        self.zona = ttk.Frame(self.body, style="Panel.TFrame")
-        self.zona.pack(fill="both", expand=True, pady=(16, 0))
+        # Los resultados van en un area con scroll y el boton de limpiar FUERA,
+        # fijo abajo. Antes todo iba en un Frame normal y el boton se empaquetaba
+        # al final: con la ventana de tamano normal (1120x720) ya no le quedaba
+        # lugar y pack lo escondia sin avisar. Habia que maximizar para limpiar.
+        self._acciones = ttk.Frame(self.body, style="Panel.TFrame")
+        self._btn_limpiar = ttk.Button(
+            self._acciones, text="Limpiar lo que marque", style="Danger.TButton",
+            command=self._limpiar,
+        )
+        self._btn_limpiar.pack(side="left")
+
+        self.area = AreaDesplazable(self.body)
+        self.area.pack(fill="both", expand=True, pady=(16, 0))
+        self.zona = self.area.interior
 
     # ------------------------------------------------------------------
     # Analisis
@@ -75,6 +87,7 @@ class PanelEspacio(ToolPanel):
         self.progreso.pack(side="left", padx=(14, 0))
         self.progreso.start(12)
         self.estado.info("Revisando... esto puede tardar un poco.")
+        self._acciones.pack_forget()
         for w in self.zona.winfo_children():
             w.destroy()
 
@@ -106,6 +119,8 @@ class PanelEspacio(ToolPanel):
     def _pintar_resultados(self) -> None:
         for w in self.zona.winfo_children():
             w.destroy()
+        self._acciones.pack_forget()
+        self.area.al_inicio()
         self._vars.clear()
         self._archivos_dl.clear()
 
@@ -134,11 +149,17 @@ class PanelEspacio(ToolPanel):
                 "Instaladores de actualizaciones ya aplicadas. Se pueden borrar.",
             )
         elif not is_admin():
-            ttk.Label(
-                self.zona,
-                text="  Caché de Windows Update: para revisarlo hay que abrir la app como administrador.",
-                style="Subtitle.TLabel",
-            ).pack(anchor="w", pady=(6, 0))
+            # La nota va en su propio marco: el ajuste de ancho se engancha al
+            # marco y muere con el, no se acumula en la zona en cada analisis.
+            marco_nota = ttk.Frame(self.zona, style="Panel.TFrame")
+            marco_nota.pack(fill="x", pady=(6, 0))
+            nota = ttk.Label(
+                marco_nota,
+                text="Caché de Windows Update: para revisarlo hay que abrir la app como administrador.",
+                style="Subtitle.TLabel", justify="left",
+            )
+            nota.pack(anchor="w", fill="x", padx=(10, 0))
+            ajustar_wraplength(nota, marco_nota, margen=24)
         if dl_count:
             # SIN casilla propia: las descargas se eligen archivo por archivo en
             # la lista de abajo, que va inmediatamente despues de este
@@ -156,16 +177,10 @@ class PanelEspacio(ToolPanel):
                 peligroso=True,
             )
 
-        # El boton se ancla abajo y se empaqueta ANTES de la lista de descargas
-        # (que expande): si va despues, con muchas descargas el boton principal
-        # queda fuera de la ventana y la pantalla parece no tener accion.
-        acciones = ttk.Frame(self.zona, style="Panel.TFrame")
-        acciones.pack(side="bottom", fill="x", pady=(18, 0))
-        self._btn_limpiar = ttk.Button(
-            acciones, text="Limpiar lo que marque", style="Danger.TButton",
-            command=self._limpiar,
-        )
-        self._btn_limpiar.pack(side="left")
+        # El boton vive fuera del area con scroll y se empaqueta ANTES que ella
+        # (before=): asi pack le guarda su lugar primero y lo que se encoge es la
+        # lista, que tiene barra. Empaquetado despues, se quedaba sin lugar.
+        self._acciones.pack(side="bottom", fill="x", pady=(14, 0), before=self.area)
 
     def _fila(self, clave, titulo, count, size, ayuda, peligroso=False) -> None:
         marco = ttk.Frame(self.zona, style="Panel.TFrame")
@@ -180,34 +195,40 @@ class PanelEspacio(ToolPanel):
             marco, variable=var,
             text=f"{titulo}  —  {count} archivo(s), {format_size(size)}",
         ).pack(anchor="w")
-        ttk.Label(
-            marco, text=f"     {ayuda}", style="Subtitle.TLabel",
+        texto = ttk.Label(
+            marco, text=ayuda, style="Subtitle.TLabel", justify="left",
             foreground=theme.DANGER if peligroso else theme.FG_SOFT,
-        ).pack(anchor="w")
+        )
+        texto.pack(anchor="w", fill="x", padx=(20, 0))
+        ajustar_wraplength(texto, marco, margen=24)
 
     def _encabezado_descargas(self, count: int, size: int) -> None:
         """Encabezado de las descargas: informa, no se marca."""
         marco = ttk.Frame(self.zona, style="Panel.TFrame")
         marco.pack(fill="x", pady=(14, 0))
-        ttk.Label(
+        titulo = ttk.Label(
             marco,
             text=(f"Descargas de hace más de {OLD_DOWNLOAD_DAYS} días  —  "
                   f"{count} archivo(s), {format_size(size)}"),
-            style="Section.TLabel",
-        ).pack(anchor="w")
-        ttk.Label(
+            style="Section.TLabel", justify="left",
+        )
+        titulo.pack(anchor="w", fill="x")
+        ajustar_wraplength(titulo, marco, margen=4)
+        ayuda = ttk.Label(
             marco,
-            text="     Palomea las que quieras quitar. Van a la Papelera, así que "
+            text="Palomea las que quieras quitar. Van a la Papelera, así que "
                  "puedes recuperarlas si te arrepientes.",
-            style="Subtitle.TLabel",
-        ).pack(anchor="w")
+            style="Subtitle.TLabel", justify="left",
+        )
+        ayuda.pack(anchor="w", fill="x", padx=(20, 0))
+        ajustar_wraplength(ayuda, marco, margen=24)
 
     def _lista_descargas(self, dl_files: list[str]) -> None:
         import os
         import time
 
         caja = ttk.Frame(self.zona, style="Panel.TFrame")
-        caja.pack(fill="both", expand=True, pady=(6, 0), padx=(24, 0))
+        caja.pack(fill="x", pady=(6, 0), padx=(20, 0))
 
         # "Marcar todas / Ninguna": patron que la gente ya conoce de su correo,
         # y que no se confunde con una casilla que significa otra cosa.
@@ -220,15 +241,10 @@ class PanelEspacio(ToolPanel):
             atajos, text="Ninguna", command=lambda: self._marcar_descargas(False),
         ).pack(side="left", padx=(8, 0))
 
-        lienzo = tk.Canvas(caja, height=150, bg=theme.BG_PANEL, highlightthickness=1,
-                           highlightbackground=theme.BORDER)
-        scroll = ttk.Scrollbar(caja, orient="vertical", command=lienzo.yview)
-        interior = ttk.Frame(lienzo, style="Panel.TFrame")
-        interior.bind("<Configure>", lambda e: lienzo.configure(scrollregion=lienzo.bbox("all")))
-        lienzo.create_window((0, 0), window=interior, anchor="nw")
-        lienzo.configure(yscrollcommand=scroll.set)
-        lienzo.pack(side="left", fill="both", expand=True, pady=(6, 0))
-        scroll.pack(side="right", fill="y", pady=(6, 0))
+        # Sin un segundo lienzo con su propia barra: toda la zona ya se desplaza,
+        # y dos barras anidadas (con la rueda peleandose entre ellas) confunden.
+        interior = ttk.Frame(caja, style="Panel.TFrame")
+        interior.pack(fill="x", pady=(4, 0))
 
         for ruta in dl_files:
             try:
@@ -241,7 +257,7 @@ class PanelEspacio(ToolPanel):
             ttk.Checkbutton(
                 interior, variable=var,
                 text=f"{os.path.basename(ruta)}   ({detalle})",
-            ).pack(anchor="w", padx=8)
+            ).pack(anchor="w", padx=(4, 0), pady=1)
 
     # ------------------------------------------------------------------
     # Marcado masivo de descargas
@@ -326,8 +342,8 @@ class PanelEspacio(ToolPanel):
 
     def _limpieza_lista(self, ok: bool, res) -> None:
         self._limpiando = False
-        # El boton vive dentro de self.zona, que _pintar_resultados() destruye
-        # y reconstruye; por eso se comprueba que siga existiendo.
+        # El boton vive fuera de self.zona y no se destruye al repintar, pero
+        # el panel pudo cerrarse a media limpieza.
         if self._btn_limpiar.winfo_exists():
             self._btn_limpiar.configure(state="normal")
 

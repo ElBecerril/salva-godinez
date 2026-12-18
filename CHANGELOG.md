@@ -2,6 +2,31 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
+## [Sin publicar]
+
+### Agregado
+- **Editar PDF > Agregar páginas: agregar una sola hoja de otro PDF.** Al
+  agregar un PDF de varias hojas, pregunta cuál quieres (por ejemplo 3, o 2-4
+  para varias; vacío = todas) y avisa si esa hoja no existe. La lista muestra
+  qué hojas lleva cada PDF y con doble clic se cambia. Antes siempre metía el
+  PDF completo y para una sola hoja había que extraerla primero con Dividir.
+  En modo texto también pregunta qué hojas.
+
+### Corregido
+- **Liberar espacio en disco: el botón "Limpiar lo que marque" no se veía** con
+  la ventana de tamaño normal y había que maximizar para poder limpiar. Ahora
+  el botón queda fijo abajo y los resultados se desplazan con barra y con la
+  rueda del mouse si no caben. Los textos se acomodan al ancho de la ventana.
+- Quitar impresoras duplicadas: con muchas impresoras fantasma pasaba lo mismo
+  con "Eliminar las marcadas". Se arregló igual.
+- Liberar espacio ya no ofrece mandar a la Papelera `desktop.ini`, `Thumbs.db`
+  ni otros archivos ocultos o de sistema de la carpeta Descargas: los pone
+  Windows, no son descargas, y sin `desktop.ini` la carpeta pierde su ícono y
+  su nombre.
+- Barra lateral: una raya separa Inicio y el pie de la lista que se desplaza,
+  y al abrir una herramienta la lista se acomoda con su categoría arriba, en
+  vez de dejar otra herramienta partida a la mitad debajo de Inicio.
+
 ## [2.10.1] - 2026-12-10
 
 ### Corregido

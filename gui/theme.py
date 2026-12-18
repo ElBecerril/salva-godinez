@@ -27,6 +27,7 @@ FG_SOFT = "#4d6169"     # texto secundario
 FG_SIDEBAR = "#c9dde1"  # texto de la barra lateral
 FG_SIDEBAR_TITULO = "#9fd3de"  # encabezados de categoria en la barra
 FG_SIDEBAR_SUAVE = "#8fb3bb"   # version y notas de la barra
+SEPARADOR_SIDEBAR = "#2a5f6b"  # raya entre lo fijo y la lista con scroll
 ACCENT = "#0b6577"      # petroleo medio: accion principal
 ACCENT_ACTIVO = "#084e5c"
 ACCENT_SUAVE = "#e1f3f6"  # fondo de iconos/chips

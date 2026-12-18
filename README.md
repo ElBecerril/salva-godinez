@@ -76,7 +76,7 @@ Herramientas para resolver los problemas más comunes del godinez: archivos perd
 | Operación | Qué hace |
 |-----------|----------|
 | Unir PDFs | Junta varios PDF en uno, en el orden de la lista |
-| Agregar páginas | Inserta otros PDF o fotos donde elijas |
+| Agregar páginas | Inserta otros PDF (completos o solo las hojas que elijas) o fotos donde elijas |
 | Dividir PDF | Separa en páginas sueltas o saca un rango |
 | Rotar páginas | Gira todas o algunas páginas |
 | Eliminar páginas | Quita las páginas que indiques (por ejemplo `1,3-5`) |

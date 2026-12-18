@@ -86,6 +86,31 @@ with tempfile.TemporaryDirectory() as d:
     check("se puede agregar el mismo PDF",
           res["ok"] and anchos(res["output"]) == [600, 601, 602] * 2, res)
 
+    # Solo algunas hojas de un PDF: (ruta, hojas).
+    tres = crear_pdf(r("tres.pdf"), [400, 401, 402])
+    res = insertar(base, [(tres, "2")], 1)
+    check("agrega una sola hoja de otro PDF",
+          res["ok"] and anchos(res["output"]) == [600, 401, 601, 602]
+          and res["added"] == 1 and res["total_pages"] == 4, res)
+    res = insertar(base, [(tres, "1,3"), (extra, "")], 3)
+    check("varias hojas elegidas y otro PDF completo",
+          res["ok"] and anchos(res["output"]) == [600, 601, 602, 400, 402, 300, 301]
+          and res["added"] == 4, res)
+    res = insertar(base, [(tres, " 2-3 ")], 0)
+    check("rango de hojas con espacios",
+          res["ok"] and anchos(res["output"]) == [401, 402, 600, 601, 602], res)
+    previos = sorted(os.listdir(d))
+    for malas in ("5", "0", "x", "3-1"):
+        res = insertar(base, [extra, (tres, malas)], 1)
+        check(f"hojas que no existen ({malas!r}) -> bad_pages sin crear nada",
+              not res["ok"] and res.get("reason") == "bad_pages"
+              and res["source"] == tres and res.get("detail")
+              and sorted(os.listdir(d)) == previos, res)
+    res = insertar(base, [(tres, "9")], 1)
+    texto = P.mensaje_fuente(res)
+    check("el mensaje dice cuál archivo y cuántas hojas tiene",
+          texto.startswith("tres.pdf:") and "1-3" in texto, texto)
+
     # Foto grande apaisada, y foto de celular girada por EXIF.
     Image.new("RGB", (4000, 3000), "red").save(r("ancha.jpg"))
     exif = Image.Exif()
@@ -102,6 +127,9 @@ with tempfile.TemporaryDirectory() as d:
               ancha[0] > ancha[1] and ancha[0] <= 793 and ancha[1] <= 601, ancha)
         check("foto de celular sale derecha y del tamano de la hoja",
               celular[1] > celular[0] and celular[0] <= 601 and celular[1] <= 793, celular)
+
+    res = insertar(base, [(r("ancha.jpg"), "7")], 0)
+    check("en una foto se ignoran las hojas", res["ok"] and res["added"] == 1, res)
 
     malo = r("roto.pdf")
     open(malo, "wb").write(b"esto no es un pdf")

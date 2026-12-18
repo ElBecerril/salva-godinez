@@ -87,6 +87,9 @@ class App(tk.Tk):
         self._panel_actual: ttk.Frame | None = None
         self._cache: dict[type, ttk.Frame] = {}
         self._botones: dict[type, ttk.Button] = {}
+        # Encabezado de categoria de cada herramienta en la barra lateral: al
+        # asomar una herramienta se alinea su categoria arriba.
+        self._encabezados: dict[type, tk.Label] = {}
         # Pantallas que no se construyen solo con clase(master): Inicio necesita
         # con que navegar.
         self._fabricas = {
@@ -246,11 +249,19 @@ class App(tk.Tk):
             imagen=iconos.get("sb_inicio"),
         )
         self._botones[PanelInicio].pack(fill="x", pady=(0, 4))
+        # Raya que separa lo fijo (Inicio) de la lista que se desplaza. Sin
+        # ella, la herramienta que queda a medias arriba de la lista parecia
+        # tapada por Inicio en vez de "hay mas arriba".
+        tk.Frame(sidebar, bg=theme.SEPARADOR_SIDEBAR, height=1).pack(fill="x", padx=12)
 
         # Lo del fondo se empaqueta ANTES: si no, la lista (que expande) se come
         # el espacio y el boton de volver al modo texto queda fuera de la vista.
         self._pie_sidebar = ttk.Frame(sidebar, style="Sidebar.TFrame")
         self._pie_sidebar.pack(side="bottom", fill="x")
+        # Misma raya abajo: la ultima herramienta visible se corta contra ella
+        # (hay mas abajo), no contra "Volver al modo texto".
+        tk.Frame(sidebar, bg=theme.SEPARADOR_SIDEBAR, height=1).pack(
+            side="bottom", fill="x", padx=12, pady=(0, 4))
 
         # Con 23 herramientas la barra no cabe en pantallas chicas de oficina,
         # asi que va dentro de un area con scroll.
@@ -289,16 +300,18 @@ class App(tk.Tk):
             if not clases:
                 continue
             icono = iconos.get(f"sb_{ICONO_CATEGORIA.get(titulo, '')}")
-            tk.Label(
+            encabezado = tk.Label(
                 lista, text=(" " if icono else "") + NOMBRE_CORTO.get(titulo, titulo).upper(), bg=theme.BG_SIDEBAR, fg=theme.FG_SIDEBAR_TITULO,
                 font=("Segoe UI", 8, "bold"), anchor="w", padx=20,
                 image=icono or "", compound="left",
-            ).pack(fill="x", pady=(14, 4))
+            )
+            encabezado.pack(fill="x", pady=(14, 4))
 
             for clase in clases:
                 b = self._boton_sidebar(lista, clase.TITULO, lambda c=clase: self._mostrar(c))
                 b.pack(fill="x")
                 self._botones[clase] = b
+                self._encabezados[clase] = encabezado
                 _con_rueda.append(b)
 
         if self._version:
@@ -318,8 +331,14 @@ class App(tk.Tk):
         self.contenido = ttk.Frame(contenedor, style="Panel.TFrame")
         self.contenido.pack(side="left", fill="both", expand=True)
 
-    def _asomar_en_sidebar(self, boton) -> None:
-        """Desplaza la lista de la barra para que `boton` quede a la vista."""
+    def _asomar_en_sidebar(self, boton, encabezado=None) -> None:
+        """Desplaza la lista de la barra para que `boton` quede a la vista.
+
+        Se alinea arriba el ENCABEZADO de su categoria (LIMPIEZA, PDF...) si
+        con eso el boton cabe: queda un corte limpio y se ve donde estas. Antes
+        se bajaba a ojo (y - 40) y arriba quedaba una herramienta partida a la
+        mitad, como tapada por Inicio.
+        """
         lienzo = self._lienzo_sidebar
         lienzo.update_idletasks()
         region = lienzo.bbox("all")
@@ -330,7 +349,12 @@ class App(tk.Tk):
         visible_desde = lienzo.canvasy(0)
         if alto_total <= alto_vista or visible_desde <= y <= visible_desde + alto_vista - boton.winfo_height():
             return
-        lienzo.yview_moveto(max(y - 40, 0) / alto_total)
+        destino = max(y - 8, 0)
+        if encabezado is not None:
+            desde_encabezado = max(encabezado.winfo_y() - 6, 0)
+            if y + boton.winfo_height() - desde_encabezado <= alto_vista:
+                destino = desde_encabezado
+        lienzo.yview_moveto(destino / alto_total)
 
     def _boton_sidebar(self, master, texto, comando, imagen=None) -> tk.Button:
         """Boton plano de la barra lateral (herramientas, Inicio, modo texto)."""
@@ -361,7 +385,7 @@ class App(tk.Tk):
         # abajo en la lista: se desplaza para que se vea donde estas.
         boton = self._botones.get(clase)
         if boton is not None and boton.master is not self._lienzo_sidebar.master:
-            self._asomar_en_sidebar(boton)
+            self._asomar_en_sidebar(boton, self._encabezados.get(clase))
 
         for c, boton in self._botones.items():
             activo = c is clase

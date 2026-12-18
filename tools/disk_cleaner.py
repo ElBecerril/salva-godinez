@@ -71,8 +71,30 @@ def _scan_update_cache() -> tuple[int, int]:
     return _scan_dir(WINDOWS_UPDATE_CACHE)
 
 
+# Archivos que Windows pone solo en Descargas (desktop.ini guarda el icono y el
+# nombre "Descargas" de la carpeta; Thumbs.db, las miniaturas). No son
+# descargas de nadie: ofrecerlos para la Papelera solo confunde, y quitar
+# desktop.ini hace que la carpeta pierda su icono y su nombre en espanol.
+_ARCHIVOS_DE_SISTEMA = {"desktop.ini", "thumbs.db", "ehthumbs.db"}
+
+# Atributos de Windows: oculto (2) y sistema (4). os.stat solo trae
+# st_file_attributes en Windows; en Linux/macOS vale 0 y no filtra nada.
+_ATRIBUTO_OCULTO_O_SISTEMA = 0x2 | 0x4
+
+
+def _es_archivo_de_sistema(nombre: str, stat: os.stat_result) -> bool:
+    """True si el archivo es de Windows, no algo que la persona descargo."""
+    if nombre.lower() in _ARCHIVOS_DE_SISTEMA:
+        return True
+    return bool(getattr(stat, "st_file_attributes", 0) & _ATRIBUTO_OCULTO_O_SISTEMA)
+
+
 def _scan_old_downloads(days: int = OLD_DOWNLOAD_DAYS) -> tuple[int, int, list[str]]:
-    """Escanea descargas antiguas."""
+    """Escanea descargas antiguas.
+
+    Deja fuera los archivos de sistema y ocultos (desktop.ini, Thumbs.db): no
+    los descargo nadie y la carpeta los necesita.
+    """
     if not os.path.isdir(DOWNLOADS_PATH):
         return 0, 0, []
 
@@ -87,6 +109,8 @@ def _scan_old_downloads(days: int = OLD_DOWNLOAD_DAYS) -> tuple[int, int, list[s
             continue
         try:
             stat = os.stat(filepath)
+            if _es_archivo_de_sistema(fname, stat):
+                continue
             if stat.st_mtime < cutoff:
                 total += stat.st_size
                 count += 1
