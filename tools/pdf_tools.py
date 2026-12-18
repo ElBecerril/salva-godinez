@@ -561,12 +561,17 @@ def _tamano_visible(page):
 def insert_pages_do(pypdf, reader, path, sources, position):
     """Inserta PDFs y/o imagenes (`sources`, en orden) dentro de un PDF abierto.
 
+    Cada elemento de `sources` es una ruta o una tupla (ruta, hojas). `hojas`
+    solo aplica a PDF: "3", "2-4" o "1,3-5" mete solo esas hojas de ese PDF;
+    vacio o None mete todas. Asi se puede agregar UNA hoja de otro PDF sin
+    tener que extraerla antes con Dividir.
+
     `position` es cuantas paginas del original quedan antes de lo nuevo (0 = al
     principio). Guarda una copia. Si un archivo a agregar falla no se escribe
     nada: un PDF al que le faltan hojas sin que se note es peor que un error.
 
     Retorna {"ok": True, "output", "added", "total_pages"} o
-    {"ok": False, "error": "source_error", "source", "reason"} o
+    {"ok": False, "error": "source_error", "source", "reason"[, "detail"]} o
     {"ok": False, "error": <detalle>}.
     """
     try:
@@ -579,10 +584,16 @@ def insert_pages_do(pypdf, reader, path, sources, position):
             ancho, alto = _CARTA
 
         index = position
-        for source in sources:
-            def fallo(reason):
-                return {"ok": False, "error": "source_error",
-                        "source": source, "reason": reason}
+        for item in sources:
+            source, hojas = item if isinstance(item, tuple) else (item, None)
+            hojas = (hojas or "").strip()
+
+            def fallo(reason, detail=None):
+                res = {"ok": False, "error": "source_error",
+                       "source": source, "reason": reason}
+                if detail:
+                    res["detail"] = detail
+                return res
 
             if not os.path.isfile(source):
                 return fallo("not_found")
@@ -592,10 +603,17 @@ def insert_pages_do(pypdf, reader, path, sources, position):
                     extra, error = _abrir_reader(pypdf, source)
                     if error:
                         return fallo(error["error"])
+                    elegidas = None
+                    if hojas:
+                        indices, err = parse_page_selection(hojas, len(extra.pages))
+                        if err:
+                            return fallo("bad_pages", err)
+                        elegidas = sorted(indices)
                     # merge (y no pagina por pagina) para que los campos de
                     # formulario de lo agregado sigan funcionando.
                     antes = len(writer.pages)
-                    writer.merge(position=index, fileobj=extra, import_outline=False)
+                    writer.merge(position=index, fileobj=extra, pages=elegidas,
+                                 import_outline=False)
                     index += len(writer.pages) - antes
                 elif ext in EXTENSIONES_IMAGEN:
                     Image = _import_pillow()
@@ -635,7 +653,16 @@ MENSAJES_FUENTE = {
     "no_crypto": "usa un cifrado que esta versión no puede abrir.",
     "no_pillow": "falta la librería Pillow para leer imágenes.",
     "unsupported": "no es un PDF ni una imagen JPG, PNG, BMP o WEBP.",
+    "bad_pages": "esas hojas no existen en ese PDF.",
 }
+
+
+def mensaje_fuente(resultado: dict) -> str:
+    """Mensaje para el usuario de un error "source_error" de insert_pages_do."""
+    texto = MENSAJES_FUENTE[resultado["reason"]]
+    if resultado.get("detail"):
+        texto = f"{texto} {resultado['detail']}"
+    return f"{os.path.basename(resultado['source'])}: {texto}"
 
 
 def images_to_pdf_do(Image, paths, output):
@@ -1347,7 +1374,14 @@ def insert_pages() -> None:
         if ext != ".pdf" and ext not in EXTENSIONES_IMAGEN:
             console.print("  [red]Solo PDF o imágenes JPG, PNG, BMP o WEBP.[/red]")
             continue
-        sources.append(source)
+        if ext == ".pdf":
+            hojas = Prompt.ask(
+                "  [bold]¿Qué hojas de ese PDF?[/bold] (Enter = todas, ej: 3 o 2-4)",
+                default="",
+            ).strip()
+            sources.append((source, hojas))
+        else:
+            sources.append(source)
 
     if not sources:
         console.print("[yellow]No se agregó ningún archivo.[/yellow]")
@@ -1367,8 +1401,7 @@ def insert_pages() -> None:
     result = insert_pages_do(pypdf, reader, path, sources, position)
     if not result["ok"]:
         if result["error"] == "source_error":
-            nombre = os.path.basename(result["source"])
-            console.print(f"[red]{escape(nombre)}: {MENSAJES_FUENTE[result['reason']]}[/red]")
+            console.print(f"[red]{escape(mensaje_fuente(result))}[/red]")
         else:
             console.print(f"[red]Error al agregar páginas: {escape(str(result['error']))}[/red]")
         return

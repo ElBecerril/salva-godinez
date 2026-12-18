@@ -16,14 +16,13 @@ presentan resultado. El flujo de cada una imita a pdf_menu() de la consola.
 
 import os
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, simpledialog, ttk
 
 from gui import theme
 from gui.base import EstadoLabel, ToolPanel, ajustar_wraplength
 from tools.pdf_tools import (
     EXTENSIONES_IMAGEN,
     MENSAJE_NO_CRYPTO,
-    MENSAJES_FUENTE,
     _import_docx,
     _import_pillow,
     _import_pymupdf,
@@ -33,6 +32,7 @@ from tools.pdf_tools import (
     get_pdf_metadata_fields,
     images_to_pdf_do,
     insert_pages_do,
+    mensaje_fuente,
     merge_pdfs_do,
     open_pdf,
     parse_dpi,
@@ -407,9 +407,13 @@ class PanelPdf(ToolPanel):
     def _form_agregar(self, frame) -> None:
         self._seccion(
             frame, "Agregar páginas",
-            "Mete hojas de otros PDF o fotos dentro de un PDF.",
+            "Mete otro PDF, una sola de sus hojas, o fotos dentro de un PDF.",
         )
-        estado_local = {"path": None, "total": None, "sources": []}
+        # Listas en paralelo por cada archivo a agregar: hojas[i] es "" (todas)
+        # o lo que el usuario eligio ("3", "2-4"); totales[i] es cuantas hojas
+        # tiene ese PDF (None si es foto), para poder cambiar la eleccion.
+        estado_local = {"path": None, "total": None,
+                        "sources": [], "hojas": [], "totales": []}
 
         btn = self._boton_accion(frame, "Agregar y guardar copia")
 
@@ -477,34 +481,139 @@ class PanelPdf(ToolPanel):
         lb.configure(yscrollcommand=scroll.set)
         scroll.pack(side="left", fill="y")
 
+        def _texto_item(i: int) -> str:
+            nombre = os.path.basename(estado_local["sources"][i])
+            # Fotos y PDF de una sola hoja: no hay nada que elegir.
+            if (estado_local["totales"][i] or 0) < 2:
+                return nombre
+            hojas = estado_local["hojas"][i]
+            if not hojas:
+                return f"{nombre}  (todas sus hojas)"
+            palabra = "hoja" if hojas.isdigit() else "hojas"
+            return f"{nombre}  (solo {palabra} {hojas})"
+
+        def _preguntar_hojas(nombre: str, total: int, actual: str = ""):
+            """Pregunta que hojas de un PDF agregar. None = cancelo.
+
+            Es una ventanita y no un campo fijo en el formulario: asi la
+            pregunta sale justo cuando importa, y el formulario sigue cabiendo
+            en la ventana minima.
+            """
+            while True:
+                texto = simpledialog.askstring(
+                    "¿Qué hojas agregar?",
+                    f"{nombre} tiene {total} hojas.\n\n"
+                    "Escribe el número de la hoja que quieres agregar\n"
+                    "(ej. 3, o 2-4 para varias).\n\n"
+                    "Déjalo vacío para agregar todas.",
+                    initialvalue=actual, parent=self,
+                )
+                if texto is None:
+                    return None
+                texto = texto.strip()
+                if not texto:
+                    return ""
+                _, error = parse_page_selection(texto, total)
+                if not error:
+                    return texto.replace(" ", "")
+                self.error("Hojas no válidas", error)
+                actual = texto
+
         def _agregar() -> None:
             nuevos = filedialog.askopenfilenames(
                 parent=self, title="Qué quieres agregar", filetypes=_FILTRO_PARA_AGREGAR,
             )
+            validos = []
             hubo_invalido = False
             for p in nuevos:
                 ext = os.path.splitext(p)[1].lower()
                 if ext != ".pdf" and ext not in EXTENSIONES_IMAGEN:
                     hubo_invalido = True
                     continue
-                estado_local["sources"].append(p)
-                lb.insert("end", os.path.basename(p))
-            if hubo_invalido:
-                self._estado.alerta("Se omitieron archivos que no son PDF ni imagen.")
-            else:
-                self._estado.limpiar()
+                validos.append(p)
+            if not validos:
+                if hubo_invalido:
+                    self._estado.alerta("Se omitieron archivos que no son PDF ni imagen.")
+                return
+
+            # Contar hojas abre cada PDF: en segundo plano, que en una unidad
+            # de red tarda.
+            def trabajo():
+                return {
+                    "ok": True,
+                    "totales": {
+                        p: read_pdf_total(p) for p in validos
+                        if p.lower().endswith(".pdf")
+                    },
+                }
+
+            def al_terminar(resultado) -> None:
+                avisos = []
+                if hubo_invalido:
+                    avisos.append("Se omitieron archivos que no son PDF ni imagen.")
+                for p in validos:
+                    nombre = os.path.basename(p)
+                    lectura = resultado["totales"].get(p)
+                    total, hojas = None, ""
+                    if lectura is not None:
+                        if not lectura.get("ok"):
+                            self.error(
+                                "No se puede agregar",
+                                f"{nombre}: {self._texto_error_apertura(lectura)}",
+                            )
+                            continue
+                        total = lectura["total"]
+                        if total > 1:
+                            hojas = _preguntar_hojas(nombre, total)
+                            if hojas is None:
+                                avisos.append(f"No se agregó {nombre}.")
+                                continue
+                    estado_local["sources"].append(p)
+                    estado_local["hojas"].append(hojas)
+                    estado_local["totales"].append(total)
+                    lb.insert("end", _texto_item(len(estado_local["sources"]) - 1))
+                if avisos:
+                    self._estado.alerta(" ".join(avisos))
+                else:
+                    self._estado.limpiar()
+
+            self._ejecutar(agregar_btn, trabajo, al_terminar)
+            self._estado.info("Revisando los archivos...")
+
+        def _cambiar_hojas(_evento=None) -> None:
+            marcados = lb.curselection()
+            if len(marcados) != 1:
+                return
+            i = marcados[0]
+            total = estado_local["totales"][i]
+            if not total or total < 2:
+                return
+            hojas = _preguntar_hojas(
+                os.path.basename(estado_local["sources"][i]), total,
+                estado_local["hojas"][i],
+            )
+            if hojas is None:
+                return
+            estado_local["hojas"][i] = hojas
+            lb.delete(i)
+            lb.insert(i, _texto_item(i))
+            lb.selection_set(i)
+
+        lb.bind("<Double-Button-1>", _cambiar_hojas)
 
         def _quitar() -> None:
             for i in reversed(lb.curselection()):
                 lb.delete(i)
-                del estado_local["sources"][i]
+                for clave in ("sources", "hojas", "totales"):
+                    del estado_local[clave][i]
 
-        ttk.Button(botones, text="Agregar PDF o fotos...", command=_agregar).pack(side="left")
+        agregar_btn = ttk.Button(botones, text="Agregar PDF o fotos...", command=_agregar)
+        agregar_btn.pack(side="left")
         ttk.Button(botones, text="Quitar", command=_quitar).pack(side="left", padx=(8, 0))
 
         def _insertar() -> None:
             path, total = estado_local["path"], estado_local["total"]
-            sources = list(estado_local["sources"])
+            sources = list(zip(estado_local["sources"], estado_local["hojas"]))
             if not path:
                 self._estado.alerta("Primero elige el PDF.")
                 return
@@ -527,10 +636,7 @@ class PanelPdf(ToolPanel):
             def al_terminar(resultado) -> None:
                 if not resultado.get("ok"):
                     if resultado.get("error") == "source_error":
-                        texto = (
-                            f"{os.path.basename(resultado['source'])}: "
-                            f"{MENSAJES_FUENTE[resultado['reason']]}"
-                        )
+                        texto = mensaje_fuente(resultado)
                     else:
                         texto = self._texto_error(resultado)
                     self.error("No se pudieron agregar las páginas", texto)

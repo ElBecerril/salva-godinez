@@ -2,6 +2,16 @@
 
 Todos los cambios notables del proyecto se documentan aqui.
 
+## [Sin publicar]
+
+### Agregado
+- **Editar PDF > Agregar páginas: agregar una sola hoja de otro PDF.** Al
+  agregar un PDF de varias hojas, pregunta cuál quieres (por ejemplo 3, o 2-4
+  para varias; vacío = todas) y avisa si esa hoja no existe. La lista muestra
+  qué hojas lleva cada PDF y con doble clic se cambia. Antes siempre metía el
+  PDF completo y para una sola hoja había que extraerla primero con Dividir.
+  En modo texto también pregunta qué hojas.
+
 ## [2.10.1] - 2026-12-10
 
 ### Corregido
